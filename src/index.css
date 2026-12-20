@@ -1,0 +1,7 @@
+/* Loads Tailwind CSS: lets us style things with short class names like "text-center". */
+@import 'tailwindcss';
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
+}

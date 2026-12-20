@@ -1,0 +1,25 @@
+# Secret settings: never commit these. Only .env.example belongs in GitHub.
+.env
+.env.*
+!.env.example
+
+# Installed packages (re-created by "npm install")
+node_modules
+
+# Build output (re-created by "npm run build")
+dist
+dist-ssr
+*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editor and system files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.sw?

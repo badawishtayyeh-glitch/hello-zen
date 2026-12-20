@@ -1,6 +1,6 @@
 # Hello-Zen Phase 1: Platform Foundation specification
 
-Draft, Dec 20, 2026 · Awaiting Product Owner approval. The living copy is the shared document; this file is a snapshot.
+Draft, Dec 20, 2026 · Owner decisions recorded; awaiting final Product Owner approval. The living copy is the shared document; this file is a snapshot.
 
 ## Purpose and status
 
@@ -8,7 +8,7 @@ Phase 1 builds the foundation every later module stands on: who the customers ar
 
 **Status: draft for Product Owner approval.** Nothing in this document has been built. No tables, code or Supabase changes will be made until you approve it.
 
-How to read it: sections 3 to 9 describe the rules in plain language. Section 10 lists the proposed database tables. Sections 11 to 14 say what is in and out of Phase 1, how we will test it, what an experienced developer should review, and the questions only you can answer.
+How to read it: sections 3 to 9 describe the rules in plain language. Section 10 lists the proposed database tables. Sections 11 to 14 say what is in and out of Phase 1, how we will test it, what an experienced developer should review, and the decisions you made on the open questions.
 
 ## Glossary
 
@@ -70,13 +70,13 @@ Permission = role + scope: what you can do depends on your role, and where you c
 | Role | Scope level | What they can do in Phase 1 |
 | --- | --- | --- |
 | Platform Super Admin | Platform | Create customer accounts, suspend accounts, manage Platform staff. Full access, every action audited. |
-| Platform Support Admin | Platform | View customer data to help with support. Read-only by default; no access to future payment details. |
+| Platform Support Admin | Platform | View a customer’s data only while that customer has opened a time-limited support window. Read-only; every view audited; no access to future payment details. |
 | Customer Owner | Customer | Everything inside their customer: legal entities, brands, branches, staff, roles. Cannot be removed by anyone below them. |
-| Customer Administrator | Customer | Same day-to-day management as Owner, except things the Owner keeps (for example adding another Owner, or approval rules unless delegated). |
-| Customer Group Manager | Customer | View all brands and branches; manage staff below brand level. |
+| Customer Administrator | Customer | Same day-to-day management as Owner, except three things the Owner keeps: adding or removing Owners, changing approval rules (unless delegated), and closing the account or managing its subscription. |
+| Customer Group Manager | Customer | View all brands and branches; invite and manage branch-level staff. Cannot change brands, legal entities, Owners, Administrators or Brand Managers. |
 | Customer Authorized Person | Customer | Oversees reviews across the group (used from Phase 6). In Phase 1: view-only on the organization. |
 | Brand Manager | Brand | Edit their brand and its branches; invite and manage branch staff in that brand. |
-| Brand Supervisor (optional) | Brand | View the brand and its branches; limited staff actions (to be confirmed). |
+| Brand Supervisor (optional) | Brand | View-only on the brand and its branches in Phase 1. |
 | Branch Manager | Branch | Edit their branch details; invite Cashiers, Waiters and Kitchen Staff to their branch. |
 | Cashier | Branch | Log in to their branch. Real powers arrive with billing (Phase 5). |
 | Waiter | Branch | Log in to their branch. Real powers arrive with ordering (Phase 4). |
@@ -98,7 +98,7 @@ Staff will log in with email and password through Supabase Auth, the login servi
 - **Sign in** with email + password. **Forgot password** sends a reset link by email.
 - **Invite only**: there is no public “sign up” page for staff. New customers are created by Platform staff; staff are invited by their managers. This stops strangers from creating accounts.
 - **Email confirmation** is required before first login.
-- **Two-step verification (MFA)** with an authenticator app: required for Platform staff, offered (optional) to Customer Owners and Administrators in Phase 1.
+- **Two-step verification (MFA)** with an authenticator app: required for Platform staff, always optional (and recommended) for Customer Owners and Administrators.
 - **Session length**: staff stay logged in on their device; a blocked user or ended assignment loses access at their next action.
 - **Language**: the login screens follow the browser language and can be switched between Arabic and English.
 - **Login by phone number / SMS** and **Google sign-in** are possible later but not in Phase 1 (see open questions).
@@ -144,7 +144,7 @@ Each entry records:
 
 Phase 1 actions that are logged: creating, editing or archiving a customer, legal entity, brand or branch; inviting staff; granting, changing or ending an assignment; blocking or unblocking a user; and every action taken by Platform staff inside a customer account.
 
-Who can read it: the Customer Owner and Administrator see their own customer’s log; Platform Super Admins see all. Logins and failed logins are kept by Supabase Auth’s own log. How long logs are kept is an open question.
+Who can read it: the Customer Owner and Administrator see their own customer’s log; Platform Super Admins see all. Logins and failed logins are kept by Supabase Auth’s own log. Audit entries are kept for at least 7 years.
 
 ## Arabic and English data
 
@@ -167,7 +167,7 @@ Arrows run from a parent to the rows that belong to it. The highlighted assignme
 
 | Table | One row is… | Key links and fields |
 | --- | --- | --- |
-| `customers` | One customer account (restaurant group) | Names AR/EN, status (trial, active, suspended), default country and currency |
+| `customers` | One customer account (restaurant group) | Names AR/EN, status (trial, active, suspended), default country and currency, support window open until (date/time, set by the customer) |
 | `legal_entities` | One registered company of a customer | → customer; names AR/EN, registration number, tax number, country |
 | `brands` | One restaurant brand | → customer; → legal entity (optional, same customer only); names AR/EN, logo |
 | `branches` | One location | → brand, → customer (copied for fast, safe RLS); names and address AR/EN, country, city, time zone, currency, phone |
@@ -253,15 +253,15 @@ These decisions protect every customer’s data, so an experienced database/secu
 
 I will write each of these with clear comments and tests so a reviewer can check them quickly.
 
-## Open questions for the owner
+## Owner decisions
 
-The spec uses the suggested answer for each question until you say otherwise. We will go through them one at a time.
+All 8 open questions were answered by the Product Owner on Dec 20, 2026. The rest of this spec reflects these answers.
 
-1. **Who creates new customer accounts?** Suggested: only Platform staff in Phase 1; self-service sign-up with a free trial comes with subscriptions (Phase 6).
-2. **What can a Customer Administrator NOT do that an Owner can?** Suggested: cannot add/remove Owners, cannot change approval rules unless delegated, cannot close the account.
-3. **What exactly do Customer Group Manager and Brand Supervisor do?** Suggested: Group Manager = view everything + manage staff below brand level; Brand Supervisor = view-only on their brand.
-4. **Should two-step verification be required for Customer Owners?** Suggested: optional in Phase 1, required before pilot.
-5. **Do staff need to log in with a phone number instead of email?** Many restaurant staff may not use email. Suggested: email in Phase 1, phone/SMS login considered for Phase 4.
-6. **Can Platform Support Admins see customer data at any time, or only when the customer grants access?** Suggested: only with a customer-granted, time-limited access window.
-7. **How long should audit logs be kept?** Suggested: at least 7 years, matching typical financial record rules. A legal adviser should confirm for Jordan.
-8. **Does each legal entity need more than name, registration and tax number now?** Suggested: no; invoicing details come with Phase 5.
+1. **Who creates new customer accounts?** Decided (Dec 20, 2026): only Platform staff create customer accounts in Phase 1; self-service sign-up with a free trial comes with subscriptions (Phase 6).
+2. **What can a Customer Administrator NOT do that an Owner can?** Decided (Dec 20, 2026): only the Owner can add or remove Owners, change approval rules (unless delegated), and close the account or manage its subscription. Administrators can do everything else.
+3. **What exactly do Customer Group Manager and Brand Supervisor do?** Decided (Dec 20, 2026): Group Manager views every brand and branch and manages branch-level staff only (Branch Managers, Cashiers, Waiters, Kitchen Staff); Brand Supervisor is view-only on their brand in Phase 1.
+4. **Should two-step verification be required for Customer Owners?** Decided (Dec 20, 2026): always optional for Customer Owners and Administrators; the app will recommend turning it on. Required only for Platform staff.
+5. **Do staff need to log in with a phone number instead of email?** Many restaurant staff may not use email. Decided (Dec 20, 2026): email login in Phase 1; phone/SMS login added in Phase 4.
+6. **Can Platform Support Admins see customer data at any time, or only when the customer grants access?** Decided (Dec 20, 2026): only during a time-limited support window that the customer’s Owner or Administrator turns on; access closes automatically and every view is audited. Super Admin emergency access stays possible and is always audited.
+7. **How long should audit logs be kept?** Decided (Dec 20, 2026): keep at least 7 years. To do: a legal adviser or accountant confirms the Jordan minimum.
+8. **Does each legal entity need more than name, registration and tax number now?** Decided (Dec 20, 2026): basics only in Phase 1 (name AR/EN, registration number, tax number, country); invoicing details come with Phase 5.

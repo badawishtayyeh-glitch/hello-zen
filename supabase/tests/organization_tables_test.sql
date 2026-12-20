@@ -127,31 +127,30 @@ begin
   raise notice 'PASS: RLS is on for all 4 tables';
 end $$;
 
--- Security: browser roles (anon = logged out, authenticated = logged in) see nothing
+-- Security: logged-out visitors (anon) cannot read or change any table.
+-- (What logged-in users may see is tested in access_rules_test.sql.)
 do $$
-declare r text; t text;
+declare t text;
 begin
-  foreach r in array array['anon','authenticated'] loop
-    foreach t in array array['customers','legal_entities','brands','branches'] loop
-      execute format('set local role %I', r);
-      begin
-        execute format('select count(*) from public.%I', t);
-        reset role;
-        raise exception 'FAIL: role % could read %', r, t;
-      exception when insufficient_privilege then
-        reset role;
-      end;
-      execute format('set local role %I', r);
-      begin
-        execute format('delete from public.%I', t);
-        reset role;
-        raise exception 'FAIL: role % could delete from %', r, t;
-      exception when insufficient_privilege then
-        reset role;
-      end;
-    end loop;
+  foreach t in array array['customers','legal_entities','brands','branches'] loop
+    set local role anon;
+    begin
+      execute format('select count(*) from public.%I', t);
+      reset role;
+      raise exception 'FAIL: anon could read %', t;
+    exception when insufficient_privilege then
+      reset role;
+    end;
+    set local role anon;
+    begin
+      execute format('delete from public.%I', t);
+      reset role;
+      raise exception 'FAIL: anon could delete from %', t;
+    exception when insufficient_privilege then
+      reset role;
+    end;
   end loop;
-  raise notice 'PASS: logged-out and logged-in users cannot read or change any table';
+  raise notice 'PASS: logged-out visitors cannot read or change any table';
 end $$;
 
 \echo 'ALL TESTS PASSED'

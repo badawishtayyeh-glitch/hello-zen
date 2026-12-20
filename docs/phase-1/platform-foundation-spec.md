@@ -1,12 +1,12 @@
 # Hello-Zen Phase 1: Platform Foundation specification
 
-Draft, Dec 20, 2026 · Owner decisions recorded; awaiting final Product Owner approval. The living copy is the shared document; this file is a snapshot.
+Approved by the Product Owner, Dec 20, 2026. The living copy is the shared document; this file is a snapshot.
 
 ## Purpose and status
 
 Phase 1 builds the foundation every later module stands on: who the customers are, how their restaurants are organized, who can log in, and what each person is allowed to see and do. It adds no menus, orders or payments yet.
 
-**Status: draft for Product Owner approval.** Nothing in this document has been built. No tables, code or Supabase changes will be made until you approve it.
+**Status: approved by the Product Owner on Dec 20, 2026.** Nothing has been built yet. Each building step (migration file or code) is a separate pull request that the Product Owner reviews before it touches Supabase.
 
 How to read it: sections 3 to 9 describe the rules in plain language. Section 10 lists the proposed database tables. Sections 11 to 14 say what is in and out of Phase 1, how we will test it, what an experienced developer should review, and the decisions you made on the open questions.
 

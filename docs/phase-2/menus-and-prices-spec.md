@@ -1,16 +1,16 @@
 # Hello-Zen Phase 2: Menus and prices specification
 
-Draft for Product Owner approval, Dec 21, 2026. The living copy is the shared document; this file is a snapshot.
+Open questions answered by the Product Owner, Dec 21, 2026; awaiting overall approval. The living copy is the shared document; this file is a snapshot.
 
 ## Purpose and status
 
 Phase 2 lets each brand build one product catalogue, arrange it into menus, set prices, and publish those menus to its branches. Branch Managers can ask for a different price at their branch, and a Brand Manager approves or rejects it. Everything is in Arabic and English.
 
-**Status: draft, waiting for your approval.** Nothing has been built yet. As in Phase 1, each building step is a separate pull request that you review before it touches Supabase.
+**Status: all questions answered; waiting for your overall approval.** Nothing has been built yet. As in Phase 1, each building step is a separate pull request that you review before it touches Supabase.
 
 **A note on phase numbers.** The original roadmap had “Restaurant Configuration” as Phase 2 and “Menu and Pricing” as Phase 3. This spec builds menus and prices next, because nothing in it depends on tables, QR codes or kitchen stations. Those restaurant settings (tables, kitchen stations, opening hours, tax and service rates) can follow as their own step before ordering starts.
 
-How to read it: sections 3 to 8 describe the rules in plain language. Section 9 lists the proposed database tables. Section 10 says what is in and out, how we will test it, and what an expert should review. Section 11 has the open questions, each with a suggested answer.
+How to read it: sections 3 to 8 describe the rules in plain language. Section 9 lists the proposed database tables. Section 10 says what is in and out, how we will test it, and what an expert should review. Section 11 lists your decisions on the open questions.
 
 ## Glossary
 
@@ -148,7 +148,7 @@ The threshold step only applies when the Owner has switched that rule on; otherw
 
 - An approver can lend their approval power to another person in the same customer, for a set period (for example during holidays).
 - The other person must already work in that brand or above. Delegation never gives access to new places.
-- It ends automatically on its end date (maximum length: see open question 8). The approver can end it early.
+- It ends automatically on its end date (at most 30 days). The approver can end it early.
 - Every decision made under delegation records both names: “approved by Ali on behalf of Sara”.
 
 ## Who can do what
@@ -277,15 +277,15 @@ We reuse the two test customers from Phase 1. Customer A gets a burger brand wit
 | 5 | Storage access rules for photos | Photos are files, outside the normal table rules. |
 | 6 | Money stored as exact decimals with 3 places | Needed for JOD; must be handled the same way everywhere. |
 
-## Open questions
+## Owner decisions
 
-Eight decisions are open; each has a suggested answer, and we will go through them one at a time.
+All eight questions were answered by the Product Owner on Dec 21, 2026, and the rest of this spec follows these answers.
 
-1. **Are menu prices entered before or after service charge and sales tax?** Suggested: before. This matches the approved Jordan formula, and Amman menus commonly say “prices subject to service charge and sales tax”. The app can later also show the all-in price to guests. To check: an accountant confirms the display rule for your restaurant type.
-2. **Must all branches of a brand use the same currency?** Suggested: yes in Phase 2. A brand in two countries can be handled later with a price list per currency.
-3. **What does a branch that was left out of a publish show?** Suggested: it keeps the version it already had, until it is included in a later publish.
-4. **Can Branch Managers also request prices for options (e.g. extra cheese), not only products?** Suggested: yes, through the same request and approval steps.
-5. **Who may approve branch price requests?** Suggested: Brand Manager, Administrator and Owner. Group Managers stay view-only, as you decided in Phase 1.
-6. **Should the threshold rule exist, and with what default?** Suggested: the rule exists but is off; the Owner can switch it on and choose the percent (20% is a sensible starting point).
-7. **Who can mark items sold out at a branch?** Suggested: Branch Manager (and above) in Phase 2. Waiters and kitchen staff get this when ordering arrives in Phase 4.
-8. **What is the longest a delegation can last?** Suggested: 30 days, after which it must be renewed.
+1. **Are menu prices entered before or after service charge and sales tax?** Decided (Dec 21, 2026): before. This matches the approved Jordan formula, and Amman menus commonly say “prices subject to service charge and sales tax”. The app can later also show the all-in price to guests. To check: an accountant confirms the display rule for your restaurant type.
+2. **Must all branches of a brand use the same currency?** Decided (Dec 21, 2026): yes in Phase 2. A brand in two countries can be handled later with a price list per currency.
+3. **What does a branch that was left out of a publish show?** Decided (Dec 21, 2026): it keeps the version it already had, until it is included in a later publish.
+4. **Can Branch Managers also request prices for options (e.g. extra cheese), not only products?** Decided (Dec 21, 2026): yes, through the same request and approval steps.
+5. **Who may approve branch price requests?** Decided (Dec 21, 2026): Brand Manager, Administrator and Owner. Group Managers stay view-only, as you decided in Phase 1.
+6. **Should the threshold rule exist, and with what default?** Decided (Dec 21, 2026): the rule exists but is off; the Owner can switch it on and choose the percent (20% is a sensible starting point).
+7. **Who can mark items sold out at a branch?** Decided (Dec 21, 2026): Branch Manager (and above) in Phase 2. Waiters and kitchen staff get this when ordering arrives in Phase 4.
+8. **What is the longest a delegation can last?** Decided (Dec 21, 2026): 30 days, after which it must be renewed.

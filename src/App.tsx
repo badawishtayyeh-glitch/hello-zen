@@ -146,7 +146,7 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
           onSkip={screen.required ? undefined : recheck} />
       )}
       {screen.name === 'ready' && (
-        <Workplaces workplaces={screen.workplaces} email={session.user.email ?? ''}
+        <Workplaces supabase={supabase} workplaces={screen.workplaces} email={session.user.email ?? ''}
           acceptedInvites={screen.accepted} offerMfa={screen.offerMfa}
           onSetUpMfa={() => setScreen({ name: 'mfaSetup', required: false })} />
       )}

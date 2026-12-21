@@ -17,7 +17,8 @@ two-step login, and "My workplaces". Business screens come in later steps.
 | `src/` | All the app's source code (the part we write). |
 | `src/main.tsx` | The starting point. It loads the styles, the language system and the main page. |
 | `src/App.tsx` | Decides which screen to show (sign in, two-step login, my workplaces…). |
-| `src/screens/` | One file per screen: `SignIn`, `ForgotPassword`, `SetPassword`, `Mfa` (two-step login), `Workplaces`. |
+| `src/screens/` | One file per screen: `SignIn`, `ForgotPassword`, `SetPassword`, `Mfa` (two-step login), `Workplaces`, `PlatformHome` (restaurant groups). |
+| `src/platform/` | Database calls for the Platform screens (list, create, suspend groups; invite Owners). |
 | `src/components/ui.tsx` | Shared building blocks: page frame, card, text box, button, messages. |
 | `src/auth/` | Loading "my workplaces" from the database, and small login rules. |
 | `src/index.css` | Global styles. It switches on Tailwind CSS. |

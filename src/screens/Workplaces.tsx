@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { PlatformHome } from './PlatformHome.tsx'
+import { OrgHome } from './OrgHome.tsx'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import { placeLines } from '../auth/rules.ts'
 import { Button, Card, Message } from '../components/ui.tsx'
@@ -11,8 +12,8 @@ import { pickName, type Workplace } from '../auth/workplaces.ts'
 const STORAGE_KEY = 'hello-zen-workplace'
 
 
-export function Workplaces({ supabase, workplaces, email, acceptedInvites, offerMfa, onSetUpMfa }:
-  { supabase: SupabaseClient; workplaces: Workplace[]; email: string; acceptedInvites: number; offerMfa: boolean; onSetUpMfa: () => void }) {
+export function Workplaces({ supabase, userId, workplaces, email, acceptedInvites, offerMfa, onSetUpMfa }:
+  { supabase: SupabaseClient; userId: string; workplaces: Workplace[]; email: string; acceptedInvites: number; offerMfa: boolean; onSetUpMfa: () => void }) {
   const { t, language } = useLanguage()
   const remembered = localStorage.getItem(STORAGE_KEY)
   const initial = workplaces.find((w) => w.assignmentId === remembered)?.assignmentId
@@ -70,9 +71,7 @@ export function Workplaces({ supabase, workplaces, email, acceptedInvites, offer
       </Card>
       {current?.scopeLevel === 'platform' && <PlatformHome supabase={supabase} />}
       {current && current.scopeLevel !== 'platform' && (
-        <Card title={placeLines(current, language, t('platform'))[0]} wide>
-          <p className="text-slate-600">{t('workspaceComingSoon')}</p>
-        </Card>
+        <OrgHome key={current.assignmentId} supabase={supabase} workplace={current} myUserId={userId} />
       )}
     </div>
   )

@@ -2,9 +2,10 @@
 
 Hello-Zen is a multi-tenant restaurant management platform (Arabic + English).
 
-**Current stage:** empty app skeleton. It shows one "Coming soon" page with an
-Arabic/English switch. There are **no database tables, no logins and no business
-features yet**. Those come in later, separately approved steps.
+**Current stage:** Phase 1 (Platform Foundation). The database (organization,
+people, roles, invitations, audit log) is in `supabase/`. The app has the login
+screens: sign in, forgot password, choose a password from an invite link,
+two-step login, and "My workplaces". Business screens come in later steps.
 
 ---
 
@@ -15,7 +16,10 @@ features yet**. Those come in later, separately approved steps.
 | `index.html` | The single HTML page the browser loads. React fills it in. |
 | `src/` | All the app's source code (the part we write). |
 | `src/main.tsx` | The starting point. It loads the styles, the language system and the main page. |
-| `src/App.tsx` | The "Coming soon" page you see. |
+| `src/App.tsx` | Decides which screen to show (sign in, two-step login, my workplaces…). |
+| `src/screens/` | One file per screen: `SignIn`, `ForgotPassword`, `SetPassword`, `Mfa` (two-step login), `Workplaces`. |
+| `src/components/ui.tsx` | Shared building blocks: page frame, card, text box, button, messages. |
+| `src/auth/` | Loading "my workplaces" from the database, and small login rules. |
 | `src/index.css` | Global styles. It switches on Tailwind CSS. |
 | `src/i18n/` | The language system ("i18n" is short for "internationalization"). |
 | `src/i18n/translations.ts` | Every piece of on-screen text, in English and Arabic. |

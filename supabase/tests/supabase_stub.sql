@@ -25,3 +25,20 @@ grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service
 -- Supabase's default: browser roles may use the public schema, but tables are
 -- only reachable if granted (project has "automatic API access" off).
 grant usage on schema public to anon, authenticated, service_role;
+-- Storage (file uploads): just the two tables the photo rules use. In real
+-- Supabase these tables exist already, with row security switched on and
+-- access given to the browser roles; the rules decide the rest.
+create schema storage;
+create table storage.buckets (
+  id text primary key, name text not null, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[], created_at timestamptz default now()
+);
+create table storage.objects (
+  id uuid primary key default gen_random_uuid(),
+  bucket_id text references storage.buckets (id), name text, owner uuid default auth.uid(),
+  created_at timestamptz default now(), metadata jsonb
+);
+alter table storage.objects enable row level security;
+alter table storage.buckets enable row level security;
+grant usage on schema storage to anon, authenticated, service_role;
+grant all on storage.objects, storage.buckets to anon, authenticated, service_role;

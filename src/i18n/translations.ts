@@ -2,6 +2,8 @@
 // To add a new piece of text: add the same key to BOTH "en" and "ar".
 // TypeScript will show an error if a key is missing from one language.
 
+import { menuAr, menuEn } from './menuTranslations.ts'
+
 export type Language = 'en' | 'ar'
 
 const en = {
@@ -200,6 +202,7 @@ const en = {
   audit_invitation_updated: 'Invite changed',
   auditOther: 'Change recorded',
   emptyValue: '(empty)',
+  ...menuEn,
 }
 
 const ar: typeof en = {
@@ -391,6 +394,7 @@ const ar: typeof en = {
   audit_invitation_updated: 'تم تعديل الدعوة',
   auditOther: 'تم تسجيل تغيير',
   emptyValue: '(فارغ)',
+  ...menuAr,
 }
 
 export type TranslationKey = keyof typeof en

@@ -1,0 +1,146 @@
+// History of a restaurant group (the audit log), newest first, in plain
+// words: what happened, to what, by whom, when, and what exactly changed.
+import { useEffect, useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { useLanguage } from '../i18n/useLanguage.ts'
+import type { Language, TranslationKey } from '../i18n/translations.ts'
+import { Message } from '../components/ui.tsx'
+import { pickName, type Names } from '../auth/workplaces.ts'
+import {
+  SHOWN_FIELDS, auditActionKey, loadAuditLookups, loadAuditPage, type AuditEntry, type AuditLookups,
+} from '../org/audit.ts'
+import { greyButton } from '../org/view.ts'
+
+type T = (key: TranslationKey) => string
+
+function when(iso: string, language: Language) {
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+    .format(new Date(iso))
+}
+
+function nameOf(n: Names | undefined, language: Language) {
+  return n ? pickName(n, language) : ''
+}
+
+function who(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
+  if (!e.actor_user_id) return t('auditBySystem')
+  const p = l.people.get(e.actor_user_id)
+  if (!p) return t('auditByOutsider')
+  return nameOf(p.name, language) || p.email || t('auditSomeone')
+}
+
+// What the entry is about, e.g. "Sweifieh", "Cashier · sara@zen.jo · Sweifieh".
+function subject(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
+  const fromValues = (): Names => ({ en: (e.new_values?.name_en as string) ?? null, ar: (e.new_values?.name_ar as string) ?? null })
+  const place = (brandId: string | null, branchId: string | null) =>
+    nameOf(l.places.get(branchId ?? brandId ?? ''), language) || t('wholeGroup')
+  if (e.table_name === 'assignments') {
+    const a = l.assignments.get(e.row_id)
+    if (!a) return ''
+    const p = l.people.get(a.user_id)
+    return [nameOf(l.roles.get(a.role_id), language), (p && (nameOf(p.name, language) || p.email)) || t('auditSomeone'), place(a.brand_id, a.branch_id)].join(' · ')
+  }
+  if (e.table_name === 'invitations') {
+    const i = l.invitations.get(e.row_id)
+    return i ? [nameOf(l.roles.get(i.role_id), language), i.email, place(i.brand_id, i.branch_id)].join(' · ') : ''
+  }
+  return nameOf(l.places.get(e.row_id), language) || pickName(fromValues(), language)
+}
+
+// For edits: "Phone: 0791 → 0792". Only fields a person cares about.
+function changes(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
+  if (!e.old_values || !e.new_values) return []
+  const show = (field: string, v: unknown) => {
+    if (v === null || v === undefined || v === '') return t('emptyValue')
+    if (field === 'legal_entity_id') return nameOf(l.places.get(String(v)), language) || '?'
+    if (field === 'status') return v === 'suspended' ? t('statusSuspended') : v === 'active' ? t('statusActive') : String(v)
+    return String(v)
+  }
+  return Object.entries(SHOWN_FIELDS)
+    .filter(([field]) => field in e.new_values!)
+    .map(([field, label]) => `${t(label)}: ${show(field, e.old_values![field])} → ${show(field, e.new_values![field])}`)
+}
+
+async function loadHistory(supabase: SupabaseClient, customerId: string, older: AuditEntry[]) {
+  const page = await loadAuditPage(supabase, customerId, older.length ? older[older.length - 1].id : undefined)
+  const all = [...older, ...page.entries]
+  const l = await loadAuditLookups(supabase, customerId, all)
+  return { all, l, more: page.more }
+}
+
+export function OrgHistory({ supabase, customerId }: { supabase: SupabaseClient; customerId: string }) {
+  const { t, language } = useLanguage()
+  const [entries, setEntries] = useState<AuditEntry[] | null>(null)
+  const [lookups, setLookups] = useState<AuditLookups | null>(null)
+  const [more, setMore] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    loadHistory(supabase, customerId, [])
+      .then((r) => { if (!cancelled) { setEntries(r.all); setLookups(r.l); setMore(r.more) } })
+      .catch((err) => { console.error(err); if (!cancelled) setFailed(true) })
+    return () => { cancelled = true }
+  }, [supabase, customerId])
+
+  async function showOlder() {
+    if (!entries) return
+    setBusy(true)
+    try {
+      const r = await loadHistory(supabase, customerId, entries)
+      setEntries(r.all); setLookups(r.l); setMore(r.more)
+    } catch (err) { console.error(err); setFailed(true) }
+    setBusy(false)
+  }
+
+  if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
+  if (!entries || !lookups) return <p className="text-slate-500">{t('loading')}</p>
+
+  return (
+    <div>
+      <p className="mb-4 text-sm text-slate-600">{t('historyHelp')}</p>
+      {entries.length === 0
+        ? <Message kind="info">{t('noHistory')}</Message>
+        : (
+          <ol className="flex flex-col gap-2">
+            {entries.map((e) => {
+              const key = auditActionKey(e)
+              const label = key in SAFE_KEYS ? t(key as TranslationKey) : t('auditOther')
+              const about = subject(e, lookups, t, language)
+              const lines = changes(e, lookups, t, language)
+              return (
+                <li key={e.id} className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <p className="font-medium">{label}{about && <span className="font-normal text-slate-700">: <bdi>{about}</bdi></span>}</p>
+                    <time className="text-sm text-slate-500" dateTime={e.occurred_at}>{when(e.occurred_at, language)}</time>
+                  </div>
+                  <p className="text-sm text-slate-500"><bdi>{who(e, lookups, t, language)}</bdi></p>
+                  {lines.length > 0 && (
+                    <ul className="mt-1 text-sm text-slate-600">
+                      {lines.map((x) => <li key={x}><bdi>{x}</bdi></li>)}
+                    </ul>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+      {more && (
+        <div className="mt-4 text-center">
+          <button type="button" className={greyButton} disabled={busy} onClick={showOlder}>{busy ? t('loading') : t('loadMore')}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Action labels that exist in the translations (anything else shows "Change recorded").
+const SAFE_KEYS: Record<string, true> = Object.fromEntries([
+  'customer_created', 'customer_updated', 'customer_status_changed', 'customer_support_window_changed', 'customer_archived',
+  'legal_entity_created', 'legal_entity_updated', 'legal_entity_archived', 'legal_entity_unarchived',
+  'brand_created', 'brand_updated', 'brand_archived', 'brand_unarchived',
+  'branch_created', 'branch_updated', 'branch_archived', 'branch_unarchived',
+  'assignment_granted', 'assignment_ended', 'assignment_updated',
+  'invitation_created', 'invitation_emailSent', 'invitation_accepted', 'invitation_cancelled', 'invitation_updated',
+].map((k) => ['audit_' + k, true]))

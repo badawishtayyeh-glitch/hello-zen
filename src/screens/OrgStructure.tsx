@@ -7,30 +7,23 @@ import { useLanguage } from '../i18n/useLanguage.ts'
 import type { TranslationKey } from '../i18n/translations.ts'
 import { Button, Field, Message } from '../components/ui.tsx'
 import { pickName } from '../auth/workplaces.ts'
+import { errorKey, greenButton, greyButton, redButton } from '../org/view.ts'
 import {
-  archiveBranch, archiveBrand, createBranch, createBrand, nameProblem, renameBrand, updateBranch,
-  type Branch, type BranchInput, type Brand, type Org,
+  archiveBranch, archiveBrand, createBranch, createBrand, nameProblem, updateBrand, updateBranch,
+  type Branch, type BranchInput, type Brand, type LegalEntity, type Org,
 } from '../org/api.ts'
 
-function errorKey(err: unknown): TranslationKey {
-  const code = (err as { code?: string })?.code
-  if (code === '42501' || (err as Error)?.message === 'Not allowed') return 'notAllowed'
-  return 'somethingWentWrong'
-}
+type PlaceValues = BranchInput & { legalEntityId: string }
 
-const smallButton = 'rounded-full border px-3 py-1 text-sm font-medium'
-const greenButton = `${smallButton} border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white`
-const greyButton = `${smallButton} border-slate-300 text-slate-700 hover:bg-slate-50`
-const redButton = `${smallButton} border-red-200 text-red-700 hover:bg-red-50`
-
-function PlaceForm({ initial, withDetails, onSave, onCancel }: {
-  initial: BranchInput; withDetails: boolean; onSave: (v: BranchInput) => Promise<void>; onCancel: () => void
+function PlaceForm({ initial, withDetails, companies, onSave, onCancel }: {
+  initial: PlaceValues; withDetails: boolean; companies?: LegalEntity[]
+  onSave: (v: PlaceValues) => Promise<void>; onCancel: () => void
 }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [v, setV] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<TranslationKey | null>(null)
-  const set = (k: keyof BranchInput) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
+  const set = (k: keyof PlaceValues) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -55,6 +48,16 @@ function PlaceForm({ initial, withDetails, onSave, onCancel }: {
         <Field label={t('nameAr')} dir="rtl" value={v.nameAr} onChange={set('nameAr')} />
         {withDetails && <Field label={t('city')} value={v.city} onChange={set('city')} />}
         {withDetails && <Field label={t('phone')} dir="ltr" type="tel" value={v.phone} onChange={set('phone')} />}
+        {companies && companies.length > 0 && (
+          <label className="mb-4 block sm:col-span-2">
+            <span className="mb-1 block text-sm font-medium text-slate-700">{t('company')}</span>
+            <select value={v.legalEntityId} onChange={set('legalEntityId')}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base">
+              <option value="">{t('noCompany')}</option>
+              {companies.map((c) => <option key={c.id} value={c.id}>{pickName({ en: c.name_en, ar: c.name_ar }, language)}</option>)}
+            </select>
+          </label>
+        )}
       </div>
       <div className="flex gap-3">
         <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('save')}</Button>
@@ -64,7 +67,7 @@ function PlaceForm({ initial, withDetails, onSave, onCancel }: {
   )
 }
 
-const empty: BranchInput = { nameEn: '', nameAr: '', city: '', phone: '' }
+const empty: PlaceValues = { nameEn: '', nameAr: '', city: '', phone: '', legalEntityId: '' }
 
 function BranchRow({ supabase, branch, perms, readOnly, onChanged }: {
   supabase: SupabaseClient; branch: Branch; perms: Set<string>; readOnly: boolean; onChanged: () => void
@@ -95,7 +98,7 @@ function BranchRow({ supabase, branch, perms, readOnly, onChanged }: {
       {error && <div className="mt-2"><Message kind="error">{t(error)}</Message></div>}
       {editing && (
         <PlaceForm withDetails
-          initial={{ nameEn: branch.name_en ?? '', nameAr: branch.name_ar ?? '', city: branch.city ?? '', phone: branch.phone ?? '' }}
+          initial={{ ...empty, nameEn: branch.name_en ?? '', nameAr: branch.name_ar ?? '', city: branch.city ?? '', phone: branch.phone ?? '' }}
           onCancel={() => setEditing(false)}
           onSave={async (v) => { await updateBranch(supabase, branch.id, v); setEditing(false); onChanged() }} />
       )}
@@ -103,12 +106,13 @@ function BranchRow({ supabase, branch, perms, readOnly, onChanged }: {
   )
 }
 
-function BrandCard({ supabase, customerId, currency, brand, branches, perms, readOnly, onChanged }: {
-  supabase: SupabaseClient; customerId: string; currency: string; brand: Brand; branches: Branch[]
+function BrandCard({ supabase, customerId, currency, brand, branches, companies, perms, readOnly, onChanged }: {
+  supabase: SupabaseClient; customerId: string; currency: string; brand: Brand; branches: Branch[]; companies: LegalEntity[]
   perms: Set<string>; readOnly: boolean; onChanged: () => void
 }) {
   const { t, language } = useLanguage()
   const [mode, setMode] = useState<'view' | 'rename' | 'addBranch'>('view')
+  const company = companies.find((c) => c.id === brand.legal_entity_id)
   const [error, setError] = useState<TranslationKey | null>(null)
 
   async function archive() {
@@ -120,7 +124,10 @@ function BrandCard({ supabase, customerId, currency, brand, branches, perms, rea
   return (
     <li className="rounded-xl p-4 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold">{pickName({ en: brand.name_en, ar: brand.name_ar }, language)}</h3>
+        <div>
+          <h3 className="text-lg font-semibold">{pickName({ en: brand.name_en, ar: brand.name_ar }, language)}</h3>
+          {company && <p className="text-sm text-slate-500">{t('company')}: {pickName({ en: company.name_en, ar: company.name_ar }, language)}</p>}
+        </div>
         {!readOnly && mode === 'view' && (
           <div className="flex flex-wrap gap-2">
             {perms.has('branch.create') && <button type="button" className={greenButton} onClick={() => setMode('addBranch')}>+ {t('addBranch')}</button>}
@@ -131,9 +138,14 @@ function BrandCard({ supabase, customerId, currency, brand, branches, perms, rea
       </div>
       {error && <div className="mt-2"><Message kind="error">{t(error)}</Message></div>}
       {mode === 'rename' && (
-        <PlaceForm withDetails={false} initial={{ ...empty, nameEn: brand.name_en ?? '', nameAr: brand.name_ar ?? '' }}
+        <PlaceForm withDetails={false} companies={companies}
+          initial={{ ...empty, nameEn: brand.name_en ?? '', nameAr: brand.name_ar ?? '', legalEntityId: brand.legal_entity_id ?? '' }}
           onCancel={() => setMode('view')}
-          onSave={async (v) => { await renameBrand(supabase, brand.id, v.nameEn, v.nameAr); setMode('view'); onChanged() }} />
+          onSave={async (v) => {
+            // Only touch the company link when the person could see the list.
+            const link = companies.length > 0 ? (v.legalEntityId || null) : undefined
+            await updateBrand(supabase, brand.id, v.nameEn, v.nameAr, link); setMode('view'); onChanged()
+          }} />
       )}
       {mode === 'addBranch' && (
         <PlaceForm withDetails initial={empty} onCancel={() => setMode('view')}
@@ -159,8 +171,8 @@ export function OrgStructure({ supabase, customerId, org, perms, readOnly, onCha
     <div>
       {!readOnly && perms.has('brand.create') && (
         adding
-          ? <PlaceForm withDetails={false} initial={empty} onCancel={() => setAdding(false)}
-              onSave={async (v) => { await createBrand(supabase, customerId, v.nameEn, v.nameAr); setAdding(false); onChanged() }} />
+          ? <PlaceForm withDetails={false} initial={empty} companies={org.legalEntities} onCancel={() => setAdding(false)}
+              onSave={async (v) => { await createBrand(supabase, customerId, v.nameEn, v.nameAr, v.legalEntityId || null); setAdding(false); onChanged() }} />
           : <div className="mb-4"><Button type="button" onClick={() => setAdding(true)}>+ {t('addBrand')}</Button></div>
       )}
       {org.brands.length === 0
@@ -169,7 +181,7 @@ export function OrgStructure({ supabase, customerId, org, perms, readOnly, onCha
           <ul className="mt-4 flex flex-col gap-3">
             {org.brands.map((b) => (
               <BrandCard key={b.id} supabase={supabase} customerId={customerId} currency={org.customer?.default_currency ?? 'JOD'}
-                brand={b} branches={org.branches.filter((x) => x.brand_id === b.id)} perms={perms} readOnly={readOnly} onChanged={onChanged} />
+                brand={b} branches={org.branches.filter((x) => x.brand_id === b.id)} companies={org.legalEntities} perms={perms} readOnly={readOnly} onChanged={onChanged} />
             ))}
           </ul>
         )}

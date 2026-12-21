@@ -5,7 +5,11 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 import type { Names } from '../auth/workplaces.ts'
 
-export type Brand = { id: string; name_en: string | null; name_ar: string | null }
+export type Brand = { id: string; name_en: string | null; name_ar: string | null; legal_entity_id: string | null }
+export type LegalEntity = {
+  id: string; name_en: string | null; name_ar: string | null
+  registration_number: string | null; tax_number: string | null; country: string
+}
 export type Branch = {
   id: string; brand_id: string; name_en: string | null; name_ar: string | null
   city: string | null; phone: string | null
@@ -14,6 +18,7 @@ export type Org = {
   customer: { id: string; name_en: string | null; name_ar: string | null; status: string; default_currency: string } | null
   brands: Brand[]
   branches: Branch[]
+  legalEntities: LegalEntity[]   // empty for brand/branch staff (the database hides them)
 }
 
 export async function myPermissions(supabase: SupabaseClient, roleId: string): Promise<Set<string>> {
@@ -23,13 +28,18 @@ export async function myPermissions(supabase: SupabaseClient, roleId: string): P
 }
 
 export async function loadOrg(supabase: SupabaseClient, customerId: string): Promise<Org> {
-  const [c, b, r] = await Promise.all([
+  const [c, b, r, l] = await Promise.all([
     supabase.from('customers').select('id, name_en, name_ar, status, default_currency').eq('id', customerId).maybeSingle(),
-    supabase.from('brands').select('id, name_en, name_ar').eq('customer_id', customerId).is('archived_at', null).order('created_at'),
+    supabase.from('brands').select('id, name_en, name_ar, legal_entity_id').eq('customer_id', customerId).is('archived_at', null).order('created_at'),
     supabase.from('branches').select('id, brand_id, name_en, name_ar, city, phone').eq('customer_id', customerId).is('archived_at', null).order('created_at'),
+    supabase.from('legal_entities').select('id, name_en, name_ar, registration_number, tax_number, country')
+      .eq('customer_id', customerId).is('archived_at', null).order('created_at'),
   ])
-  for (const x of [c, b, r]) if (x.error) throw x.error
-  return { customer: c.data, brands: (b.data ?? []) as Brand[], branches: (r.data ?? []) as Branch[] }
+  for (const x of [c, b, r, l]) if (x.error) throw x.error
+  return {
+    customer: c.data, brands: (b.data ?? []) as Brand[], branches: (r.data ?? []) as Branch[],
+    legalEntities: (l.data ?? []) as LegalEntity[],
+  }
 }
 
 // Problems before saving: at least one name. Returns a translation key or null.
@@ -38,13 +48,16 @@ export function nameProblem(nameEn: string, nameAr: string): 'nameRequired' | nu
 }
 const clean = (s: string) => s.trim() || null
 
-export async function createBrand(supabase: SupabaseClient, customerId: string, nameEn: string, nameAr: string) {
-  const { error } = await supabase.from('brands').insert({ customer_id: customerId, name_en: clean(nameEn), name_ar: clean(nameAr) })
+export async function createBrand(supabase: SupabaseClient, customerId: string, nameEn: string, nameAr: string, legalEntityId: string | null = null) {
+  const { error } = await supabase.from('brands').insert({ customer_id: customerId, name_en: clean(nameEn), name_ar: clean(nameAr), legal_entity_id: legalEntityId })
   if (error) throw error
 }
 
-export async function renameBrand(supabase: SupabaseClient, id: string, nameEn: string, nameAr: string) {
-  const { data, error } = await supabase.from('brands').update({ name_en: clean(nameEn), name_ar: clean(nameAr) }).eq('id', id).select('id')
+// legalEntityId: undefined = leave the company link as it is; null = no company.
+export async function updateBrand(supabase: SupabaseClient, id: string, nameEn: string, nameAr: string, legalEntityId?: string | null) {
+  const changes: Record<string, string | null> = { name_en: clean(nameEn), name_ar: clean(nameAr) }
+  if (legalEntityId !== undefined) changes.legal_entity_id = legalEntityId
+  const { data, error } = await supabase.from('brands').update(changes).eq('id', id).select('id')
   if (error) throw error
   if (!data?.length) throw new Error('Not allowed')
 }
@@ -75,6 +88,40 @@ export async function updateBranch(supabase: SupabaseClient, id: string, b: Bran
 
 export async function archiveBranch(supabase: SupabaseClient, id: string) {
   const { data, error } = await supabase.from('branches').update({ archived_at: new Date().toISOString() }).eq('id', id).select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error('Not allowed')
+}
+
+// ---------------------------------------------------------------------------
+// Companies (legal entities)
+// ---------------------------------------------------------------------------
+export type LegalEntityInput = { nameEn: string; nameAr: string; registrationNumber: string; taxNumber: string; country: string }
+
+// Problems before saving. Returns a translation key or null.
+export function legalEntityProblem(v: LegalEntityInput): 'nameRequired' | 'countryCode' | null {
+  if (nameProblem(v.nameEn, v.nameAr)) return 'nameRequired'
+  if (!/^[A-Z]{2}$/.test(v.country.trim().toUpperCase())) return 'countryCode'
+  return null
+}
+
+const entityRow = (v: LegalEntityInput) => ({
+  name_en: clean(v.nameEn), name_ar: clean(v.nameAr), registration_number: clean(v.registrationNumber),
+  tax_number: clean(v.taxNumber), country: v.country.trim().toUpperCase(),
+})
+
+export async function createLegalEntity(supabase: SupabaseClient, customerId: string, v: LegalEntityInput) {
+  const { error } = await supabase.from('legal_entities').insert({ customer_id: customerId, ...entityRow(v) })
+  if (error) throw error
+}
+
+export async function updateLegalEntity(supabase: SupabaseClient, id: string, v: LegalEntityInput) {
+  const { data, error } = await supabase.from('legal_entities').update(entityRow(v)).eq('id', id).select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error('Not allowed')
+}
+
+export async function archiveLegalEntity(supabase: SupabaseClient, id: string) {
+  const { data, error } = await supabase.from('legal_entities').update({ archived_at: new Date().toISOString() }).eq('id', id).select('id')
   if (error) throw error
   if (!data?.length) throw new Error('Not allowed')
 }

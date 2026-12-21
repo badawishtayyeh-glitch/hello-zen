@@ -1,31 +1,155 @@
-// The single "Coming soon" page.
+// Decides which screen to show:
+//   not signed in        -> Sign in (or Forgot password)
+//   came from an email   -> Choose a password
+//   has two-step login   -> Enter the code
+//   Platform staff, no two-step login yet -> must set it up
+//   otherwise            -> My workplaces
+// The database enforces every rule on its own; these screens only guide
+// people through the steps.
+import { useCallback, useEffect, useState } from 'react'
+import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from './i18n/useLanguage.ts'
-import { isSupabaseConfigured } from './lib/supabase.ts'
+import { arrivedFromEmailLink, isSupabaseConfigured, supabase } from './lib/supabase.ts'
+import { Button, Card, Message, Page } from './components/ui.tsx'
+import { SignIn } from './screens/SignIn.tsx'
+import { ForgotPassword } from './screens/ForgotPassword.tsx'
+import { SetPassword } from './screens/SetPassword.tsx'
+import { MfaSetup, MfaVerify } from './screens/Mfa.tsx'
+import { Workplaces } from './screens/Workplaces.tsx'
+import { loadWorkplaces, type Workplace } from './auth/workplaces.ts'
 
-export default function App() {
-  const { t, language, setLanguage } = useLanguage()
+// Roles that should be offered (not forced) two-step login.
+const MFA_RECOMMENDED = new Set(['customer_owner', 'customer_admin'])
 
+type Screen =
+  | { name: 'loading' }
+  | { name: 'error' }
+  | { name: 'mfaVerify' }
+  | { name: 'mfaSetup'; required: boolean }
+  | { name: 'blocked' }
+  | { name: 'ready'; workplaces: Workplace[]; accepted: number; offerMfa: boolean }
+
+function ComingSoon() {
+  const { t } = useLanguage()
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white text-slate-800">
-      <header className="flex justify-end p-4">
-        <button
-          type="button"
-          onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
-          className="rounded-full border border-emerald-600 px-4 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-600 hover:text-white"
-        >
-          {t('switchLanguage')}
-        </button>
-      </header>
-
-      <main className="flex flex-col items-center px-6 pt-24 text-center">
+    <Page>
+      <div className="pt-16 text-center">
         <h1 className="text-5xl font-bold text-emerald-700">{t('appName')}</h1>
         <p className="mt-4 text-2xl">{t('comingSoon')}</p>
-        <p className="mt-2 text-slate-500">{t('tagline')}</p>
+        <p className="mt-16 text-xs text-slate-400">{isSupabaseConfigured ? t('supabaseConfigured') : t('supabaseMissing')}</p>
+      </div>
+    </Page>
+  )
+}
 
-        <p className="mt-16 text-xs text-slate-400">
-          {isSupabaseConfigured ? t('supabaseConfigured') : t('supabaseMissing')}
-        </p>
-      </main>
-    </div>
+export default function App() {
+  if (!supabase) return <ComingSoon />
+  return <SignedInGate supabase={supabase} />
+}
+
+function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
+  const { t } = useLanguage()
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [showForgot, setShowForgot] = useState(false)
+  const [needsPassword, setNeedsPassword] = useState<'invite' | 'recovery' | null>(arrivedFromEmailLink)
+  const [screen, setScreen] = useState<Screen>({ name: 'loading' })
+  const [checkCount, setCheckCount] = useState(0)
+  const recheck = useCallback(() => setCheckCount((n) => n + 1), [])
+
+  // Follow sign-in / sign-out. (No database calls inside this callback, as
+  // Supabase recommends; the checks run in the effect below.)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setNeedsPassword('recovery')
+      setSession(s)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [supabase])
+
+  const userId = session?.user.id
+
+  useEffect(() => {
+    if (!userId || needsPassword) return
+    let cancelled = false
+    ;(async () => {
+      setScreen({ name: 'loading' })
+      try {
+        const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+        if (aalError) throw aalError
+        if (aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2') {
+          if (!cancelled) setScreen({ name: 'mfaVerify' })
+          return
+        }
+        // Turn any pending invites for this email into roles.
+        const { data: accepted, error: acceptError } = await supabase.rpc('accept_my_invitations')
+        if (acceptError) throw acceptError
+        const { blocked, workplaces } = await loadWorkplaces(supabase, userId)
+        if (cancelled) return
+        if (blocked) return setScreen({ name: 'blocked' })
+        const hasMfa = aal.currentLevel === 'aal2'
+        if (!hasMfa && workplaces.some((w) => w.scopeLevel === 'platform')) {
+          return setScreen({ name: 'mfaSetup', required: true })
+        }
+        const offerMfa = !hasMfa && workplaces.some((w) => MFA_RECOMMENDED.has(w.roleId))
+        setScreen({ name: 'ready', workplaces, accepted: Number(accepted) || 0, offerMfa })
+      } catch (e) {
+        console.error(e)
+        if (!cancelled) setScreen({ name: 'error' })
+      }
+    })()
+    return () => { cancelled = true }
+  }, [supabase, userId, needsPassword, checkCount])
+
+  async function signOut() {
+    await supabase.auth.signOut()
+    setShowForgot(false)
+    setScreen({ name: 'loading' })
+  }
+
+  if (session === undefined) {
+    return <Page><p className="text-slate-500">{t('loading')}</p></Page>
+  }
+
+  if (!session) {
+    return (
+      <Page>
+        {showForgot
+          ? <ForgotPassword supabase={supabase} onBack={() => setShowForgot(false)} />
+          : <SignIn supabase={supabase} onForgot={() => setShowForgot(true)} />}
+      </Page>
+    )
+  }
+
+  if (needsPassword) {
+    return (
+      <Page onSignOut={signOut}>
+        <SetPassword supabase={supabase} reason={needsPassword} onDone={() => setNeedsPassword(null)} />
+      </Page>
+    )
+  }
+
+  return (
+    <Page onSignOut={signOut}>
+      {screen.name === 'loading' && <p className="text-slate-500">{t('loading')}</p>}
+      {screen.name === 'error' && (
+        <Card title={t('somethingWentWrong')}>
+          <Button type="button" onClick={recheck}>{t('tryAgain')}</Button>
+        </Card>
+      )}
+      {screen.name === 'blocked' && (
+        <Card title={t('signInTitle')}><Message kind="error">{t('accountBlocked')}</Message></Card>
+      )}
+      {screen.name === 'mfaVerify' && <MfaVerify supabase={supabase} onDone={recheck} />}
+      {screen.name === 'mfaSetup' && (
+        <MfaSetup supabase={supabase} required={screen.required} onDone={recheck}
+          onSkip={screen.required ? undefined : recheck} />
+      )}
+      {screen.name === 'ready' && (
+        <Workplaces workplaces={screen.workplaces} email={session.user.email ?? ''}
+          acceptedInvites={screen.accepted} offerMfa={screen.offerMfa}
+          onSetUpMfa={() => setScreen({ name: 'mfaSetup', required: false })} />
+      )}
+    </Page>
   )
 }

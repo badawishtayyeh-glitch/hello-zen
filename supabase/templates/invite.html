@@ -1,0 +1,19 @@
+<!-- Supabase invite email (Arabic + English in one message).
+     To use it: Supabase dashboard > Authentication > Emails > "Invite user",
+     paste this whole file into the message body.
+     Suggested subject: دعوة للانضمام إلى Hello-Zen | You're invited to Hello-Zen -->
+<div dir="rtl" lang="ar" style="font-family: Tahoma, Arial, sans-serif; text-align: right;">
+  <h2>مرحباً بك في Hello-Zen</h2>
+  <p>تمت دعوتك للانضمام إلى فريق العمل على منصة Hello-Zen.</p>
+  <p>اضغط على الرابط التالي لتعيين كلمة المرور والدخول:</p>
+  <p><a href="{{ .ConfirmationURL }}">قبول الدعوة</a></p>
+  <p style="color:#666;">إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذه الرسالة.</p>
+</div>
+<hr>
+<div dir="ltr" lang="en" style="font-family: Arial, sans-serif; text-align: left;">
+  <h2>Welcome to Hello-Zen</h2>
+  <p>You have been invited to join a team on Hello-Zen.</p>
+  <p>Click the link below to set your password and sign in:</p>
+  <p><a href="{{ .ConfirmationURL }}">Accept the invitation</a></p>
+  <p style="color:#666;">If you were not expecting this invitation, you can ignore this email.</p>
+</div>

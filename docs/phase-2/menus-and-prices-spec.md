@@ -1,12 +1,12 @@
 # Hello-Zen Phase 2: Menus and prices specification
 
-Open questions answered by the Product Owner, Dec 21, 2026; awaiting overall approval. The living copy is the shared document; this file is a snapshot.
+Approved by the Product Owner, Dec 21, 2026. The living copy is the shared document; this file is a snapshot.
 
 ## Purpose and status
 
 Phase 2 lets each brand build one product catalogue, arrange it into menus, set prices, and publish those menus to its branches. Branch Managers can ask for a different price at their branch, and a Brand Manager approves or rejects it. Everything is in Arabic and English.
 
-**Status: all questions answered; waiting for your overall approval.** Nothing has been built yet. As in Phase 1, each building step is a separate pull request that you review before it touches Supabase.
+**Status: approved by the Product Owner on Dec 21, 2026.** Nothing has been built yet. As in Phase 1, each building step is a separate pull request that you review before it touches Supabase.
 
 **A note on phase numbers.** The original roadmap had “Restaurant Configuration” as Phase 2 and “Menu and Pricing” as Phase 3. This spec builds menus and prices next, because nothing in it depends on tables, QR codes or kitchen stations. Those restaurant settings (tables, kitchen stations, opening hours, tax and service rates) can follow as their own step before ordering starts.
 

@@ -11,6 +11,9 @@ export type Workplace = {
   roleId: string
   scopeLevel: 'platform' | 'customer' | 'brand' | 'branch'
   role: Names
+  customerId: string | null
+  brandId: string | null
+  branchId: string | null
   customer: Names | null
   brand: Names | null
   branch: Names | null
@@ -68,6 +71,9 @@ export async function loadWorkplaces(supabase: SupabaseClient, userId: string):
     roleId: r.role_id,
     scopeLevel: r.scope_level,
     role: roles.get(r.role_id) ?? { en: r.role_id, ar: r.role_id },
+    customerId: r.customer_id,
+    brandId: r.brand_id,
+    branchId: r.branch_id,
     customer: r.customer_id ? customers.get(r.customer_id) ?? null : null,
     brand: r.brand_id ? brands.get(r.brand_id) ?? null : null,
     branch: r.branch_id ? branches.get(r.branch_id) ?? null : null,

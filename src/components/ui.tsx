@@ -27,9 +27,9 @@ export function Page({ children, onSignOut }: { children: ReactNode; onSignOut?:
   )
 }
 
-export function Card({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
+export function Card({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean | 'full' }) {
   return (
-    <section className={`w-full ${wide ? 'max-w-2xl' : 'max-w-sm'} rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-100`}>
+    <section className={`w-full ${wide === 'full' ? '' : wide ? 'max-w-2xl' : 'max-w-sm'} rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-100`}>
       <h1 className="mb-4 text-2xl font-bold text-slate-900">{title}</h1>
       {children}
     </section>

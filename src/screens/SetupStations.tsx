@@ -13,8 +13,11 @@ import {
   type At, type Station, type Stations,
 } from '../setup/api.ts'
 import { NameForm } from '../setup/NameForm.tsx'
+import { SetupScreens } from './SetupScreens.tsx'
 
-export function SetupStations({ supabase, at, sisters, canEdit }: { supabase: SupabaseClient; at: At; sisters: Branch[]; canEdit: boolean }) {
+export function SetupStations({ supabase, at, sisters, canEdit, canPairScreens }: {
+  supabase: SupabaseClient; at: At; sisters: Branch[]; canEdit: boolean; canPairScreens: boolean
+}) {
   const { t, language } = useLanguage()
   const { customerId, brandId, branchId } = at
   const [data, setData] = useState<Stations | null>(null)
@@ -68,6 +71,7 @@ export function SetupStations({ supabase, at, sisters, canEdit }: { supabase: Su
             {data.categories.map((c) => <CategoryRow key={c.id} supabase={supabase} at={at} data={data} category={c} canEdit={canEdit} onChanged={reload} />)}
           </ul>
         )}
+      <SetupScreens supabase={supabase} branchId={branchId} stations={data.stations} canEdit={canPairScreens} />
     </div>
   )
 }

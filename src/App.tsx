@@ -1,5 +1,6 @@
 // Decides which screen to show:
 //   opened a table's QR code -> the guest page
+//   opened /kitchen      -> the paired kitchen tablet, no sign-in
 //   not signed in        -> Sign in (or Forgot password)
 //   came from an email   -> Choose a password
 //   has two-step login   -> Enter the code
@@ -18,6 +19,7 @@ import { SetPassword } from './screens/SetPassword.tsx'
 import { MfaSetup, MfaVerify } from './screens/Mfa.tsx'
 import { Workplaces } from './screens/Workplaces.tsx'
 import { GuestTable } from './screens/GuestTable.tsx'
+import { KitchenTablet } from './screens/KitchenTablet.tsx'
 import { scannedCode } from './setup/qr.ts'
 import { loadWorkplaces, type Workplace } from './auth/workplaces.ts'
 
@@ -49,6 +51,7 @@ export default function App() {
   // A guest scanned a table's QR code: no sign-in for them.
   if (scannedCode(window.location.pathname)) return <GuestTable />
   if (!supabase) return <ComingSoon />
+  if (/^\/kitchen\/?$/.test(window.location.pathname)) return <KitchenTablet supabase={supabase} />
   return <SignedInGate supabase={supabase} />
 }
 

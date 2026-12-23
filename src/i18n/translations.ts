@@ -3,6 +3,7 @@
 // TypeScript will show an error if a key is missing from one language.
 
 import { menuAr, menuEn } from './menuTranslations.ts'
+import { orderAr, orderEn } from './orderTranslations.ts'
 import { setupAr, setupEn } from './setupTranslations.ts'
 
 export type Language = 'en' | 'ar'
@@ -205,6 +206,7 @@ const en = {
   emptyValue: '(empty)',
   ...menuEn,
   ...setupEn,
+  ...orderEn,
 }
 
 const ar: typeof en = {
@@ -398,6 +400,7 @@ const ar: typeof en = {
   emptyValue: '(فارغ)',
   ...menuAr,
   ...setupAr,
+  ...orderAr,
 }
 
 export type TranslationKey = keyof typeof en

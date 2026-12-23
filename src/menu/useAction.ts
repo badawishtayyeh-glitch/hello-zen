@@ -7,6 +7,7 @@ import { errorKey } from '../org/view.ts'
 // The database answers in English; these turn its known messages into
 // text in the person's language.
 const known: [string, TranslationKey][] = [
+  ['code is wrong or has expired', 'errPairCode'],   // before the shorter 'has expired'
   ['products before archiving', 'errCategoryHasProducts'],
   ['cannot be in an archived category', 'errCategoryArchived'],
   ['products_sku_unique_in_brand', 'errSkuTaken'],
@@ -39,6 +40,25 @@ const known: [string, TranslationKey][] = [
   ['Another change is already planned', 'errRatePlanned'],
   ['have already started', 'errRateStarted'],
   ['can start today or later', 'errStartDate'],
+  // Orders and the kitchen (Phase 4)
+  ['Prices have changed', 'errPricesChanged'],
+  ['chosen dish is sold out', 'errDishSoldOut'],
+  ['chosen option is sold out', 'errOptionSoldOut'],
+  ['dish is not on the menu', 'errDishNotOnMenu'],
+  ['is not offered with this dish', 'errOptionsChanged'],
+  ['Too few or too many options', 'errOptionsChanged'],
+  ['published in another currency', 'errMenuCurrency'],
+  ['table is out of use', 'errTableOutOfUse'],
+  ['no service charge and tax rates', 'errNoRates'],
+  ['other table already has guests', 'errTableTaken'],
+  ['are not served yet', 'errNotServedYet'],
+  ['table was already freed', 'errAlreadyFreed'],
+  ['Someone else already changed', 'errSomeoneFaster'],
+  ['kitchen has already started', 'errKitchenStarted'],
+  ['This order is closed', 'errOrderClosed'],
+  ['Free this table before', 'errFreeBeforeArchive'],
+  ['kitchen screen shows this station', 'errStationHasScreen'],
+  ['still has items to finish', 'errStationBusy'],
 ]
 export function menuErrorKey(err: unknown): TranslationKey {
   const text = `${(err as { message?: string })?.message ?? ''} ${(err as { details?: string })?.details ?? ''}`

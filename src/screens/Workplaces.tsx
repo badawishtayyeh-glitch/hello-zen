@@ -21,14 +21,21 @@ export function Workplaces({ supabase, userId, workplaces, email, acceptedInvite
   const [currentId, setCurrentId] = useState<string | null>(initial)
   const current = workplaces.find((w) => w.assignmentId === currentId) ?? null
 
+  const onlyBranch = workplaces.length === 1 && workplaces[0].scopeLevel === 'branch' ? workplaces[0] : null
+
   function choose(id: string) {
     localStorage.setItem(STORAGE_KEY, id)
     setCurrentId(id)
   }
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
-      <Card title={t('myWorkplaces')} wide>
+    <div className="flex w-full max-w-6xl flex-col items-center gap-6">
+      {/* Staff of one branch have nothing to choose, so they get one line instead. */}
+      {onlyBranch && !offerMfa && acceptedInvites === 0 ? (
+        <p className="-my-3 w-full max-w-2xl text-sm text-slate-600">
+          {placeLines(onlyBranch, language, t('platform'))[0]} · {pickName(onlyBranch.role, language)} · <span dir="ltr">{email}</span>
+        </p>
+      ) : <Card title={t('myWorkplaces')} wide>
         <p className="mb-4 text-xs text-slate-500">{t('signedInAs')} <span dir="ltr">{email}</span></p>
         {acceptedInvites > 0 && <Message kind="success">{t('invitesAccepted')}</Message>}
         {workplaces.length === 0 ? (
@@ -68,7 +75,7 @@ export function Workplaces({ supabase, userId, workplaces, email, acceptedInvite
             <Button variant="secondary" type="button" onClick={onSetUpMfa}>{t('setUpMfa')}</Button>
           </div>
         )}
-      </Card>
+      </Card>}
       {current?.scopeLevel === 'platform' && <PlatformHome supabase={supabase} />}
       {current && current.scopeLevel !== 'platform' && (
         <OrgHome key={current.assignmentId} supabase={supabase} workplace={current} myUserId={userId} />

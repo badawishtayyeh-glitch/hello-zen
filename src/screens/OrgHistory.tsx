@@ -12,7 +12,7 @@ import {
 import { greyButton } from '../org/view.ts'
 import { formatDate } from '../setup/view.ts'
 
-const setupTables = new Set(['dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
+const setupTables = new Set(['order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
 
 type T = (key: TranslationKey) => string
 
@@ -59,6 +59,12 @@ function changes(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
     return [`${t('serviceCharge')} ${v.service_percent}% · ${t('salesTax')} ${v.tax_percent}% · ${t('fromDate').replace('{date}', formatDate(String(v.starts_on), language))}`]
   }
   if (e.action === 'qr_ordering.paused' && e.new_values?.reason) return [String(e.new_values.reason)]
+  if (e.action === 'order_item.cancelled' && e.new_values) {
+    return [`${t('orderN').replace('{n}', String(e.new_values.order_no))} · ${e.new_values.quantity} ×`, String(e.new_values.reason ?? '')].filter(Boolean)
+  }
+  if (e.action === 'kitchen_screen.updated' && e.old_values && e.new_values) {
+    return e.old_values.name === e.new_values.name ? [] : [`${t('screenName')}: ${e.old_values.name} → ${e.new_values.name}`]
+  }
   if (!e.old_values || !e.new_values) return []
   const show = (field: string, v: unknown) => {
     if (v === null || v === undefined || v === '') return t('emptyValue')
@@ -159,4 +165,7 @@ const SAFE_KEYS: Record<string, true> = Object.fromEntries([
   'opening_hours_last_order_changed', 'opening_hours_updated', 'qr_ordering_paused', 'qr_ordering_resumed',
   'qr_ordering_turned_off', 'qr_ordering_turned_on', 'special_day_created', 'special_day_removed',
   'special_day_updated', 'station_route_created', 'station_route_removed', 'station_route_updated',
+  'order_item_cancelled', 'branch_item_state_created', 'branch_item_state_updated',
+  'kitchen_screen_created', 'kitchen_screen_updated', 'kitchen_screen_new_code', 'kitchen_screen_paired',
+  'kitchen_screen_disconnected', 'kitchen_screen_sold_out_changed',
 ].map((k) => ['audit_' + k, true]))

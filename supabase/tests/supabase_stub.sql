@@ -42,3 +42,6 @@ alter table storage.objects enable row level security;
 alter table storage.buckets enable row level security;
 grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
+
+-- Supabase Realtime announces changes of the tables in this publication.
+create publication supabase_realtime;

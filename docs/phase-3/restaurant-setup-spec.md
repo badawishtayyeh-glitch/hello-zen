@@ -124,7 +124,7 @@ Each branch has its own service charge and tax rates, and every change has a sta
 - A rate change is a new line with a start date, today or later. A line that has already started can never be edited or deleted.
 - A future change can be cancelled before it starts.
 - When bills arrive in Phase 5, each bill keeps its own copy of the rates and the calculation rule.
-- Service charge is for guests served at a table. Counter pickup (the Pager) has a separate rate that starts at 0%.
+- Each branch has one service charge rate. It applies to table service and to counter pickup (the Pager) alike.
 - Every dish at a branch uses the same tax rate in this phase.
 - A branch with no rates is marked **not ready**. Phase 4 will not let it take orders, so nobody is charged the wrong amount by default.
 - The screen shows the example above with the branch’s own rates before saving, so mistakes are easy to see.
@@ -190,7 +190,7 @@ This phase needs 10 new tables.
 | `special_days` | One date or range with different hours | → branch; names AR/EN, first and last date, closed yes/no |
 | `opening_hours` | One open period | → branch, → special day (empty for normal weeks); weekday, opens, closes |
 | `branch_ordering_settings` | The ordering settings of one branch | → branch; QR ordering on/off, paused until, reason, last order minutes |
-| `branch_charge_rates` | One set of rates from a start date | → branch; table service %, pickup service %, tax %, calculation rule, start date, cancelled when |
+| `branch_charge_rates` | One set of rates from a start date | → branch; service %, tax %, calculation rule, start date, cancelled when |
 | `charge_rate_presets` | One ready-made rate | country, city, names AR/EN, service %, tax %, source, confirmed on |
 
 Every customer table also gets the standard columns: `id`, `customer_id`, `created_at`, `updated_at`, `created_by`, and `archived_at` where records can be archived. `charge_rate_presets` belongs to Hello-Zen, not to a customer.
@@ -241,13 +241,13 @@ Two choices prepare for later phases. Tables have seats and areas, which future 
 | Rates kept as dated lines that cannot be edited | Bills and tax reports will depend on them. |
 | Routing by dish, then category, then main station | A gap here means a dish nobody cooks. |
 
-## Open questions
+## Owner decisions
 
-The spec above already follows the suggested answers. Each one can still change.
+The Product Owner answered all six questions on Dec 23, 2026, and the rest of this spec follows these answers.
 
-1. **Who sets up tables, stations and opening hours?** Suggested: the Branch Manager for their own branch, plus Brand Manager, Administrator and Owner.
-2. **Who can change service charge and tax rates?** Suggested: only the Owner and Administrators, because a mistake affects every bill.
-3. **Does service charge apply to counter pickup orders?** Suggested: no. It applies to table service only, and each branch can change the pickup rate.
-4. **Can one branch use different tax rates for different dishes?** Suggested: not now. One tax rate per branch, unless your accountant says some dishes need another rate.
-5. **How does a dish reach its kitchen station?** Suggested: by category, with exceptions for single dishes, and one station per dish.
-6. **What happens to QR ordering outside opening hours?** Suggested: it stops by itself, 30 minutes before closing unless the branch changes that. Staff can still take orders.
+1. **Who sets up tables, stations and opening hours?** Decided (Dec 23, 2026): the Branch Manager for their own branch, plus Brand Manager, Administrator and Owner.
+2. **Who can change service charge and tax rates?** Decided (Dec 23, 2026): only the Owner and Administrators, because a mistake affects every bill.
+3. **Does service charge apply to counter pickup orders?** Decided (Dec 23, 2026): yes. Counter pickup pays the same service charge as table service.
+4. **Can one branch use different tax rates for different dishes?** Decided (Dec 23, 2026): not now. One tax rate per branch, unless your accountant says some dishes need another rate.
+5. **How does a dish reach its kitchen station?** Decided (Dec 23, 2026): by category, with exceptions for single dishes, and one station per dish.
+6. **What happens to QR ordering outside opening hours?** Decided (Dec 23, 2026): it stops by itself, 30 minutes before closing unless the branch changes that. Staff can still take orders.

@@ -1,6 +1,6 @@
 // A restaurant group workplace (customer, brand or branch level):
 // tabs for "Brands & branches", "Staff", "Companies", "History" and the
-// menu tabs (catalogue, menus, branch prices, approvals).
+// menu tabs (catalogue, menus, branch prices, approvals), and "Branch setup".
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -15,9 +15,10 @@ import { MenuCatalogue } from './MenuCatalogue.tsx'
 import { MenuMenus } from './MenuMenus.tsx'
 import { MenuBranch } from './MenuBranch.tsx'
 import { MenuApprovals } from './MenuApprovals.tsx'
+import { SetupHome } from './SetupHome.tsx'
 import { amStandIn } from '../menu/api.ts'
 
-type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals'
+type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals' | 'setup'
 
 export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseClient; workplace: Workplace; myUserId: string }) {
   const { t, language } = useLanguage()
@@ -44,6 +45,7 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
   const groupLevel = !workplace.brandId && !workplace.branchId
   const currency = data?.org.customer?.default_currency ?? 'JOD'
   const seesMenu = Boolean(data?.perms.has('menu.view'))
+  const seesSetup = Boolean(data?.perms.has('setup.view'))
   const seesApprovals = Boolean(data && (data.perms.has('price.approve') || data.perms.has('approval_rules.manage')
     || workplace.roleId === 'customer_admin' || data.standIn))
   // Menu screens start at (and stay within) the person's own brand or branch.
@@ -82,6 +84,9 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
             {seesApprovals && (
               <button type="button" role="tab" aria-selected={tab === 'approvals'} className={tabClass(tab === 'approvals')} onClick={() => setTab('approvals')}>{t('tabApprovals')}</button>
             )}
+            {seesSetup && (menuOrg?.branches.length ?? 0) > 0 && (
+              <button type="button" role="tab" aria-selected={tab === 'setup'} className={tabClass(tab === 'setup')} onClick={() => setTab('setup')}>{t('tabSetup')}</button>
+            )}
             {data.perms.has('audit.view') && (
               <button type="button" role="tab" aria-selected={tab === 'history'} className={tabClass(tab === 'history')} onClick={() => setTab('history')}>{t('tabHistory')}</button>
             )}
@@ -107,6 +112,9 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
           {tab === 'approvals' && seesApprovals && (
             <MenuApprovals supabase={supabase} customerId={customerId} org={menuOrg!} perms={data.perms} readOnly={readOnly}
               currency={currency} myUserId={myUserId} workplace={workplace} />
+          )}
+          {tab === 'setup' && seesSetup && (
+            <SetupHome supabase={supabase} customerId={customerId} org={menuOrg!} perms={data.perms} readOnly={readOnly} currency={currency} />
           )}
           {tab === 'staff' && data.perms.has('staff.view') && (
             <OrgStaff supabase={supabase} customerId={customerId} org={data.org} perms={data.perms} readOnly={readOnly} myUserId={myUserId} />

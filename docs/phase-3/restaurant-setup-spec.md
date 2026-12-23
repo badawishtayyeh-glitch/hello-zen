@@ -6,7 +6,7 @@ Approved by the Product Owner, Dec 23, 2026. The living copy is the shared docum
 
 This phase tells the system how each branch works: its tables and QR codes, its kitchen stations, when it is open, and which service charge and sales tax it adds. Ordering (Phase 4) and bills (Phase 5) both need these answers first.
 
-**Status: draft, waiting for the Product Owner’s approval.** Nothing has been built. After approval, each building step is a separate pull request that you review before it touches Supabase.
+**Status: approved by the Product Owner on Dec 23, 2026.** Nothing has been built yet. Each building step is a separate pull request that you review before it touches Supabase.
 
 **Phase number.** The original roadmap had Restaurant Configuration as Phase 2 and Menu and Pricing as Phase 3. We built menus first, so this is Phase 3. Ordering stays Phase 4.
 

@@ -1,6 +1,7 @@
 // A restaurant group workplace (customer, brand or branch level):
 // tabs for "Brands & branches", "Staff", "Companies", "History" and the
-// menu tabs (catalogue, menus, branch prices, approvals), and "Branch setup".
+// menu tabs (catalogue, menus, branch prices, approvals), "Branch setup",
+// and the daily work: "Orders" and "Kitchen".
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -16,16 +17,21 @@ import { MenuMenus } from './MenuMenus.tsx'
 import { MenuBranch } from './MenuBranch.tsx'
 import { MenuApprovals } from './MenuApprovals.tsx'
 import { SetupHome } from './SetupHome.tsx'
+import { OrdersHome } from './OrdersHome.tsx'
+import { KitchenHome } from './KitchenHome.tsx'
 import { amStandIn } from '../menu/api.ts'
 
-type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals' | 'setup'
+type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals' | 'setup' | 'orders' | 'kitchen'
+
+// People who work in the restaurant start at their daily work.
+const FIRST_TAB: Record<string, Tab> = { waiter: 'orders', cashier: 'orders', kitchen_staff: 'kitchen' }
 
 export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseClient; workplace: Workplace; myUserId: string }) {
   const { t, language } = useLanguage()
   const customerId = workplace.customerId!
   const [data, setData] = useState<{ org: Org; perms: Set<string>; standIn: boolean } | null>(null)
   const [failed, setFailed] = useState(false)
-  const [tab, setTab] = useState<Tab>('structure')
+  const [tab, setTab] = useState<Tab>(FIRST_TAB[workplace.roleId] ?? 'structure')
   const [version, setVersion] = useState(0)
   const reload = () => setVersion((v) => v + 1)
 
@@ -46,6 +52,7 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
   const currency = data?.org.customer?.default_currency ?? 'JOD'
   const seesMenu = Boolean(data?.perms.has('menu.view'))
   const seesSetup = Boolean(data?.perms.has('setup.view'))
+  const seesOrders = Boolean(data?.perms.has('orders.view'))
   const seesApprovals = Boolean(data && (data.perms.has('price.approve') || data.perms.has('approval_rules.manage')
     || workplace.roleId === 'customer_admin' || data.standIn))
   // Menu screens start at (and stay within) the person's own brand or branch.
@@ -54,17 +61,24 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
     brands: data.org.brands.filter((b) => !workplace.brandId || b.id === workplace.brandId),
     branches: data.org.branches.filter((b) => workplace.branchId ? b.id === workplace.branchId : !workplace.brandId || b.brand_id === workplace.brandId),
   }
+  const hasBranches = (menuOrg?.branches.length ?? 0) > 0
   const tabClass = (active: boolean) =>
     `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`
 
   return (
-    <Card title={title} wide>
+    <Card title={title} wide={tab === 'kitchen' ? 'full' : true}>
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
       {!data && !failed && <p className="text-slate-500">{t('loading')}</p>}
       {data && (
         <>
           {readOnly && <Message kind="info">{t('suspendedBanner')}</Message>}
           <div className="mb-4 flex flex-wrap gap-2" role="tablist">
+            {seesOrders && hasBranches && (
+              <button type="button" role="tab" aria-selected={tab === 'orders'} className={tabClass(tab === 'orders')} onClick={() => setTab('orders')}>{t('tabOrders')}</button>
+            )}
+            {seesOrders && hasBranches && (
+              <button type="button" role="tab" aria-selected={tab === 'kitchen'} className={tabClass(tab === 'kitchen')} onClick={() => setTab('kitchen')}>{t('tabKitchen')}</button>
+            )}
             <button type="button" role="tab" aria-selected={tab === 'structure'} className={tabClass(tab === 'structure')} onClick={() => setTab('structure')}>{t('tabStructure')}</button>
             {data.perms.has('staff.view') && (
               <button type="button" role="tab" aria-selected={tab === 'staff'} className={tabClass(tab === 'staff')} onClick={() => setTab('staff')}>{t('tabStaff')}</button>
@@ -91,6 +105,10 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
               <button type="button" role="tab" aria-selected={tab === 'history'} className={tabClass(tab === 'history')} onClick={() => setTab('history')}>{t('tabHistory')}</button>
             )}
           </div>
+          {tab === 'orders' && seesOrders && hasBranches && <OrdersHome supabase={supabase} org={menuOrg!} perms={data.perms} readOnly={readOnly} />}
+          {tab === 'kitchen' && seesOrders && hasBranches && (
+            <KitchenHome supabase={supabase} customerId={customerId} org={menuOrg!} perms={data.perms} readOnly={readOnly} />
+          )}
           {tab === 'structure' && (
             <OrgStructure supabase={supabase} customerId={customerId} org={data.org} perms={data.perms} readOnly={readOnly} onChanged={reload} />
           )}

@@ -368,3 +368,6 @@ select t_fails($q$select place_staff_order('a3000000-0000-0000-0000-000000000001
 select t_fails($q$select branch_order_menu('a3000000-0000-0000-0000-000000000001')$q$, '42501', $l$or read the menu$l$);
 select t_fails($q$select quote_order('a3000000-0000-0000-0000-000000000001', '[]')$q$, '42501', $l$or ask for prices$l$);
 reset role;
+
+-- Live updates: only the history of orders is announced, under its own access rule.
+select t_text((select string_agg(tablename, ',') from pg_publication_tables where pubname = 'supabase_realtime'), 'order_events', $l$Realtime announces order_events and nothing else$l$);

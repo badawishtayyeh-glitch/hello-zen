@@ -58,7 +58,7 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
           {!mayEdit[part] && part !== 'charges' && <p className="mb-3 text-sm text-slate-500">{t('viewOnlySetup')}</p>}
           {part === 'tables' && <SetupTables supabase={supabase} at={at} brand={org.brands.find((b) => b.id === branch.brand_id)} canEdit={mayEdit.tables} onChanged={changed} />}
           {part === 'stations' && (
-            <SetupStations supabase={supabase} at={at} canEdit={mayEdit.stations}
+            <SetupStations supabase={supabase} at={at} canEdit={mayEdit.stations} canPairScreens={can('order_setup.manage')}
               sisters={org.branches.filter((b) => b.brand_id === branch.brand_id && b.id !== branchId)} />
           )}
           {part === 'hours' && <SetupHours supabase={supabase} branchId={branchId} timeZone={timeZone} others={org.branches.filter((b) => b.id !== branchId)} canEdit={mayEdit.hours} onChanged={changed} />}

@@ -5,3 +5,13 @@ body {
   margin: 0;
   font-family: system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
 }
+
+/* Printing QR cards: print only the cards, never cut one in half. */
+@media print {
+  @page { margin: 10mm; }
+  body:has(.qr-sheet) > #root,
+  .no-print { display: none; }
+  .qr-sheet { position: static; overflow: visible; background: none; padding: 0; }
+  .qr-grid { display: grid; max-width: none; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .qr-card { break-inside: avoid; }
+}

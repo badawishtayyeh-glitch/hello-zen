@@ -28,6 +28,17 @@ const known: [string, TranslationKey][] = [
   ['Only an active Administrator', 'errOnlyAdmin'],
   ['approval_delegations_max_30_days', 'errDelegation30'],
   ['approval_rule_managers_one_open', 'errAlreadyManager'],
+  // Restaurant setup (Phase 3)
+  ['dining_tables_name_once_per_branch', 'errTableName'],
+  ["area's tables before archiving", 'errAreaHasTables'],
+  ["station's rules before archiving", 'errStationHasRules'],
+  ['already has its own stations', 'errStationsExist'],
+  ['opening periods overlap', 'errPeriodsOverlap'],
+  ['Another special day already', 'errSpecialOverlap'],
+  ['special_days_dates_valid', 'datesInvalid'],
+  ['Another change is already planned', 'errRatePlanned'],
+  ['have already started', 'errRateStarted'],
+  ['can start today or later', 'errStartDate'],
 ]
 export function menuErrorKey(err: unknown): TranslationKey {
   const text = `${(err as { message?: string })?.message ?? ''} ${(err as { details?: string })?.details ?? ''}`

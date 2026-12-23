@@ -10,6 +10,9 @@ import {
   SHOWN_FIELDS, auditActionKey, loadAuditLookups, loadAuditPage, type AuditEntry, type AuditLookups,
 } from '../org/audit.ts'
 import { greyButton } from '../org/view.ts'
+import { formatDate } from '../setup/view.ts'
+
+const setupTables = new Set(['dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
 
 type T = (key: TranslationKey) => string
 
@@ -44,11 +47,18 @@ function subject(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
     const i = l.invitations.get(e.row_id)
     return i ? [nameOf(l.roles.get(i.role_id), language), i.email, place(i.brand_id, i.branch_id)].join(' · ') : ''
   }
-  return nameOf(l.places.get(e.row_id), language) || pickName(fromValues(), language)
+  const own = nameOf(l.places.get(e.row_id), language) || pickName(fromValues(), language) || String(e.new_values?.name ?? '')
+  // Setup changes happen at one branch: say which.
+  return [own, setupTables.has(e.table_name) && nameOf(l.places.get(e.branch_id ?? ''), language)].filter(Boolean).filter((x, i, all) => all.indexOf(x) === i).join(' · ')
 }
 
 // For edits: "Phone: 0791 → 0792". Only fields a person cares about.
 function changes(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
+  if (e.action === 'charge_rate.set' && e.new_values) {
+    const v = e.new_values
+    return [`${t('serviceCharge')} ${v.service_percent}% · ${t('salesTax')} ${v.tax_percent}% · ${t('fromDate').replace('{date}', formatDate(String(v.starts_on), language))}`]
+  }
+  if (e.action === 'qr_ordering.paused' && e.new_values?.reason) return [String(e.new_values.reason)]
   if (!e.old_values || !e.new_values) return []
   const show = (field: string, v: unknown) => {
     if (v === null || v === undefined || v === '') return t('emptyValue')
@@ -143,4 +153,10 @@ const SAFE_KEYS: Record<string, true> = Object.fromEntries([
   'branch_created', 'branch_updated', 'branch_archived', 'branch_unarchived',
   'assignment_granted', 'assignment_ended', 'assignment_updated',
   'invitation_created', 'invitation_emailSent', 'invitation_accepted', 'invitation_cancelled', 'invitation_updated',
+  'charge_rate_cancelled', 'charge_rate_set', 'dining_area_archived', 'dining_area_created',
+  'dining_area_updated', 'dining_table_archived', 'dining_table_created', 'dining_table_qr_code_replaced',
+  'dining_table_updated', 'kitchen_station_archived', 'kitchen_station_created', 'kitchen_station_updated',
+  'opening_hours_last_order_changed', 'opening_hours_updated', 'qr_ordering_paused', 'qr_ordering_resumed',
+  'qr_ordering_turned_off', 'qr_ordering_turned_on', 'special_day_created', 'special_day_removed',
+  'special_day_updated', 'station_route_created', 'station_route_removed', 'station_route_updated',
 ].map((k) => ['audit_' + k, true]))

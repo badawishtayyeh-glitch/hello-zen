@@ -11,6 +11,7 @@ export type AuditEntry = {
   action: string
   table_name: string
   row_id: string
+  branch_id: string | null
   old_values: Record<string, unknown> | null
   new_values: Record<string, unknown> | null
 }
@@ -30,7 +31,7 @@ export const AUDIT_PAGE_SIZE = 30
 // One page, newest first. Pass the last id you have to get older entries.
 export async function loadAuditPage(supabase: SupabaseClient, customerId: string, beforeId?: number) {
   let q = supabase.from('audit_log')
-    .select('id, occurred_at, actor_user_id, action, table_name, row_id, old_values, new_values')
+    .select('id, occurred_at, actor_user_id, action, table_name, row_id, branch_id, old_values, new_values')
     .eq('customer_id', customerId).order('id', { ascending: false }).limit(AUDIT_PAGE_SIZE + 1)
   if (beforeId !== undefined) q = q.lt('id', beforeId)
   const { data, error } = await q
@@ -83,6 +84,7 @@ export const SHOWN_FIELDS = {
   name_en: 'nameEn', name_ar: 'nameAr', city: 'city', phone: 'phone',
   registration_number: 'registrationNumber', tax_number: 'taxNumber', country: 'countryCode',
   legal_entity_id: 'company', status: 'statusLabel', default_currency: 'currency',
+  name: 'tableName', seats: 'seats', last_order_minutes: 'minutesBeforeClosing',
 } as const
 
 // The kind of change, as a translation key. Invite emails being sent are
@@ -90,5 +92,5 @@ export const SHOWN_FIELDS = {
 export function auditActionKey(e: AuditEntry): string {
   const changed = Object.keys(e.new_values ?? {})
   if (e.action === 'invitation.updated' && changed.length === 1 && changed[0] === 'email_sent_at') return 'audit_invitation_emailSent'
-  return 'audit_' + e.action.replace('.', '_')
+  return 'audit_' + e.action.replaceAll('.', '_')
 }

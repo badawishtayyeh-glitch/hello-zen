@@ -1,6 +1,6 @@
 # Hello-Zen Phase 3: Restaurant setup specification
 
-Draft for the Product Owner's approval, Dec 23, 2026. The living copy is the shared document; this file is a snapshot.
+Approved by the Product Owner, Dec 23, 2026. The living copy is the shared document; this file is a snapshot.
 
 ## Purpose and status
 

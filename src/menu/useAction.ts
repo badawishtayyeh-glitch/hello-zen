@@ -9,6 +9,10 @@ import { errorKey } from '../org/view.ts'
 const known: [string, TranslationKey][] = [
   // Bills and payments (Phase 5), before shorter texts such as 'already closed'
   ['bill is already closed', 'errBillClosed'],
+  ['company in Jordan with its tax number', 'errTaxNumber'],
+  ['Both JoFotara keys', 'errTaxKeys'],
+  ['tax_settings_income_source_check', 'errIncomeSource'],
+  ['tax_settings_complete', 'errIncomeSource'],
   ['This bill is closed. Make a refund', 'errBillClosed'],
   ['cash session is already closed', 'errDrawerClosed'],
   ['cash session of this payment is closed', 'errDrawerClosed'],

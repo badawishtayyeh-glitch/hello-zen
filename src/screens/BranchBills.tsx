@@ -12,10 +12,11 @@ import { ConnectionBar } from '../orders/ui.tsx'
 import { useLive } from '../orders/useLive.ts'
 import { formatDate } from '../setup/view.ts'
 import { isUnpaid, loadBranchBills, makeTableBill, type BillRow } from '../billing/api.ts'
+import { OpenTaxDocuments } from '../billing/TaxDocuments.tsx'
 import { BillBadge } from '../billing/ui.tsx'
 import { formatTime } from '../billing/view.ts'
 
-export function BranchBills({ supabase, branchId, canManage, onOpen }: { supabase: SupabaseClient; branchId: string; canManage: boolean; onOpen: (billId: string) => void }) {
+export function BranchBills({ supabase, branchId, canManage, canRetryTax, onOpen }: { supabase: SupabaseClient; branchId: string; canManage: boolean; canRetryTax: boolean; onOpen: (billId: string) => void }) {
   const { t, language } = useLanguage()
   const [day, setDay] = useState<string | null>(null)
   const load = useCallback(() => loadBranchBills(supabase, branchId, day), [supabase, branchId, day])
@@ -26,6 +27,7 @@ export function BranchBills({ supabase, branchId, canManage, onOpen }: { supabas
   const unpaid = data.bills.filter(isUnpaid), closed = data.bills.filter((b) => !isUnpaid(b))
   return (
     <div>
+      <OpenTaxDocuments supabase={supabase} branchId={branchId} canRetry={canRetryTax} onOpen={onOpen} />
       {data.unbilled.length > 0 && (
         <section className="mb-5 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-300">
           <h2 className="mb-2 font-semibold text-amber-950">{t('forgottenTables')}</h2>

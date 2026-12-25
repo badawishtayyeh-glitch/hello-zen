@@ -15,13 +15,20 @@ Run the tests (Linux/macOS with PostgreSQL 15+ installed, not as root):
 
 ## Edge Functions (`functions/`)
 
-Small server functions that run on Supabase. They do the two jobs the database
+Small server functions that run on Supabase. They do the few jobs the database
 cannot do itself; every permission decision is still made inside the database.
 
 | Function | What it does |
 | --- | --- |
 | `invite-staff` | Creates the invite (database checks the caller's rights), then sends the invite email for people who have no login yet. |
 | `set-user-blocked` | Platform only: blocks or unblocks a person in the database, then locks or unlocks their login in Supabase Auth. |
+
+`send-tax-invoices` sends the waiting tax invoices and credit notes of a branch
+to JoFotara and saves the answers. Practice invoices never leave our server. Live
+ones are sent only where the secret `JOFOTARA_URL` is set (production only).
+Deploy it with:
+
+    npx supabase functions deploy send-tax-invoices --use-api
 
 The functions get the project's secret key from Supabase automatically. It is
 never stored in GitHub or in the app. Optional setting: `INVITE_REDIRECT_URL`

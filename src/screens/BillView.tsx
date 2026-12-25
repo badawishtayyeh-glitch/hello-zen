@@ -15,6 +15,7 @@ import { cancelBill, closeUncollected, giveDiscount, isUnpaid, loadBill, parseAm
 import { PayPanel, Row } from '../billing/PayPanel.tsx'
 import { Receipt } from '../billing/Receipt.tsx'
 import { RefundForm } from '../billing/RefundForm.tsx'
+import { TaxDocuments } from '../billing/TaxDocuments.tsx'
 import { AmountField, BillBadge, Choices, ReasonForm, type BillPlace } from '../billing/ui.tsx'
 import { formatTime } from '../billing/view.ts'
 
@@ -52,6 +53,7 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
           <BillContent bill={bill} onRemoveDiscount={bill.status === 'open' && can('bills.discount')
             ? (id) => action.run(async () => { try { await removeDiscount(supabase, id) } finally { await refresh() } }) : undefined} />
           <Payments supabase={supabase} bill={bill} canUndo={(p) => bill.status === 'paying' && can('payments.take') && (p.mine || can('payments.refund'))} refresh={refresh} />
+          <TaxDocuments supabase={supabase} branchId={branchId} documents={bill.tax_documents} canRetry={can('payments.refund')} refresh={refresh} />
           {bill.close_reason && <Message kind="info">{t('bill_uncollected')}: <bdi>{bill.close_reason}</bdi></Message>}
         </div>
         <div>

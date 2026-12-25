@@ -18,6 +18,7 @@ import { RefundForm } from '../billing/RefundForm.tsx'
 import { doOnlineWork } from '../billing/online.ts'
 import { PayingNow } from '../billing/OnlineWork.tsx'
 import { TaxDocuments } from '../billing/TaxDocuments.tsx'
+import { loadReviewCode } from '../reviews/api.ts'
 import { AmountField, BillBadge, Choices, ReasonForm, type BillPlace } from '../billing/ui.tsx'
 import { formatTime } from '../billing/view.ts'
 
@@ -35,6 +36,14 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
   useEffect(() => { if (goingBack) doOnlineWork(supabase, branchId).then(refresh) }, [supabase, branchId, goingBack, refresh])
   const [part, setPart] = useState<'discount' | 'uncollected' | 'refund' | null>(null)
   const [printing, setPrinting] = useState(false)
+  const [reviewCode, setReviewCode] = useState<string | null>(null)
+  const isPaid = bill?.status === 'paid'
+  useEffect(() => {
+    if (!isPaid) return
+    let cancelled = false
+    loadReviewCode(supabase, billId).then((c) => { if (!cancelled) setReviewCode(c) }).catch((err) => console.error(err))
+    return () => { cancelled = true }
+  }, [supabase, billId, isPaid])
   const action = useAction()
   const closeReceipt = useCallback(() => setPrinting(false), [])
   const back = <button type="button" className={`${greyButton} mb-3`} onClick={onBack}>{t('back')}</button>
@@ -84,7 +93,7 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
           <ErrorLine error={action.error} />
         </div>
       </div>
-      {printing && <Receipt bill={bill} place={place} onClose={closeReceipt} />}
+      {printing && <Receipt bill={bill} place={place} reviewCode={reviewCode} onClose={closeReceipt} />}
     </div>
   )
 }

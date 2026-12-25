@@ -23,6 +23,8 @@ import {
 } from '../guest/api.ts'
 import { CounterOrdersView, PagerAlert } from '../guest/CounterOrdersView.tsx'
 import { GuestBillView } from '../guest/GuestBillView.tsx'
+import { keepForReview, keptForReview } from '../reviews/api.ts'
+import { VisitReview } from '../reviews/ReviewForm.tsx'
 import { GuestItemRow } from '../guest/GuestItemRow.tsx'
 
 type State = { name: 'loading' } | { name: 'problem'; key: TranslationKey } | { name: 'noScan' } | { name: 'ended' } | { name: 'visit'; key: string }
@@ -41,14 +43,15 @@ export function GuestTable({ supabase, path }: { supabase: SupabaseClient; path:
       })
     return () => { cancelled = true }
   }, [supabase, path, tries])
-  const ended = useCallback(() => { forgetVisit(); setState({ name: 'ended' }) }, [])
+  const ended = useCallback((key: string) => { keepForReview(key); forgetVisit(); setState({ name: 'ended' }) }, [])
 
+  const lastVisit = state.name === 'ended' || state.name === 'noScan' ? keptForReview() : null
   if (state.name === 'visit') return <Visit supabase={supabase} phoneKey={state.key} onEnded={ended} />
   return (
     <Page>
       {state.name === 'loading' && <p className="text-slate-500">{t('loading')}</p>}
-      {state.name === 'noScan' && <Card title={t('guestHello')}><p className="text-slate-600">{t('guestScanFirst')}</p></Card>}
-      {state.name === 'ended' && <Card title={t('guestEndedTitle')}><p className="text-slate-600">{t('guestEnded')}</p></Card>}
+      {state.name === 'noScan' && <Card title={t('guestHello')}>{lastVisit && <VisitReview supabase={supabase} phoneKey={lastVisit} during={false} />}<p className="text-slate-600">{t('guestScanFirst')}</p></Card>}
+      {state.name === 'ended' && <Card title={t('guestEndedTitle')}>{lastVisit && <VisitReview supabase={supabase} phoneKey={lastVisit} during={false} />}<p className="text-slate-600">{t('guestEnded')}</p></Card>}
       {state.name === 'problem' && (
         <Card title={t('guestHello')}>
           <Message kind="error">{t(state.key)}</Message>
@@ -63,7 +66,7 @@ type Part = 'menu' | 'orders' | 'bill'
 const MENU_EVERY_MS = 60_000
 const PHOTOS_LAST_MS = 50 * 60_000   // the links work for an hour
 
-function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phoneKey: string; onEnded: () => void }) {
+function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phoneKey: string; onEnded: (key: string) => void }) {
   const { t, language, setLanguage } = useLanguage()
   const [menu, setMenu] = useState<GuestMenu | null>(null)
   const [reads, setReads] = useState(0)
@@ -80,7 +83,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
     return orders
   }, [supabase, phoneKey])
   const { data: live, offline, error, refresh } = useLive(load, atCounter)
-  useEffect(() => { if (isEnded(error)) onEnded() }, [error, onEnded])
+  useEffect(() => { if (isEnded(error)) onEnded(phoneKey) }, [error, onEnded, phoneKey])
 
   // The menu: at the start, every minute, when ordering opens or stops, and
   // when the database refused something.
@@ -151,6 +154,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
       <main className="mx-auto max-w-2xl px-4 pt-4">
         <ConnectionBar offline={offline} />
         {live.counter_name && <PagerAlert orders={live.orders} eachItem={Boolean(live.announce_each_item)} />}
+        <VisitReview supabase={supabase} phoneKey={phoneKey} during />
         {closed && <Message kind="info">{closed}</Message>}
         {shown === 'menu' && <MenuView menu={menu} photos={photos} prep={prep} canAdd={!closed && !basket.locked}
           onAdd={(...dish) => { basket.add(...dish); setShowBasket(false) }} />}

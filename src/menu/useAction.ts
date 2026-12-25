@@ -7,6 +7,17 @@ import { errorKey } from '../org/view.ts'
 // The database answers in English; these turn its known messages into
 // text in the person's language.
 const known: [string, TranslationKey][] = [
+  // Reviews (Phase 6), before shorter texts such as 'already closed'
+  ['This case is already closed', 'errCaseClosed'],
+  ['not a phone number', 'errReviewPhone'],
+  ['can be reviewed for 7 days', 'reviewLate'],
+  ['already has many reviews', 'errReviewMany'],
+  ['review_links_url_valid', 'errLinkUrl'],
+  ['review_links_once', 'errLinkTwice'],
+  ['at most 3 public', 'errLinksMax'],
+  ['end date must be in the future', 'errHandoverPast'],
+  ['already has the review work', 'errHandoverTwice'],
+  ['Choose a Brand Manager', 'errHandoverWho'],
   // Bills and payments (Phase 5), before shorter texts such as 'already closed'
   ['bill is already closed', 'errBillClosed'],
   ['online_in_progress', 'errOnlineNow'],

@@ -135,8 +135,9 @@ select t_eq((select count(*) from role_permissions
   0, 'staff below Branch Manager cannot mark sold out yet (decision Q7)');
 select t_eq((select count(*) from permissions p
              where not exists (select 1 from role_permissions rp
-                               where rp.role_id = 'platform_super_admin' and rp.permission_id = p.id)),
-  0, 'Platform Super Admin still holds every permission');
+                               where rp.role_id = 'platform_super_admin' and rp.permission_id = p.id)
+               and p.id not in ('review_cases.manage', 'review_settings.manage', 'reviews.hand_over')),
+  0, 'Platform Super Admin holds every permission, except the review work (Phase 6 plan: they only see reviews)');
 
 -- ---------------------------------------------------------------------------
 -- Customer A Owner builds the Burgers catalogue

@@ -14,7 +14,7 @@ import type { Method } from '../billing/api.ts'
 import { greyButton } from '../org/view.ts'
 import { formatDate } from '../setup/view.ts'
 
-const setupTables = new Set(['bills', 'bill_discounts', 'payments', 'refunds', 'cash_sessions', 'cash_movements', 'orders', 'pager_counters', 'order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
+const setupTables = new Set(['review_cases', 'review_links', 'bills', 'bill_discounts', 'payments', 'refunds', 'cash_sessions', 'cash_movements', 'orders', 'pager_counters', 'order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
 
 type T = (key: TranslationKey) => string
 
@@ -85,6 +85,13 @@ function changes(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
     const o = e.old_values, v = e.new_values
     return ([['cashier_discount_percent', 'cashierLimit'], ['manager_discount_percent', 'managerLimit'], ['cash_rounding', 'roundCashTo']] as const)
       .filter(([k]) => Number(o[k]) !== Number(v[k])).map(([k, label]) => `${t(label)}: ${Number(o[k])} → ${Number(v[k])}`)
+  }
+  if (e.table_name === 'review_cases' && e.new_values) return [t(`stars_${e.new_values.stars as 1}`)]
+  if (e.table_name === 'review_links') return [e.old_values?.name, (e.new_values ?? e.old_values)?.url].filter(Boolean).map(String)
+  if (e.action === 'review_settings.updated' && e.new_values) return [`${t('reviewCaseStars')} ${t(e.new_values.case_up_to_stars === 3 ? 'reviewCaseStars3' : 'reviewCaseStars2')}`]
+  if (e.table_name === 'review_delegations' && e.new_values) {
+    const day = e.new_values.ends_at && t('handoverUntil').replace('{date}', when(String(e.new_values.ends_at), language))
+    return [e.new_values.email, day].filter(Boolean).map(String)
   }
   if (e.action === 'pager_counter.updated' && e.old_values && e.new_values) {
     const v = e.new_values
@@ -204,5 +211,7 @@ const SAFE_KEYS: Record<string, true> = Object.fromEntries([
   'bill_uncollected', 'bill_cancelled', 'bill_discount_given', 'bill_discount_removed', 'billing_settings_updated',
   'payment_taken', 'payment_undone', 'refund_made', 'tax_settings_updated',
   'online_payment_settings_updated', 'online_payment_returned', 'online_refund_settled',
+  'review_case_taken', 'review_case_closed', 'review_settings_updated', 'review_link_added', 'review_link_removed',
+  'review_handover_given', 'review_handover_taken_back', 'reviews_viewed_by_platform',
   'cash_session_opened', 'cash_session_closed', 'cash_session_money_in', 'cash_session_money_out',
 ].map((k) => ['audit_' + k, true]))

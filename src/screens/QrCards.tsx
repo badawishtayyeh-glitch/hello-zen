@@ -7,11 +7,12 @@ import { translations } from '../i18n/translations.ts'
 import { Message } from '../components/ui.tsx'
 import type { Brand } from '../org/api.ts'
 import { greenButton, greyButton } from '../org/view.ts'
-import type { Table } from '../setup/api.ts'
 import { isTestAddress, qrPath, tableAddress } from '../setup/qr.ts'
 
+type Place = { id: string; name: string }   // a table or a counter
+
 export function QrCards({ tables, codes, brand, onClose }: {
-  tables: Table[]; codes: Map<string, string>; brand: Brand | undefined; onClose: () => void
+  tables: Place[]; codes: Map<string, string>; brand: Brand | undefined; onClose: () => void
 }) {
   const { t } = useLanguage()
   useEffect(() => {
@@ -43,7 +44,7 @@ export function QrCards({ tables, codes, brand, onClose }: {
 }
 
 // Cards always carry both languages, whatever language the app is in.
-function QrCard({ table, code, brand }: { table: Table; code: string; brand: Brand | undefined }) {
+function QrCard({ table, code, brand }: { table: Place; code: string; brand: Brand | undefined }) {
   const { t } = useLanguage()
   const { size, path } = qrPath(tableAddress(code))
   const quiet = 4   // the empty border phones need around the code

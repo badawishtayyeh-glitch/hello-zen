@@ -19,9 +19,9 @@ const statusStyle: Record<ItemStatus, string> = {
   waiting_payment: 'bg-slate-100 text-slate-700', sent: 'bg-sky-100 text-sky-900', preparing: 'bg-amber-100 text-amber-900',
   ready: 'bg-emerald-600 text-white', served: 'bg-slate-100 text-slate-600', cancelled: 'bg-red-100 text-red-800',
 }
-export function StatusBadge({ status }: { status: ItemStatus }) {
+export function StatusBadge({ status, atCounter = false }: { status: ItemStatus; atCounter?: boolean }) {
   const { t } = useLanguage()
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle[status]}`}>{t(`item_${status}`)}</span>
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle[status]}`}>{atCounter && status === 'served' ? t('collected') : t(`item_${status}`)}</span>
 }
 
 export function SoundPicker({ sound, silenced, onChange }: { sound: Sound; silenced: boolean; onChange: (s: Sound) => void }) {

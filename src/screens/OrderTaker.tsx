@@ -1,4 +1,4 @@
-// Staff choose dishes for a table and send them to the kitchen.
+// Staff choose dishes for a table or a counter and send the order.
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -7,15 +7,15 @@ import { pickName } from '../auth/workplaces.ts'
 import { greyButton } from '../org/view.ts'
 import { Pills } from '../menu/ui.tsx'
 import { formatMoney } from '../menu/api.ts'
-import type { Table } from '../setup/api.ts'
-import { loadOrderMenu, names, quoteOrder, sendOrder, type BasketLine, type Menu, type MenuItem, type Order } from '../orders/api.ts'
+import { loadOrderMenu, names, quoteOrder, type BasketLine, type Menu, type MenuItem } from '../orders/api.ts'
 import { BasketView } from '../orders/BasketView.tsx'
 import { DishForm } from '../orders/DishForm.tsx'
 import { ConnectionBar } from '../orders/ui.tsx'
-import { useBasket } from '../orders/useBasket.ts'
+import { useBasket, type Sending } from '../orders/useBasket.ts'
 
-export function OrderTaker({ supabase, branchId, table, order, offline, onClose, onSent }: {
-  supabase: SupabaseClient; branchId: string; table: Table; order: Order | null; offline: boolean; onClose: () => void; onSent: () => Promise<void>
+export function OrderTaker({ supabase, branchId, title, askName, sendLabel, offline, send, onClose, onSent }: {
+  supabase: SupabaseClient; branchId: string; title: string; askName: boolean; sendLabel: string; offline: boolean
+  send: (v: Sending) => Promise<unknown>; onClose: () => void; onSent: () => Promise<void>
 }) {
   const { t, language } = useLanguage()
   const [menus, setMenus] = useState<Menu[] | null>(null)
@@ -38,8 +38,7 @@ export function OrderTaker({ supabase, branchId, table, order, offline, onClose,
 
   const quote = useCallback((items: BasketLine[]) => quoteOrder(supabase, branchId, items), [supabase, branchId])
   const basket = useBasket({
-    menus, quote, onSent, onRefused: () => setReads((n) => n + 1),
-    send: (v) => sendOrder(supabase, { ...v, branchId, tableId: table.id, orderId: order?.id ?? null }),
+    menus, quote, send, onSent, onRefused: () => setReads((n) => n + 1),
   })
 
   if (failed && !menus) return <><BackButton onClick={onClose} /><Message kind="error">{t('somethingWentWrong')}</Message></>
@@ -52,9 +51,7 @@ export function OrderTaker({ supabase, branchId, table, order, offline, onClose,
     <div>
       <ConnectionBar offline={offline} />
       <BackButton onClick={leave} />
-      <h2 className="mb-3 text-2xl font-bold">
-        {t('tableN').replace('{name}', `\u2068${table.name}\u2069`)} · {order ? t('addToOrder').replace('{n}', String(order.order_no)) : t('newOrder')}
-      </h2>
+      <h2 className="mb-3 text-2xl font-bold">{title}</h2>
       {menus.length > 1 && (
         <Pills value={menu.menu_id} onChange={setMenuId}
           options={menus.map((m) => [m.menu_id, `${pickName(names(m), language)}${m.active_now ? '' : ` (${t('notNow')})`}`])} />
@@ -80,7 +77,7 @@ export function OrderTaker({ supabase, branchId, table, order, offline, onClose,
       {basket.lines.length > 0 && (
         <section className="sticky bottom-0 -mx-2 flex max-h-[65vh] flex-col rounded-t-2xl bg-white p-4 shadow-[0_-4px_16px_rgb(0_0_0/0.15)] ring-1 ring-slate-300" aria-label={t('basket')}>
           <h3 className="mb-2 text-lg font-semibold">{t('basket')}</h3>
-          <BasketView basket={basket} nameLabel={order ? undefined : t('guestNameOptional')} sendLabel={t('sendToKitchen')} />
+          <BasketView basket={basket} nameLabel={askName ? t('guestNameOptional') : undefined} sendLabel={sendLabel} />
         </section>
       )}
     </div>

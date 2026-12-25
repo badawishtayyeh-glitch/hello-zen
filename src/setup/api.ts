@@ -75,7 +75,27 @@ export async function addTables(supabase: SupabaseClient, at: At, v: TablesInput
 export async function updateTable(supabase: SupabaseClient, id: string, change: Partial<{ name: string; seats: number; area_id: string; is_in_use: boolean }>) {
   await mustChange(supabase.from('dining_tables').update(change).eq('id', id).select('id'))
 }
-export async function archiveSetupRow(supabase: SupabaseClient, table: 'dining_areas' | 'dining_tables' | 'kitchen_stations', id: string) {
+// Counters where guests order, pay and collect (the Pager).
+export type Counter = { id: string; name: string; is_in_use: boolean; announce_each_item: boolean }
+export async function loadCounters(supabase: SupabaseClient, branchId: string): Promise<Counter[]> {
+  return must(supabase.from('pager_counters').select('id, name, is_in_use, announce_each_item')
+    .eq('branch_id', branchId).is('archived_at', null).order('created_at'))
+}
+export async function loadCounterCodes(supabase: SupabaseClient, branchId: string): Promise<Map<string, string>> {
+  const rows = await must<{ counter_id: string; code: string }[]>(
+    supabase.from('pager_counter_codes').select('counter_id, code').eq('branch_id', branchId).is('replaced_at', null))
+  return new Map(rows.map((r) => [r.counter_id, r.code]))
+}
+export async function addCounter(supabase: SupabaseClient, at: At, name: string) {
+  await must(supabase.from('pager_counters').insert({ ...place(at), name }))
+}
+export async function updateCounter(supabase: SupabaseClient, id: string, change: Partial<Omit<Counter, 'id'>>) {
+  await mustChange(supabase.from('pager_counters').update(change).eq('id', id).select('id'))
+}
+export async function replaceCounterCode(supabase: SupabaseClient, id: string) {
+  await must(supabase.rpc('replace_counter_qr_code', { p_counter_id: id }))
+}
+export async function archiveSetupRow(supabase: SupabaseClient, table: 'dining_areas' | 'dining_tables' | 'kitchen_stations' | 'pager_counters', id: string) {
   await mustChange(supabase.from(table).update({ archived_at: new Date().toISOString() }).eq('id', id).select('id'))
 }
 

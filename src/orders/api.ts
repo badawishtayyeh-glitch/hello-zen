@@ -85,6 +85,34 @@ export async function cancelItems(supabase: SupabaseClient, itemIds: string[], r
 }
 
 // ---------------------------------------------------------------------------
+// Counter orders (the Pager): order, pay, prepare, collect
+// ---------------------------------------------------------------------------
+export type PagerItem = Pick<OrderItem, 'id' | 'name_en' | 'name_ar' | 'quantity' | 'line_total' | 'note' | 'status' | 'options'>
+export type PagerOrder = {
+  id: string; order_no: number; guest_name: string | null; currency: string; counter_id: string; counter_name: string
+  created_at: string; paid_at: string | null; due: number; pickup_code: string | null; items: PagerItem[]
+}
+export type PagerState = 'unpaid' | 'preparing' | 'ready' | 'collected' | 'cancelled'
+export function pagerState(items: { status: ItemStatus }[]): PagerState {
+  const has = (...s: ItemStatus[]) => items.some((i) => s.includes(i.status))
+  return has('waiting_payment') ? 'unpaid' : has('sent', 'preparing') ? 'preparing' : has('ready') ? 'ready' : has('served') ? 'collected' : 'cancelled'
+}
+export async function loadPagerOrders(supabase: SupabaseClient, branchId: string): Promise<PagerOrder[]> {
+  return must(supabase.rpc('pager_orders', { p_branch_id: branchId }))
+}
+export async function markPaid(supabase: SupabaseClient, orderId: string, amount: number) {
+  await must(supabase.rpc('mark_order_paid', { p_order_id: orderId, p_expected_total: amount }))
+}
+export async function sendPagerOrder(supabase: SupabaseClient, v: {
+  branchId: string; counterId: string; items: BasketLine[]; submissionId: string; guestName: string; expectedTotal: number
+}): Promise<{ order_no: number; pickup_code: string }> {
+  return must(supabase.rpc('place_pager_order', {
+    p_branch_id: v.branchId, p_counter_id: v.counterId, p_items: v.items, p_submission_id: v.submissionId,
+    p_guest_name: v.guestName.trim() || null, p_expected_total: v.expectedTotal,
+  }))
+}
+
+// ---------------------------------------------------------------------------
 // The menu, prices and sending
 // ---------------------------------------------------------------------------
 export type MenuOption = Named & { option_id: string; price: number; is_default: boolean; sold_out: boolean }

@@ -1,7 +1,7 @@
 // A restaurant group workplace (customer, brand or branch level):
 // tabs for "Brands & branches", "Staff", "Companies", "History" and the
 // menu tabs (catalogue, menus, branch prices, approvals), "Branch setup",
-// "Reviews", and the daily work: "Orders" and "Kitchen".
+// "Reviews", "Reports", and the daily work: "Orders" and "Kitchen".
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -18,11 +18,12 @@ import { MenuBranch } from './MenuBranch.tsx'
 import { MenuApprovals } from './MenuApprovals.tsx'
 import { SetupHome } from './SetupHome.tsx'
 import { OrdersHome } from './OrdersHome.tsx'
+import { ReportsHome } from './ReportsHome.tsx'
 import { ReviewsHome } from './ReviewsHome.tsx'
 import { KitchenHome } from './KitchenHome.tsx'
 import { amStandIn } from '../menu/api.ts'
 
-type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals' | 'setup' | 'orders' | 'kitchen' | 'reviews'
+type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals' | 'setup' | 'orders' | 'kitchen' | 'reviews' | 'reports'
 
 // People who work in the restaurant start at their daily work.
 const FIRST_TAB: Record<string, Tab> = { waiter: 'orders', cashier: 'orders', kitchen_staff: 'kitchen' }
@@ -54,6 +55,7 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
   const seesMenu = Boolean(data?.perms.has('menu.view'))
   const seesSetup = Boolean(data?.perms.has('setup.view'))
   const seesOrders = Boolean(data?.perms.has('orders.view'))
+  const seesReports = Boolean(data?.perms.has('reports.view'))
   const seesReviews = Boolean(data?.perms.has('reviews.view'))
   const seesApprovals = Boolean(data && (data.perms.has('price.approve') || data.perms.has('approval_rules.manage')
     || workplace.roleId === 'customer_admin' || data.standIn))
@@ -80,6 +82,9 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
             )}
             {seesOrders && hasBranches && (
               <button type="button" role="tab" aria-selected={tab === 'kitchen'} className={tabClass(tab === 'kitchen')} onClick={() => setTab('kitchen')}>{t('tabKitchen')}</button>
+            )}
+            {seesReports && hasBranches && (
+              <button type="button" role="tab" aria-selected={tab === 'reports'} className={tabClass(tab === 'reports')} onClick={() => setTab('reports')}>{t('tabReports')}</button>
             )}
             {seesReviews && hasBranches && (
               <button type="button" role="tab" aria-selected={tab === 'reviews'} className={tabClass(tab === 'reviews')} onClick={() => setTab('reviews')}>{t('tabReviews')}</button>
@@ -114,6 +119,7 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
           {tab === 'kitchen' && seesOrders && hasBranches && (
             <KitchenHome supabase={supabase} customerId={customerId} org={menuOrg!} perms={data.perms} readOnly={readOnly} />
           )}
+          {tab === 'reports' && seesReports && hasBranches && <ReportsHome supabase={supabase} customerId={customerId} org={menuOrg!} workplace={workplace} />}
           {tab === 'reviews' && seesReviews && hasBranches && (
             <ReviewsHome supabase={supabase} customerId={customerId} org={menuOrg!} workplace={workplace} myUserId={myUserId} />
           )}

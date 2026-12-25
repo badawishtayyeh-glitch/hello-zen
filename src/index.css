@@ -7,7 +7,14 @@ body {
 }
 
 /* Printing QR cards or a kitchen ticket: print only that, never cut a card in half. */
+/* Shown on paper only. */
+.print-only { display: none; }
 @media print {
+  .print-only { display: block; }
+  /* A report: hide everything around it. */
+  body:has(.report-print) * { visibility: hidden; }
+  body:has(.report-print) .report-print, .report-print * { visibility: visible !important; }
+  .report-print { position: absolute; inset: 0 0 auto 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   @page { margin: 10mm; }
   body:has(.qr-sheet) > #root,
   body:has(.ticket-sheet) > #root,

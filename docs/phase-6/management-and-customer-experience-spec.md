@@ -83,6 +83,16 @@ The Owner opens one page and sees all brands and branches together, then taps do
 
 **Reports by email.** A manager can choose a daily, weekly or monthly summary for the places they manage. It arrives in the morning after the working day ends. Weeks run from Sunday to Saturday unless the Owner changes it.
 
+**As built in step 2**
+
+- "Reports" is a tab for the Owner, Admin, Group Manager, Authorized Person, Brand Manager, Brand Supervisor and Branch Manager. Each sees only their own places. When a Platform Super Admin asks for a report, it is recorded in History.
+- A bill counts on the working day it was fully paid. Payments, tips and refunds count on the day the money moved. Different currencies are never added together.
+- The comparison is with the same weekdays, one or more whole weeks earlier. A day that is still running is compared up to the same time of day.
+- One report covers up to about a year. Longer than 62 days, the bars show months.
+- The weakest dishes are among those sold at least once in the chosen days.
+- Downloads are Excel files (days, dishes, bills, payments with refunds, reviews). Guests' phone numbers are never in them.
+- "This week" starts on Sunday. Choosing another day comes with the scheduled reports in step 3.
+
 ## Notifications
 
 A bell in the app collects everything that needs a manager’s attention. Important items can also go by email, and each person can turn emails off for most of them.

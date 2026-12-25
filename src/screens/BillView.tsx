@@ -1,5 +1,5 @@
 // One bill: its dishes and amounts, discounts, payments, refunds and paper.
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import { Button, Field, Message } from '../components/ui.tsx'
@@ -20,8 +20,9 @@ import { formatTime } from '../billing/view.ts'
 
 export type Can = (permission: string) => boolean
 
-export function BillView({ supabase, branchId, billId, place, can, onBack }: {
+export function BillView({ supabase, branchId, billId, place, can, payRequests, onBack }: {
   supabase: SupabaseClient; branchId: string; billId: string; place: BillPlace; can: Can; onBack: () => void
+  payRequests: (sessionId: string) => ReactNode   // guests of the table who asked to pay
 }) {
   const { t } = useLanguage()
   const load = useCallback(() => loadBill(supabase, billId), [supabase, billId])
@@ -45,6 +46,7 @@ export function BillView({ supabase, branchId, billId, place, can, onBack }: {
           {bill.table_name && <> · {t('tableN').replace('{name}', `\u2068${bill.table_name}\u2069`)}</>} <BillBadge status={bill.status} /></h2>
         <button type="button" className={`${greenButton} min-h-11`} onClick={() => setPrinting(true)}>{t(unpaid ? 'printBill' : 'printReceipt')}</button>
       </div>
+      {unpaid && bill.table_session_id && payRequests(bill.table_session_id)}
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div>
           <BillContent bill={bill} onRemoveDiscount={bill.status === 'open' && can('bills.discount')

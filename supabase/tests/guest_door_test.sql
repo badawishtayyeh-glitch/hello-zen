@@ -545,4 +545,4 @@ set role anon;
 select t_fails($q$select guest_send(t_text_of('today'), '[{"menu_id": "a7000000-0000-0000-0000-000000000001", "product_id": "a5000000-0000-0000-0000-000000000001", "quantity": 1, "option_ids": ["a8000000-0000-0000-0000-000000000001"]}]', '5b000000-0000-0000-0000-000000000040')$q$, '23514', $l$a suspended restaurant takes no orders$l$);
 
 reset role;
-select t_eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'authz') and p.proname not like 't\_%' and has_function_privilege('anon', p.oid, 'execute') and p.prosecdef), 14, $l$fourteen functions are open without signing in: 5 for screens, 8 for guests, 1 for photos$l$);
+select t_eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'authz') and p.proname not like 't\_%' and has_function_privilege('anon', p.oid, 'execute') and p.prosecdef), 18, $l$eighteen functions are open without signing in: 5 for screens, 12 for guests, 1 for photos$l$);

@@ -58,6 +58,21 @@ export const guestEn = {
   guestErrUnpaid: 'Please pay for your orders at the counter first.',
   guestErrPaid: 'This order is already paid. Please ask our staff.',
   guestErrTries: 'Too many tries. Please ask our staff.',
+
+  // The table's bill
+  guestBill: 'Bill',
+  guestTableBill: 'Your table’s bill so far',
+  guestAskToPay: 'Ready to pay?',
+  guestAskHelp: 'Choose what you want to pay. We tell our staff, and they come to your table. Nothing is paid on this page.',
+  chooseMine: 'Choose the dishes I ordered',
+  guestYourShare: 'Your share',
+  guestHowPay: 'How would you like to pay?',
+  guestCard: 'Card',
+  guestYouPay: 'You pay',
+  guestAskNow: 'Tell the staff',
+  guestAsked: 'Our staff know and will come to you.',
+  guestWithTip: 'with a tip of {amount}',
+  guestChangeAsk: 'Change or cancel',
 }
 
 export const guestAr: typeof guestEn = {
@@ -116,4 +131,18 @@ export const guestAr: typeof guestEn = {
   guestErrUnpaid: 'يرجى دفع ثمن طلباتك عند الكاونتر أولاً.',
   guestErrPaid: 'تم دفع ثمن هذا الطلب. يرجى سؤال موظفينا.',
   guestErrTries: 'محاولات كثيرة. يرجى سؤال موظفينا.',
+
+  guestBill: 'الفاتورة',
+  guestTableBill: 'فاتورة طاولتك حتى الآن',
+  guestAskToPay: 'جاهز للدفع؟',
+  guestAskHelp: 'اختر ما تريد دفعه. سنخبر موظفينا ليأتوا إلى طاولتك. لا يتم الدفع في هذه الصفحة.',
+  chooseMine: 'اختيار الأطباق التي طلبتها',
+  guestYourShare: 'حصتك',
+  guestHowPay: 'كيف تريد أن تدفع؟',
+  guestCard: 'بطاقة',
+  guestYouPay: 'المبلغ الذي ستدفعه',
+  guestAskNow: 'إبلاغ الموظفين',
+  guestAsked: 'تم إبلاغ موظفينا وسيأتون إليك.',
+  guestWithTip: 'منها إكرامية {amount}',
+  guestChangeAsk: 'تغيير أو إلغاء',
 }

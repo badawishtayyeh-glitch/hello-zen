@@ -2,6 +2,7 @@
 // code gives the phone a key, and every other call sends that key.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { must, type BasketLine, type ItemStatus, type Menu, type Quote } from '../orders/api.ts'
+import type { BillStatus, PayLine, Split } from '../billing/api.ts'
 import type { Sending } from '../orders/useBasket.ts'
 
 type Named = { name_en: string | null; name_ar: string | null }
@@ -41,6 +42,28 @@ export async function guestFollow(supabase: SupabaseClient, key: string, orderNo
 }
 export async function guestPrepTimes(supabase: SupabaseClient, key: string): Promise<Record<string, number>> {
   return must(supabase.rpc('guest_prep_times', { p_key: key }))
+}
+
+// The bills of the phone's table. id empty: staff have not made this bill yet.
+export type AskMethod = 'cash' | 'card' | 'cliq'
+export type GuestBill = {
+  id: string | null; status: BillStatus; bill_no: number | null; currency: string; lines: (PayLine & { mine: boolean })[]
+  gross: number; discount: number; subtotal: number; service_charge: number; tax: number; total: number
+  paid: number; left: number; paid_items: Record<string, number>; refunded: number
+}
+export type GuestBills = { bills: GuestBill[]; cash_rounding: number; request: { bill_id: string | null; method: AskMethod; amount: number; tip: number; created_at: string } | null }
+export async function guestBill(supabase: SupabaseClient, key: string): Promise<GuestBills> {
+  return must(supabase.rpc('guest_bill', { p_key: key }))
+}
+export async function guestSplitBill(supabase: SupabaseClient, key: string, billId: string | null, split: Split): Promise<{ shares: number[] }> {
+  return must(supabase.rpc('guest_split_bill', { p_key: key, p_bill_id: billId, p_split: split }))
+}
+// Tells staff; asking again replaces the question before, so repeating is harmless.
+export async function guestAskToPay(supabase: SupabaseClient, key: string, v: { billId: string | null; method: AskMethod; split: Split | null; amount: number; tip: number }) {
+  await must(supabase.rpc('guest_ask_to_pay', { p_key: key, p_bill_id: v.billId, p_method: v.method, p_split: v.split, p_amount: v.split ? null : v.amount, p_tip: v.tip }))
+}
+export async function guestTakeBack(supabase: SupabaseClient, key: string) {
+  await must(supabase.rpc('guest_take_back_request', { p_key: key }))
 }
 
 // The visit is over (or the key was never good): only a new scan helps.

@@ -13,9 +13,11 @@ import { formatMoney } from '../menu/api.ts'
 import { useAction } from '../menu/useAction.ts'
 import { loadCounters, loadTables, type Area, type Counter, type Table } from '../setup/api.ts'
 import {
-  confirmGuests, freeTable, isNewGuests, loadDishes, loadPagerOrders, loadSessions, moveItems, moveSession, names, pagerState, rejectOrder, sendOrder, setSoldOut,
+  closePayRequest, confirmGuests, freeTable, isNewGuests, loadDishes, loadPagerOrders, loadSessions, moveItems, moveSession, names, pagerState, rejectOrder, sendOrder, setSoldOut,
   type Order, type TableSession,
 } from '../orders/api.ts'
+import { makeTableBill } from '../billing/api.ts'
+import { PayRequests } from '../billing/PayRequests.tsx'
 import type { BillPlace } from '../billing/ui.tsx'
 import { ItemRow } from '../orders/ItemRow.tsx'
 import { useAlertOnNew, useSound } from '../orders/sound.ts'
@@ -76,6 +78,7 @@ function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place }
   }, [supabase, branchId, tableId])
   useAlertOnNew(useMemo(() => data && [
     ...data.sessions.flatMap(itemsOf).filter((i) => i.status === 'ready').map((i) => i.id), ...data.sessions.filter(isNewGuests).map((s) => s.id),
+    ...data.sessions.flatMap((s) => s.requests).map((r) => r.id),
     // Counter orders: when they arrive and when all is ready.
     ...data.pager.map((o) => o.id), ...data.pager.filter((o) => pagerState(o.items) === 'ready').map((o) => `${o.id} ready`),
   ], [data]), sound)
@@ -88,7 +91,11 @@ function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place }
   const table = places.tables.find((x) => x.id === tableId)
   const sessionAt = (id: string) => sessions.find((s) => s.table_id === id)
 
-  if (billId) return <BillView supabase={supabase} branchId={branchId} billId={billId} place={place} can={can} onBack={() => { setBillId(null); refresh() }} />
+  const payRequests = (sessionId: string) => {
+    const s = sessions.find((x) => x.id === sessionId)
+    return s && <PayRequests session={s} canManage={can('bills.manage')} onDone={async (r) => { await closePayRequest(supabase, r.id); await refresh() }} />
+  }
+  if (billId) return <BillView supabase={supabase} branchId={branchId} billId={billId} place={place} can={can} payRequests={payRequests} onBack={() => { setBillId(null); refresh() }} />
   if (table && taking) {
     return (
       <OrderTaker supabase={supabase} branchId={branchId} offline={offline} askName={!taking.order} sendLabel={t('sendToKitchen')}
@@ -149,9 +156,9 @@ function TableGrid({ area, tables, sessionAt, onOpen }: { area: Area; tables: Ta
           const items = itemsOf(sessionAt(x.id))
           const ready = items.filter((i) => i.status === 'ready').length
           const busy = Boolean(sessionAt(x.id))
-          const isNew = isNewGuests(sessionAt(x.id))
-          const label = [isNew && t('newGuests'), ready > 0 && t('readyN').replace('{n}', String(ready))].filter(Boolean).join(' · ')
-          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : ready ? 'bg-emerald-600 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
+          const isNew = isNewGuests(sessionAt(x.id)), asks = Boolean(sessionAt(x.id)?.requests.length)
+          const label = [isNew && t('newGuests'), asks && t('wantsToPay'), ready > 0 && t('readyN').replace('{n}', String(ready))].filter(Boolean).join(' · ')
+          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : asks ? 'bg-violet-700 text-white ring-violet-800' : ready ? 'bg-emerald-600 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
             : x.is_in_use ? 'bg-white text-slate-800 ring-slate-300 hover:bg-slate-50' : 'bg-slate-100 text-slate-500 ring-slate-200'
           return (
             <li key={x.id}>
@@ -221,6 +228,10 @@ function TableView({ supabase, table, session, canTake, canBill, canCancelStarte
               onClick={() => { if (window.confirm(t('confirmNobody'))) act(() => reject(byPhone)) }}>{t('nobodyHere')}</button>
           </div>
         </div>
+      )}
+      {session && onOpenBill && (
+        <PayRequests session={session} canManage={canBill} onDone={async (r) => { await closePayRequest(supabase, r.id); await refresh() }}
+          onOpen={async (r) => onOpenBill(r.bill_id ?? (await makeTableBill(supabase, session.id, null)).id)} />
       )}
       {moving && session && (
         <label className="mb-4 block rounded-xl bg-slate-50 p-4 text-sm font-medium text-slate-700">{t('moveTo')}

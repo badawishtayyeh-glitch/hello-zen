@@ -8,10 +8,11 @@ export type Method = 'cash' | 'card' | 'cliq' | 'online'
 export type BillStatus = 'open' | 'paying' | 'paid' | 'uncollected' | 'cancelled'
 export type Piece = { order_item_id: string; quantity: number }
 
-export type BillLine = Named & {
-  order_item_id: string; order_id: string; order_no: number; guest_name: string | null; quantity: number
-  gross: number; item_discount: number; bill_discount: number; net: number
-  service_percent: number; tax_percent: number; service_charge: number; tax: number; total: number; options: Named[]
+// A line as far as guests see it too.
+export type PayLine = Named & { order_item_id: string; order_no: number; guest_name: string | null; quantity: number; gross: number; options: Named[] }
+export type BillLine = PayLine & {
+  order_id: string; item_discount: number; bill_discount: number; net: number
+  service_percent: number; tax_percent: number; service_charge: number; tax: number; total: number
 }
 export type Discount = { id: string; order_item_id: string | null; kind: 'percent' | 'amount'; value: number; reason: string }
 export type Payment = {

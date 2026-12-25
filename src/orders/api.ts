@@ -31,11 +31,17 @@ export type OrderItem = Named & {
 }
 export type Order = {
   id: string; order_no: number; source: 'qr' | 'staff' | 'pager'; guest_name: string | null; currency: string
-  phone: { ended_at: string | null } | null   // the guest's phone that sent it
+  phone: { id: string; ended_at: string | null } | null   // the guest's phone that sent it
   batches: { id: string; batch_no: number; created_at: string; total: number }[]; items: OrderItem[]
+}
+// A guest asked on their phone to pay. bill_id empty = there was no bill yet.
+export type PayRequest = {
+  id: string; guest_session_id: string; bill_id: string | null; method: 'cash' | 'card' | 'cliq'; amount: number; tip: number
+  items: { order_item_id: string; quantity: number }[] | null; created_at: string
 }
 export type TableSession = {
   id: string; table_id: string; created_at: string; opened_by_guest: boolean; guests_checked_at: string | null; orders: Order[]
+  requests: PayRequest[]   // open ones only
 }
 // Guests started this by phone and nobody has looked yet.
 export const isNewGuests = (s: TableSession | undefined) => Boolean(s?.opened_by_guest && !s.guests_checked_at)
@@ -44,14 +50,17 @@ export async function loadSessions(supabase: SupabaseClient, branchId: string): 
   const today = await must<string | null>(supabase.rpc('branch_business_date', { p_branch_id: branchId }))
   // Forgotten sessions of an earlier working day no longer count.
   const rows = await must<TableSession[]>(supabase.from('table_sessions')
-    .select(`id, table_id, created_at, opened_by_guest, guests_checked_at, orders:orders!orders_session_fkey (
-      id, order_no, source, guest_name, currency, phone:guest_sessions!orders_guest_fkey (ended_at),
+    .select(`id, table_id, created_at, opened_by_guest, guests_checked_at,
+      requests:bill_requests!bill_requests_session_fkey (id, guest_session_id, bill_id, method, amount, tip, items, created_at),
+      orders:orders!orders_session_fkey (
+      id, order_no, source, guest_name, currency, phone:guest_sessions!orders_guest_fkey (id, ended_at),
       batches:order_batches!order_batches_order_fkey (id, batch_no, created_at, total),
       items:order_items!order_items_order_fkey (
         id, batch_id, line_no, name_en, name_ar, quantity, line_total, note, status,
         options:order_item_options!order_item_options_item_fkey (line_no, name_en, name_ar)))`)
-    .eq('branch_id', branchId).is('closed_at', null).gte('business_date', today ?? '9999-12-31'))
+    .eq('branch_id', branchId).is('closed_at', null).is('requests.closed_at', null).gte('business_date', today ?? '9999-12-31'))
   for (const s of rows) {
+    s.requests.sort((a, b) => a.created_at.localeCompare(b.created_at))
     s.orders.sort((a, b) => a.order_no - b.order_no)
     for (const o of s.orders) {
       o.batches.sort((a, b) => a.batch_no - b.batch_no)
@@ -71,6 +80,9 @@ export async function moveSession(supabase: SupabaseClient, sessionId: string, t
 }
 export async function confirmGuests(supabase: SupabaseClient, sessionId: string) {
   await must(supabase.rpc('confirm_table_guests', { p_session_id: sessionId }))
+}
+export async function closePayRequest(supabase: SupabaseClient, id: string) {
+  await must(supabase.rpc('close_bill_request', { p_request_id: id }))
 }
 // Cancels what the kitchen has not started, disconnects the phone, and frees
 // the table when nothing else is left there. started: what a manager must decide.

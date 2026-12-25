@@ -7,7 +7,7 @@ import { pickName, type Names } from '../auth/workplaces.ts'
 import { ErrorLine } from '../menu/ui.tsx'
 import { useAction } from '../menu/useAction.ts'
 import { names } from '../orders/api.ts'
-import { parseAmount, type BillLine, type BillStatus } from './api.ts'
+import { parseAmount, type BillStatus, type PayLine } from './api.ts'
 
 export type BillPlace = { brand: Names; branch: Names }
 
@@ -39,7 +39,7 @@ export function Choices<T extends string>({ label, value, options, onChange, dis
 
 // Choosing dishes and quantities. taken: pieces that can no longer be chosen.
 export function PiecePicker({ lines, taken, value, onChange, disabled }: {
-  lines: BillLine[]; taken: Record<string, number>; value: Record<string, number>; onChange: (v: Record<string, number>) => void; disabled?: boolean
+  lines: PayLine[]; taken: Record<string, number>; value: Record<string, number>; onChange: (v: Record<string, number>) => void; disabled?: boolean
 }) {
   const { t, language } = useLanguage()
   const step = 'h-11 w-11 rounded-full bg-white text-xl font-bold text-emerald-800 ring-1 ring-slate-300 disabled:opacity-40'

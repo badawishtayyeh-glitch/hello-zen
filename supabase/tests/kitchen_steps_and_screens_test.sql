@@ -445,4 +445,4 @@ select t_login('00000000-0000-0000-0000-000000000005', 'aal1');
 set role authenticated;
 select t_fails($q$select move_order_items(array[t_id('burger')], 'sent', 'preparing')$q$, '42501', $l$and for its staff$l$);
 reset role;
-select t_eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'authz') and p.proname not like 't\_%' and has_function_privilege('anon', p.oid, 'execute') and p.prosecdef), 5, $l$only the five screen tools are open without signing in$l$);
+select t_eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'authz') and p.proname not like 't\_%' and p.proname not like 'guest\_%' and has_function_privilege('anon', p.oid, 'execute') and p.prosecdef), 5, $l$besides the guest tools, only the five screen tools are open without signing in$l$);

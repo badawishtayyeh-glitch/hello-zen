@@ -14,6 +14,7 @@ import { SetupCounters } from './SetupCounters.tsx'
 import { SetupStations } from './SetupStations.tsx'
 import { SetupHours } from './SetupHours.tsx'
 import { SetupCharges } from './SetupCharges.tsx'
+import { SetupBilling } from './SetupBilling.tsx'
 
 type Part = 'tables' | 'counters' | 'stations' | 'hours' | 'charges'
 
@@ -65,6 +66,7 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
           )}
           {part === 'hours' && <SetupHours supabase={supabase} branchId={branchId} timeZone={timeZone} others={org.branches.filter((b) => b.id !== branchId)} canEdit={mayEdit.hours} onChanged={changed} />}
           {part === 'charges' && <SetupCharges supabase={supabase} branchId={branchId} timeZone={timeZone} currency={currency} canEdit={mayEdit.charges} onChanged={changed} />}
+          {part === 'charges' && perms.has('bills.view') && <SetupBilling supabase={supabase} brandId={branch.brand_id} currency={currency} canEdit={can('billing_settings.manage')} />}
         </div>
       )}
     </div>

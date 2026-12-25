@@ -1,4 +1,4 @@
-// Counter orders for cashiers: take the money, press Paid, hand over. Also
+// Counter orders for cashiers: open the bill to take the money, hand over. Also
 // the "Ready" screen for a monitor that guests can see.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -10,12 +10,13 @@ import { ErrorLine } from '../menu/ui.tsx'
 import { formatMoney } from '../menu/api.ts'
 import { useAction } from '../menu/useAction.ts'
 import type { Counter } from '../setup/api.ts'
-import { cancelItems, markPaid, moveItems, pagerState, sendPagerOrder, type PagerOrder, type PagerState } from '../orders/api.ts'
+import { cancelItems, moveItems, pagerState, sendPagerOrder, type PagerOrder, type PagerState } from '../orders/api.ts'
+import { makePagerBill } from '../billing/api.ts'
 import { ItemRow } from '../orders/ItemRow.tsx'
 import { ConnectionBar } from '../orders/ui.tsx'
 import { OrderTaker } from './OrderTaker.tsx'
 
-type Rights = { canTake: boolean; canMarkPaid: boolean; canCancelStarted: boolean }
+type Rights = { canTake: boolean; canPay: boolean; canCancelStarted: boolean; onOpenBill: (billId: string) => void }
 
 export function CounterOrders({ supabase, branchId, orders, counters, now, offline, refresh, ...rights }: Rights & {
   supabase: SupabaseClient; branchId: string; orders: PagerOrder[]; counters: Counter[]; now: number; offline: boolean; refresh: () => Promise<void>
@@ -72,7 +73,7 @@ export function CounterOrders({ supabase, branchId, orders, counters, now, offli
   )
 }
 
-function OrderCard({ supabase, order, state, now, canTake, canMarkPaid, canCancelStarted, refresh }: Rights & {
+function OrderCard({ supabase, order, state, now, canTake, canPay, canCancelStarted, onOpenBill, refresh }: Rights & {
   supabase: SupabaseClient; order: PagerOrder; state: PagerState; now: number; refresh: () => Promise<void>
 }) {
   const { t } = useLanguage()
@@ -101,13 +102,13 @@ function OrderCard({ supabase, order, state, now, canTake, canMarkPaid, canCance
       </ul>
       <div className="p-3">
         <ErrorLine error={error} />
-        {state === 'unpaid' && canMarkPaid && (
+        {state === 'unpaid' && canPay && (
           <button type="button" disabled={busy} className="min-h-12 w-full rounded-lg bg-emerald-700 text-lg font-bold text-white disabled:opacity-60"
-            onClick={() => { if (window.confirm(t('confirmPaid').replace('{amount}', amount).replace('{n}', no))) act(() => markPaid(supabase, order.id, order.due)) }}>
-            {t('paidButton').replace('{amount}', amount)}
+            onClick={() => act(async () => onOpenBill((await makePagerBill(supabase, order.id)).id))}>
+            {t('payButton').replace('{amount}', amount)}
           </button>
         )}
-        {state === 'unpaid' && !canMarkPaid && <p className="text-sm text-slate-600">{t('onlyCashierPaid')}</p>}
+        {state === 'unpaid' && !canPay && <p className="text-sm text-slate-600">{t('onlyCashierPaid')}</p>}
         {state === 'unpaid' && canTake && (
           <button type="button" disabled={busy} className={`${redButton} mt-2`}
             onClick={() => { if (window.confirm(t('confirmCancelOrder').replace('{n}', no))) act(() => cancelItems(supabase, ids('waiting_payment'), '')) }}>{t('cancelOrder')}</button>

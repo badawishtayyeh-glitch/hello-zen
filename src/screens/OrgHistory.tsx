@@ -10,10 +10,11 @@ import {
   SHOWN_FIELDS, auditActionKey, loadAuditLookups, loadAuditPage, type AuditEntry, type AuditLookups,
 } from '../org/audit.ts'
 import { formatMoney } from '../menu/api.ts'
+import type { Method } from '../billing/api.ts'
 import { greyButton } from '../org/view.ts'
 import { formatDate } from '../setup/view.ts'
 
-const setupTables = new Set(['orders', 'pager_counters', 'order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
+const setupTables = new Set(['bills', 'bill_discounts', 'payments', 'refunds', 'cash_sessions', 'cash_movements', 'orders', 'pager_counters', 'order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
 
 type T = (key: TranslationKey) => string
 
@@ -65,6 +66,25 @@ function changes(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
   }
   if (e.action === 'order.paid' && e.new_values) {
     return [`${t('orderN').replace('{n}', String(e.new_values.order_no))} · ${formatMoney(Number(e.new_values.total), String(e.new_values.currency))}`]
+  }
+  if (['bills', 'bill_discounts', 'payments', 'refunds', 'cash_sessions', 'cash_movements'].includes(e.table_name) && (e.new_values ?? e.old_values)) {
+    const v = (e.new_values ?? e.old_values)!   // a removed discount has only old values
+    const money = (x: unknown) => formatMoney(Number(x), String(v.currency ?? ''))
+    return [
+      v.bill_no != null && t('billN').replace('{n}', String(v.bill_no)),
+      v.method != null && t(`method_${v.method as Method}`),
+      v.amount != null && money(v.amount), v.total != null && money(v.total),
+      v.value != null && (v.kind === 'percent' ? `${Number(v.value)}%` : money(v.value)),
+      Number(v.tip) > 0 && `${t('tip')} ${money(v.tip)}`,
+      v.opening_float != null && `${t('openingFloatPlain')} ${money(v.opening_float)}`,
+      v.counted != null && `${t('counted')} ${money(v.counted)} · ${t('expected')} ${money(v.expected)}`,
+      v.reason != null && String(v.reason), v.note != null && String(v.note),
+    ].filter((x) => x !== false)
+  }
+  if (e.action === 'billing_settings.updated' && e.old_values && e.new_values) {
+    const o = e.old_values, v = e.new_values
+    return ([['cashier_discount_percent', 'cashierLimit'], ['manager_discount_percent', 'managerLimit'], ['cash_rounding', 'roundCashTo']] as const)
+      .filter(([k]) => Number(o[k]) !== Number(v[k])).map(([k, label]) => `${t(label)}: ${Number(o[k])} → ${Number(v[k])}`)
   }
   if (e.action === 'pager_counter.updated' && e.old_values && e.new_values) {
     const v = e.new_values
@@ -181,4 +201,7 @@ const SAFE_KEYS: Record<string, true> = Object.fromEntries([
   'kitchen_screen_created', 'kitchen_screen_updated', 'kitchen_screen_new_code', 'kitchen_screen_paired',
   'order_paid', 'pager_counter_created', 'pager_counter_updated', 'pager_counter_archived', 'pager_counter_qr_code_replaced',
   'kitchen_screen_disconnected', 'kitchen_screen_sold_out_changed',
+  'bill_uncollected', 'bill_cancelled', 'bill_discount_given', 'bill_discount_removed', 'billing_settings_updated',
+  'payment_taken', 'payment_undone', 'refund_made',
+  'cash_session_opened', 'cash_session_closed', 'cash_session_money_in', 'cash_session_money_out',
 ].map((k) => ['audit_' + k, true]))

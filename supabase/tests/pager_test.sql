@@ -66,6 +66,12 @@ language sql as $$
 $$;
 grant execute on function public.t_login(text, text) to authenticated, anon;
 
+-- Pay a counter order by card (test-only).
+create function public.t_pay(o uuid, total numeric) returns text language sql as $$
+  select pay_pager_order(o, jsonb_build_object('method', 'card', 'amount', total), total, gen_random_uuid()) ->> 'status';
+$$;
+grant execute on function public.t_pay(uuid, numeric) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Test data
 -- Customer A: "A Burgers" (branches A1, A2) and "A Cafe" (A3). Customer B: B1.
@@ -236,7 +242,7 @@ reset role;
 select t_login('00000000-0000-0000-0000-000000000014', 'aal1');
 set role authenticated;
 select t_eq(jsonb_array_length(kitchen_items('a3000000-0000-0000-0000-000000000001')), 0, $l$an unpaid order never reaches the kitchen$l$);
-select t_fails($q$select mark_order_paid((select id from orders where order_no = 1), 15.631)$q$, '42501', $l$kitchen staff cannot press Paid$l$);
+select t_fails($q$select t_pay((select id from orders where order_no = 1), 15.631)$q$, '42501', $l$kitchen staff cannot press Paid$l$);
 
 reset role;
 -- waiter
@@ -245,7 +251,7 @@ set role authenticated;
 select t_keep('o1', id::text) from orders where order_no = 1;
 select t_keep('i1', id::text) from order_items where line_no = 1;
 select t_keep('i2', id::text) from order_items where line_no = 2;
-select t_fails($q$select mark_order_paid(t_id('o1'), 15.631)$q$, '42501', $l$nor can a waiter$l$);
+select t_fails($q$select t_pay(t_id('o1'), 15.631)$q$, '42501', $l$nor can a waiter$l$);
 select t_fails($q$select move_order_items(array[t_id('i1')], 'waiting_payment', 'sent')$q$, '22023', $l$and no one can go around it$l$);
 select t_fails($q$select move_order_items(array[t_id('i1')], 'sent', 'preparing')$q$, '42501', $l$or skip ahead$l$);
 
@@ -270,7 +276,7 @@ reset role;
 -- cashier3
 select t_login('00000000-0000-0000-0000-000000000012', 'aal1');
 set role authenticated;
-select t_fails($q$select mark_order_paid(t_id('o1'), 12.760)$q$, 'P0002', $l$a cashier of another branch cannot see it$l$);
+select t_fails($q$select t_pay(t_id('o1'), 12.760)$q$, 'P0002', $l$a cashier of another branch cannot see it$l$);
 select t_fails($q$select pager_orders('a3000000-0000-0000-0000-000000000001')$q$, 'P0002', $l$or the list$l$);
 
 reset role;
@@ -278,10 +284,10 @@ reset role;
 select t_login('00000000-0000-0000-0000-000000000015', 'aal1');
 set role authenticated;
 select t_text(pager_orders('a3000000-0000-0000-0000-000000000001') #>> '{0,due}', '12.760', $l$the cashier sees the amount$l$);
-select t_fails($q$select mark_order_paid(t_id('o1'), 15.631)$q$, '23514', $l$an old amount is refused$l$);
-select t_fails($q$select mark_order_paid(t_id('o1'), null)$q$, '23514', $l$so is no amount$l$);
-select t_text((mark_order_paid(t_id('o1'), 12.760))::text, '', $l$the cashier presses Paid$l$);
-select t_text((mark_order_paid(t_id('o1'), 12.760))::text, '', $l$twice changes nothing$l$);
+select t_fails($q$select t_pay(t_id('o1'), 15.631)$q$, '23514', $l$an old amount is refused$l$);
+select t_fails($q$select t_pay(t_id('o1'), null)$q$, '22023', $l$so is no amount$l$);
+select t_text(t_pay(t_id('o1'), 12.760), 'paid', $l$the cashier presses Paid$l$);
+select t_fails($q$select t_pay(t_id('o1'), 12.760)$q$, '23514', $l$it is not paid twice$l$);
 select t_eq((select count(*) from order_events where event = 'order_paid'), 1, $l$one payment is recorded$l$);
 
 reset role;
@@ -373,7 +379,7 @@ reset role;
 select t_login('00000000-0000-0000-0000-000000000015', 'aal1');
 set role authenticated;
 select t_text((cancel_order_items(array(select id from order_items where order_id = (select id from orders where order_no = 2))))::text, '', $l$the cashier removes an unpaid order without a reason$l$);
-select t_fails($q$select mark_order_paid((select id from orders where order_no = 2), 0)$q$, '23514', $l$a cancelled order cannot be paid$l$);
+select t_fails($q$select t_pay((select id from orders where order_no = 2), 0)$q$, '23514', $l$a cancelled order cannot be paid$l$);
 select t_fails($q$update orders set paid_at = now(), paid_total = 0$q$, '42501', $l$orders cannot be changed directly$l$);
 
 reset role;
@@ -417,7 +423,7 @@ select t_fails($q$select 1 from pager_counter_codes$q$, '42501', $l$or codes$l$)
 select t_fails($q$select pager_orders('a3000000-0000-0000-0000-000000000001')$q$, '42501', $l$or use the cashier list$l$);
 
 reset role;
-select t_eq((select count(*) from audit_log where action = 'order.paid' and new_values ->> 'total' = '12.760'), 1, $l$the payment is in the audit log$l$);
+select t_eq((select count(*) from audit_log where action = 'payment.taken' and new_values ->> 'amount' = '12.760'), 1, $l$the payment is in the audit log$l$);
 select t_eq((select count(*) from audit_log where action like 'pager_counter.%'), 5, $l$so are the counters$l$);
 select t_text((select string_agg(coalesce(new_values::text, '') || coalesce(old_values::text, ''), '') ~ (select string_agg(value, '|') from t_texts where name in ('c1', 'c1b', 'g', 'code')) from audit_log)::text, 'false', $l$codes and keys are not$l$);
 

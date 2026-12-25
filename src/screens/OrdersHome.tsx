@@ -1,5 +1,6 @@
 // "Orders" tab for waiters, cashiers and managers: the branch's tables, what
 // each one ordered, taking an order, serving, cancelling, freeing and moving.
+// Also the branch's bills and cash drawers.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -15,21 +16,29 @@ import {
   confirmGuests, freeTable, isNewGuests, loadDishes, loadPagerOrders, loadSessions, moveItems, moveSession, names, pagerState, rejectOrder, sendOrder, setSoldOut,
   type Order, type TableSession,
 } from '../orders/api.ts'
+import type { BillPlace } from '../billing/ui.tsx'
 import { ItemRow } from '../orders/ItemRow.tsx'
 import { useAlertOnNew, useSound } from '../orders/sound.ts'
 import { ConnectionBar, SoldOutList, SoundPicker } from '../orders/ui.tsx'
 import { useBranchChanges, useLive } from '../orders/useLive.ts'
+import { BillView, type Can } from './BillView.tsx'
+import { BranchBills } from './BranchBills.tsx'
+import { CashDrawers } from './CashDrawers.tsx'
 import { CounterOrders } from './CounterOrders.tsx'
 import { OrderTaker } from './OrderTaker.tsx'
+import { TableBills } from './TableBills.tsx'
 
 export function OrdersHome({ supabase, org, perms, readOnly }: { supabase: SupabaseClient; org: Org; perms: Set<string>; readOnly: boolean }) {
   const [branchId, setBranchId] = useState(org.branches[0]?.id ?? '')
-  const can = (p: string) => !readOnly && perms.has(p)
+  const can: Can = (p) => !readOnly && perms.has(p)
+  const branch = org.branches.find((b) => b.id === branchId), brand = org.brands.find((b) => b.id === branch?.brand_id)
+  const noName = { name_en: null, name_ar: null }
   return (
     <div>
       <BranchPicker branches={org.branches} brands={org.brands} value={branchId} onChange={setBranchId} />
-      <BranchOrders key={branchId} supabase={supabase} branchId={branchId}
-        canTake={can('orders.take')} canMarkPaid={can('orders.mark_paid')} canCancelStarted={can('orders.cancel_started')} canSoldOut={can('sold_out.manage')} />
+      <BranchOrders key={branchId} supabase={supabase} branchId={branchId} can={can}
+        seesBills={perms.has('bills.view')} seesDrawers={can('payments.take') || perms.has('cash_sessions.view')}
+        place={{ brand: names(brand ?? noName), branch: names(branch ?? noName) }} />
     </div>
   )
 }
@@ -37,11 +46,15 @@ export function OrdersHome({ supabase, org, perms, readOnly }: { supabase: Supab
 const UNSERVED = new Set(['sent', 'preparing', 'ready'])
 const itemsOf = (s: TableSession | undefined) => s?.orders.flatMap((o) => o.items) ?? []
 
-function BranchOrders({ supabase, branchId, canTake, canMarkPaid, canCancelStarted, canSoldOut }: {
-  supabase: SupabaseClient; branchId: string; canTake: boolean; canMarkPaid: boolean; canCancelStarted: boolean; canSoldOut: boolean
+type Part = 'tables' | 'counter' | 'bills' | 'cash' | 'soldOut'
+
+function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place }: {
+  supabase: SupabaseClient; branchId: string; can: Can; seesBills: boolean; seesDrawers: boolean; place: BillPlace
 }) {
   const { t } = useLanguage()
-  const [part, setPart] = useState<'tables' | 'counter' | 'soldOut' | null>(null)
+  const canTake = can('orders.take'), canCancelStarted = can('orders.cancel_started')
+  const [part, setPart] = useState<Part | null>(null)
+  const [billId, setBillId] = useState<string | null>(null)
   const [tableId, setTableId] = useState<string | null>(null)
   const [taking, setTaking] = useState<{ order: Order | null } | null>(null)
   const [places, setPlaces] = useState<{ areas: Area[]; tables: Table[]; counters: Counter[] } | null>(null)
@@ -75,6 +88,7 @@ function BranchOrders({ supabase, branchId, canTake, canMarkPaid, canCancelStart
   const table = places.tables.find((x) => x.id === tableId)
   const sessionAt = (id: string) => sessions.find((s) => s.table_id === id)
 
+  if (billId) return <BillView supabase={supabase} branchId={branchId} billId={billId} place={place} can={can} onBack={() => { setBillId(null); refresh() }} />
   if (table && taking) {
     return (
       <OrderTaker supabase={supabase} branchId={branchId} offline={offline} askName={!taking.order} sendLabel={t('sendToKitchen')}
@@ -87,7 +101,7 @@ function BranchOrders({ supabase, branchId, canTake, canMarkPaid, canCancelStart
     return (
       <>
         <ConnectionBar offline={offline} />
-        <TableView supabase={supabase} table={table} session={sessionAt(table.id)} canTake={canTake} canCancelStarted={canCancelStarted}
+        <TableView supabase={supabase} table={table} session={sessionAt(table.id)} canTake={canTake} canBill={can('bills.manage')} onOpenBill={seesBills ? setBillId : undefined} canCancelStarted={canCancelStarted}
           freeTables={places.tables.filter((x) => x.is_in_use && !sessionAt(x.id))}
           onBack={() => setTableId(null)} onTake={(order) => setTaking({ order })} onMoved={setTableId} refresh={refresh} />
       </>
@@ -100,13 +114,17 @@ function BranchOrders({ supabase, branchId, canTake, canMarkPaid, canCancelStart
         <Pills value={shown} onChange={setPart} options={[
           ['tables', t('setupTables')],
           ...(hasCounter ? [['counter', pager.length ? t('counterN').replace('{n}', String(pager.filter((o) => pagerState(o.items) !== 'collected').length)) : t('counter')] as ['counter', string]] : []),
+          ...(seesBills ? [['bills', t('tabBills')] as ['bills', string]] : []),
+          ...(seesDrawers ? [['cash', t('tabCash')] as ['cash', string]] : []),
           ['soldOut', t('soldOut')],
         ]} />
         <SoundPicker sound={sound} silenced={silenced} onChange={choose} />
       </div>
       {shown === 'counter' && <CounterOrders supabase={supabase} branchId={branchId} orders={pager} counters={places.counters} now={at} offline={offline}
-        canTake={canTake} canMarkPaid={canMarkPaid} canCancelStarted={canCancelStarted} refresh={refresh} />}
-      {shown === 'soldOut' && <SoldOut supabase={supabase} branchId={branchId} canEdit={canSoldOut} />}
+        canTake={canTake} canPay={can('payments.take')} canCancelStarted={canCancelStarted} onOpenBill={setBillId} refresh={refresh} />}
+      {shown === 'bills' && <BranchBills supabase={supabase} branchId={branchId} canManage={can('bills.manage')} onOpen={setBillId} />}
+      {shown === 'cash' && <CashDrawers supabase={supabase} branchId={branchId} can={can} />}
+      {shown === 'soldOut' && <SoldOut supabase={supabase} branchId={branchId} canEdit={can('sold_out.manage')} />}
       {shown === 'tables' && places.tables.length === 0 && <Message kind="info">{t('noTablesYet')}</Message>}
       {shown === 'tables' && places.areas.map((a) => (
         <TableGrid key={a.id} area={a} tables={places.tables.filter((x) => x.area_id === a.id)} sessionAt={sessionAt} onOpen={setTableId} />
@@ -151,8 +169,8 @@ function TableGrid({ area, tables, sessionAt, onOpen }: { area: Area; tables: Ta
   )
 }
 
-function TableView({ supabase, table, session, canTake, canCancelStarted, freeTables, onBack, onTake, onMoved, refresh }: {
-  supabase: SupabaseClient; table: Table; session: TableSession | undefined; canTake: boolean; canCancelStarted: boolean; freeTables: Table[]
+function TableView({ supabase, table, session, canTake, canBill, canCancelStarted, onOpenBill, freeTables, onBack, onTake, onMoved, refresh }: {
+  supabase: SupabaseClient; table: Table; session: TableSession | undefined; canTake: boolean; canBill: boolean; canCancelStarted: boolean; onOpenBill?: (billId: string) => void; freeTables: Table[]
   onBack: () => void; onTake: (order: Order | null) => void; onMoved: (tableId: string) => void; refresh: () => Promise<void>
 }) {
   const { t } = useLanguage()
@@ -219,6 +237,7 @@ function TableView({ supabase, table, session, canTake, canCancelStarted, freeTa
         <button type="button" disabled={busy} className="mb-4 min-h-12 w-full rounded-lg bg-emerald-700 font-bold text-white disabled:opacity-60"
           onClick={() => act(() => moveItems(supabase, ready, 'ready', 'served'))}>{t('serveAll').replace('{n}', String(ready.length))}</button>
       )}
+      {session && onOpenBill && <TableBills key={session.id} supabase={supabase} session={session} canManage={canBill} onOpen={onOpenBill} />}
       <ul className="flex flex-col gap-4">
         {session?.orders.map((o) => (
           <OrderCard key={o.id} supabase={supabase} order={o} canTake={canTake} canCancelStarted={canCancelStarted} onAdd={() => onTake(o)} refresh={refresh}

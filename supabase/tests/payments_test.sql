@@ -478,7 +478,6 @@ select t_eq((select count(*) from payments where submission_id = '5c000000-0000-
 select t_text((select i.status || ' ' || o.paid_total from orders o join order_items i on i.order_id = o.id where o.id = t_id('g1'))::text, 'sent 2.871', $l$and goes to the kitchen$l$);
 select t_keep('bg', (make_pager_bill(t_id('g2')) ->> 'id')::text);
 select give_bill_discount(t_id('bg'), 'percent', 10, 'Regular');
-select t_fails($q$select mark_order_paid(t_id('g2'), 2.584)$q$, '23514', $l$an order with a bill is not paid behind the back of its bill$l$);
 select t_text((select status from order_items where order_id = t_id('g2'))::text, 'waiting_payment', $l$it still waits$l$);
 select take_payment(t_id('bg'), '{"method":"card","amount":1}', (bill_details(t_id('bg')) ->> 'total')::numeric, gen_random_uuid());
 select t_text((select status from order_items where order_id = t_id('g2'))::text, 'waiting_payment', $l$also when paid in part$l$);
@@ -495,8 +494,51 @@ select t_login('00000000-0000-0000-0000-000000000015', 'aal1');
 set role authenticated;
 select take_payment(t_id('bg'), jsonb_build_object('method', 'card', 'amount', (bill_details(t_id('bg')) ->> 'left')::numeric), (bill_details(t_id('bg')) ->> 'total')::numeric, gen_random_uuid());
 select t_text((select i.status || ' ' || (o.paid_total = (bill_details(t_id('bg')) ->> 'total')::numeric) from orders o join order_items i on i.order_id = o.id where o.id = t_id('g2'))::text, 'sent true', $l$the last part sends it, with the discounted total$l$);
-select mark_order_paid(t_id('g3'), 2.871);
-select t_fails($q$select pay_pager_order(t_id('g3'), '{"method":"card","amount":2.871}', 2.871, gen_random_uuid())$q$, '23514', $l$an order paid the old way is not paid again$l$);
+select t_text((branch_bills('a3000000-0000-0000-0000-000000000001') -> 'bills' -> 0 ->> 'status')::text, 'paid', $l$the list of bills shows today's$l$);
+select t_eq((select count(*) from jsonb_array_elements(branch_bills('a3000000-0000-0000-0000-000000000001') -> 'bills')), (select count(*) from bills where status <> 'cancelled'), $l$all of them$l$);
+select t_text((select (x ->> 'total') || ' ' || (x ->> 'refunded') || ' ' || (x ->> 'table_name') from jsonb_array_elements(branch_bills('a3000000-0000-0000-0000-000000000001') -> 'bills') x where x ->> 'id' = t_id('w')::text)::text, '21.373 21.373 T1', $l$with total, refund and table$l$);
+select t_eq(jsonb_array_length(branch_bills('a3000000-0000-0000-0000-000000000001', current_date - 9) -> 'bills'), 0, $l$another day has its own$l$);
+select t_fails($q$select branch_day_money('a3000000-0000-0000-0000-000000000001')$q$, '42501', $l$a cashier does not see the money of the day$l$);
+select t_fails($q$select quote_refund(t_id('w'), jsonb_build_array(jsonb_build_object('order_item_id', t_id('coffee'), 'quantity', 1)))$q$, '23514', $l$nothing is left to refund$l$);
+
+reset role;
+-- other
+select t_login('00000000-0000-0000-0000-000000000012', 'aal1');
+set role authenticated;
+select t_fails($q$select branch_bills('a3000000-0000-0000-0000-000000000001')$q$, 'P0002', $l$another branch cannot list these bills$l$);
+select t_fails($q$select quote_refund(t_id('w'), '[]')$q$, 'P0002', $l$or price a refund$l$);
+
+reset role;
+-- mgr
+select t_login('00000000-0000-0000-0000-000000000005', 'aal1');
+set role authenticated;
+select t_text((branch_day_money('a3000000-0000-0000-0000-000000000001') ->> 'tips')::numeric::int::text, '0', $l$tips of the day, after giving one back$l$);
+select t_text((select (m ->> 'paid') || ' ' || (m ->> 'refunded') from jsonb_array_elements(branch_day_money('a3000000-0000-0000-0000-000000000001') -> 'methods') m where m ->> 'method' = 'cliq')::text, '18.502 18.502', $l$and the money by way of paying$l$);
+select t_text((quote_refund(t_id('b4'), jsonb_build_array(jsonb_build_object('order_item_id', t_id('i4'), 'quantity', 2))))::text, '5.742', $l$a refund is priced before it is made$l$);
+
+reset role;
+-- waiter
+select t_login('00000000-0000-0000-0000-000000000013', 'aal1');
+set role authenticated;
+select t_keep('o6', (place_staff_order('a3000000-0000-0000-0000-000000000001', 'd2000000-0000-0000-0000-000000000001', '[{"menu_id":"a7000000-0000-0000-0000-000000000001","product_id":"a5000000-0000-0000-0000-000000000002","quantity":1}]', gen_random_uuid(), null) ->> 'order_id')::text);
+select t_keep('s6', (select table_session_id from orders where id = t_id('o6'))::text);
+select t_fails($q$select free_table(t_id('s6'), true)$q$, '23514', $l$a table with something on no bill cannot be freed$l$);
+select t_keep('b6', (make_table_bill(t_id('s6')) ->> 'id')::text);
+select t_fails($q$select free_table(t_id('s6'), true)$q$, '23514', $l$nor one with a bill to pay$l$);
+select cancel_order_items(array(select id from order_items where order_id = t_id('o6')), 'Left');
+select t_eq((select count(*) from jsonb_array_elements(branch_bills('a3000000-0000-0000-0000-000000000001') -> 'bills') x where x ->> 'id' = t_id('b6')::text), 0, $l$a bill with nothing on it is not listed$l$);
+select free_table(t_id('s6'), true);
+select t_text((select status from bills where id = t_id('b6'))::text, 'cancelled', $l$and disappears when the table is freed$l$);
+select t_keep('o7', (place_staff_order('a3000000-0000-0000-0000-000000000001', 'd2000000-0000-0000-0000-000000000001', '[{"menu_id":"a7000000-0000-0000-0000-000000000001","product_id":"a5000000-0000-0000-0000-000000000002","quantity":1}]', gen_random_uuid(), null) ->> 'order_id')::text);
+
+reset role;
+update table_sessions set business_date = business_date - 1 where id = (select table_session_id from orders where id = t_id('o7'));
+-- waiter
+select t_login('00000000-0000-0000-0000-000000000013', 'aal1');
+set role authenticated;
+select t_eq(jsonb_array_length(branch_bills('a3000000-0000-0000-0000-000000000001') -> 'unbilled'), 1, $l$a table forgotten yesterday is listed$l$);
+select t_keep('b7', (make_table_bill((branch_bills('a3000000-0000-0000-0000-000000000001') #>> '{unbilled,0,session_id}')::uuid) ->> 'id')::text);
+select t_eq(jsonb_array_length(branch_bills('a3000000-0000-0000-0000-000000000001') -> 'unbilled'), 0, $l$and can still be billed$l$);
 
 reset role;
 select t_fails($q$update payments set amount = 1$q$, '42501', $l$not even the server changes a payment$l$);

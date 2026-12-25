@@ -294,7 +294,7 @@ set role anon;
 select t_text((guest_bill(t_text_of('sara')) #>> '{bills,0,id}' = t_id('w')::text)::text, 'true', $l$the saved bill takes its place$l$);
 select t_text(((guest_bill(t_text_of('sara')) #>> '{bills,0,paid}') || ' ' || jsonb_array_length(guest_bill(t_text_of('sara')) -> 'bills'))::text, '5 1', $l$with what is already paid$l$);
 select t_text((guest_bill(t_text_of('sara'))::text ~ 'SECRET')::text, 'false', $l$staff's reasons and slip numbers stay hidden$l$);
-select t_text((select string_agg(k, ',' order by k) from jsonb_object_keys(guest_bill(t_text_of('sara')) #> '{bills,0}') k)::text, 'bill_no,currency,discount,gross,id,left,lines,paid,paid_items,refunded,service_charge,status,subtotal,tax,total', $l$nothing else is sent$l$);
+select t_text((select string_agg(k, ',' order by k) from jsonb_object_keys(guest_bill(t_text_of('sara')) #> '{bills,0}') k)::text, 'bill_no,currency,discount,gross,held,held_items,id,left,lines,paid,paid_items,refunded,service_charge,status,subtotal,tax,total', $l$nothing else is sent$l$);
 select t_fails($q$select guest_split_bill(t_text_of('other'), t_id('w'), '{"way":"equal","people":2}')$q$, 'P0002', $l$another table cannot touch this bill$l$);
 select t_fails($q$select guest_ask_to_pay(t_text_of('other'), t_id('w'), 'card')$q$, 'P0002', $l$or ask to pay it$l$);
 select guest_ask_to_pay(t_text_of('sara'), t_id('w'), 'card', jsonb_build_object('way', 'items', 'shares', jsonb_build_array(jsonb_build_array(jsonb_build_object('order_item_id', t_id('coffee'), 'quantity', 2)))));

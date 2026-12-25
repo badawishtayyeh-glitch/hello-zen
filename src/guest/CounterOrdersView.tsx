@@ -1,6 +1,6 @@
 // The Pager on a guest's phone: which number to show, when it is paid, and a
 // clear sign with a sound when it is ready.
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import { Button, Field, Message } from '../components/ui.tsx'
@@ -8,10 +8,14 @@ import { formatMoney } from '../menu/api.ts'
 import { ErrorLine } from '../menu/ui.tsx'
 import { useAction } from '../menu/useAction.ts'
 import { pagerState } from '../orders/api.ts'
+import { useLive } from '../orders/useLive.ts'
+import { guestOnline, isOpenTry } from '../billing/online.ts'
 import { useAlertOnNew, useSound } from '../orders/sound.ts'
 import { SoundPicker } from '../orders/ui.tsx'
 import { guestFollow, type GuestOrder } from './api.ts'
 import { GuestItemRow } from './GuestItemRow.tsx'
+import { OnlineStatus } from './OnlineStatus.tsx'
+import { usePayOnline } from './usePayOnline.ts'
 
 // Shown above both the menu and the orders.
 export function PagerAlert({ orders, eachItem }: { orders: GuestOrder[]; eachItem: boolean }) {
@@ -68,9 +72,13 @@ export function CounterOrdersView({ supabase, phoneKey, orders, refresh }: {
   supabase: SupabaseClient; phoneKey: string; orders: GuestOrder[]; refresh: () => Promise<void>
 }) {
   const { t } = useLanguage()
+  const load = useCallback(() => guestOnline(supabase, phoneKey), [supabase, phoneKey])
+  const { data: online, refresh: refreshOnline } = useLive(load, false)
+  const refreshBoth = useCallback(async () => { await Promise.all([refresh(), refreshOnline()]) }, [refresh, refreshOnline])
   const newest = [...orders].reverse()
   return (
     <>
+      <OnlineStatus supabase={supabase} phoneKey={phoneKey} last={online?.last ?? null} refresh={refreshBoth} />
       {!orders.length && <p className="mb-4 rounded-xl bg-white p-6 text-center text-slate-600 ring-1 ring-slate-200">{t('guestNoOrdersCounter')}</p>}
       <ul className="flex flex-col gap-4">
         {newest.map((o) => {
@@ -92,6 +100,7 @@ export function CounterOrdersView({ supabase, phoneKey, orders, refresh }: {
                 {o.items.map((i) => <GuestItemRow key={i.item_id} supabase={supabase} phoneKey={phoneKey} item={i} currency={o.currency} atCounter refresh={refresh} />)}
               </ul>
               {state !== 'cancelled' && <p className="border-t border-slate-100 p-3 text-end text-sm">{t('guestAmount')} <strong>{amount}</strong></p>}
+              {state === 'unpaid' && online?.offered && !isOpenTry(online.last) && <PayOrder supabase={supabase} phoneKey={phoneKey} order={o} practice={online.practice} refresh={refreshBoth} />}
             </li>
           )
         })}
@@ -99,6 +108,21 @@ export function CounterOrdersView({ supabase, phoneKey, orders, refresh }: {
       {orders.length > 0 && <p className="mt-4 text-center text-sm text-slate-500">{t('guestCancelHelpCounter')}</p>}
       <FollowForm supabase={supabase} phoneKey={phoneKey} refresh={refresh} />
     </>
+  )
+}
+
+// An order at a counter is always paid whole.
+function PayOrder({ supabase, phoneKey, order, practice, refresh }: { supabase: SupabaseClient; phoneKey: string; order: GuestOrder; practice: boolean; refresh: () => Promise<void> }) {
+  const { t } = useLanguage()
+  const pay = usePayOnline(supabase, phoneKey, refresh)
+  const total = Number(order.total)
+  return (
+    <div className="p-3">
+      {practice && <p className="mb-2 text-sm font-medium text-violet-800">{t('onlinePracticeNote')}</p>}
+      <Button type="button" busy={pay.busy} busyLabel={t('onlineOpening')}
+        onClick={() => (pay.unsure ? pay.again() : pay.submit({ orderNo: order.order_no, amount: total, tip: 0, expectedTotal: total }))}>{t(pay.unsure ? 'tryAgain' : 'guestPayOnline')}</Button>
+      <ErrorLine error={pay.unsure ? 'notConnected' : pay.error} />
+    </div>
   )
 }
 

@@ -1,5 +1,5 @@
 // One bill: its dishes and amounts, discounts, payments, refunds and paper.
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import { Button, Field, Message } from '../components/ui.tsx'
@@ -15,6 +15,8 @@ import { cancelBill, closeUncollected, giveDiscount, isUnpaid, loadBill, parseAm
 import { PayPanel, Row } from '../billing/PayPanel.tsx'
 import { Receipt } from '../billing/Receipt.tsx'
 import { RefundForm } from '../billing/RefundForm.tsx'
+import { doOnlineWork } from '../billing/online.ts'
+import { PayingNow } from '../billing/OnlineWork.tsx'
 import { TaxDocuments } from '../billing/TaxDocuments.tsx'
 import { AmountField, BillBadge, Choices, ReasonForm, type BillPlace } from '../billing/ui.tsx'
 import { formatTime } from '../billing/view.ts'
@@ -28,6 +30,9 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
   const { t } = useLanguage()
   const load = useCallback(() => loadBill(supabase, billId), [supabase, billId])
   const { data: bill, offline, error, refresh } = useLive(load)
+  // Money for a card is sent back at once. What fails is tried again from the bills page.
+  const goingBack = bill?.refunds.filter((r) => r.online === 'waiting').map((r) => r.id).join()
+  useEffect(() => { if (goingBack) doOnlineWork(supabase, branchId).then(refresh) }, [supabase, branchId, goingBack, refresh])
   const [part, setPart] = useState<'discount' | 'uncollected' | 'refund' | null>(null)
   const [printing, setPrinting] = useState(false)
   const action = useAction()
@@ -36,7 +41,7 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
   if (!bill) return <>{back}<ConnectionBar offline={offline} />{error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-slate-500">{t('loading')}</p>}</>
 
   const unpaid = isUnpaid(bill)
-  const mayTakeApart = (bill.status === 'open' && can('bills.manage')) || (bill.status === 'paying' && Number(bill.paid) === 0 && can('payments.take'))
+  const mayTakeApart = (bill.status === 'open' && can('bills.manage')) || (bill.status === 'paying' && Number(bill.paid) === 0 && Number(bill.held) === 0 && can('payments.take'))
   const nothingLeftToRefund = bill.lines.every((l) => (bill.refunded_items[l.order_item_id] ?? 0) >= l.quantity)
   return (
     <div>
@@ -48,11 +53,12 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
         <button type="button" className={`${greenButton} min-h-11`} onClick={() => setPrinting(true)}>{t(unpaid ? 'printBill' : 'printReceipt')}</button>
       </div>
       {unpaid && bill.table_session_id && payRequests(bill.table_session_id)}
+      <PayingNow supabase={supabase} bill={bill} canRelease={can('payments.take')} refresh={refresh} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div>
           <BillContent bill={bill} onRemoveDiscount={bill.status === 'open' && can('bills.discount')
             ? (id) => action.run(async () => { try { await removeDiscount(supabase, id) } finally { await refresh() } }) : undefined} />
-          <Payments supabase={supabase} bill={bill} canUndo={(p) => bill.status === 'paying' && can('payments.take') && (p.mine || can('payments.refund'))} refresh={refresh} />
+          <Payments supabase={supabase} branchId={branchId} bill={bill} canUndo={(p) => bill.status === 'paying' && can('payments.take') && ((p.mine && p.method !== 'online') || can('payments.refund'))} refresh={refresh} />
           <TaxDocuments supabase={supabase} branchId={branchId} documents={bill.tax_documents} canRetry={can('payments.refund')} refresh={refresh} />
           {bill.close_reason && <Message kind="info">{t('bill_uncollected')}: <bdi>{bill.close_reason}</bdi></Message>}
         </div>
@@ -72,7 +78,7 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
                 <button type="button" disabled={action.busy} className={greyButton}
                   onClick={() => { if (window.confirm(t('confirmTakeApart'))) action.run(async () => { await cancelBill(supabase, bill.id); onBack() }) }}>{t('takeApart')}</button>
               )}
-              {unpaid && bill.table_session_id && bill.lines.length > 0 && can('bills.write_off') && <button type="button" className={redButton} onClick={() => setPart('uncollected')}>{t('closeUncollected')}</button>}
+              {unpaid && Number(bill.held) === 0 && bill.table_session_id && bill.lines.length > 0 && can('bills.write_off') && <button type="button" className={redButton} onClick={() => setPart('uncollected')}>{t('closeUncollected')}</button>}
             </div>
           )}
           <ErrorLine error={action.error} />
@@ -129,7 +135,7 @@ function BillContent({ bill, onRemoveDiscount }: { bill: BillDetails; onRemoveDi
   )
 }
 
-function Payments({ supabase, bill, canUndo, refresh }: { supabase: SupabaseClient; bill: BillDetails; canUndo: (p: Payment) => boolean; refresh: () => Promise<void> }) {
+function Payments({ supabase, branchId, bill, canUndo, refresh }: { supabase: SupabaseClient; branchId: string; bill: BillDetails; canUndo: (p: Payment) => boolean; refresh: () => Promise<void> }) {
   const { t, language } = useLanguage()
   const [undoing, setUndoing] = useState<string | null>(null)
   if (!bill.payments.length) return null
@@ -152,8 +158,8 @@ function Payments({ supabase, bill, canUndo, refresh }: { supabase: SupabaseClie
             {p.status === 'undone' && <p className="text-sm text-slate-600">{t('undone')}</p>}
             {p.status === 'succeeded' && canUndo(p) && undoing !== p.id && <button type="button" className={`${redButton} mt-2`} onClick={() => setUndoing(p.id)}>{t('undoPayment')}</button>}
             {undoing === p.id && canUndo(p) && p.status === 'succeeded' && (
-              <ReasonForm help={t('undoPaymentHelp')} reasonLabel={t('reasonNeeded')} submitLabel={t('undoPayment')} onCancel={() => setUndoing(null)}
-                onSubmit={async (reason) => { try { await undoPayment(supabase, p.id, reason); setUndoing(null) } finally { await refresh() } }} />
+              <ReasonForm help={t(p.method === 'online' ? 'undoOnlineHelp' : 'undoPaymentHelp')} reasonLabel={t('reasonNeeded')} submitLabel={t('undoPayment')} onCancel={() => setUndoing(null)}
+                onSubmit={async (reason) => { try { await undoPayment(supabase, p.id, reason); if (p.method === 'online') await doOnlineWork(supabase, branchId); setUndoing(null) } finally { await refresh() } }} />
             )}
           </li>
         ))}
@@ -163,6 +169,7 @@ function Payments({ supabase, bill, canUndo, refresh }: { supabase: SupabaseClie
               <p className="font-medium">{t('refund')} · {t(`method_${r.method}`)}</p>
               <p className="text-sm">{formatTime(r.created_at, language)} · <bdi>{r.reason}</bdi></p>
               {Number(r.tip) > 0 && <p className="text-sm">{t('tip')}: {money(r.tip)}</p>}
+              {r.online && <p className="text-sm font-medium">{t(`refund_${r.online}`)}</p>}
             </div>
             <p className="font-semibold">{money(-sum(r.amount, r.tip))}</p>
           </li>

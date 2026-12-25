@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react'
 import type { TranslationKey } from '../i18n/translations.ts'
 import { menuErrorKey } from '../menu/useAction.ts'
 import { parseAmount, percentOf, type PayLine, type Split } from './api.ts'
-import { chosenPieces } from './view.ts'
+import { chosenPieces, takenItems } from './view.ts'
 
 type Way = 'all' | 'equal' | 'items' | 'percent' | 'amount'
 export type Tip = 'none' | '5' | '10' | '15' | '20' | 'percent' | 'amount'
-export type Payable = { lines: PayLine[]; paid_items: Record<string, number>; total: number; left: number; currency: string }
+export type Payable = { lines: PayLine[]; paid_items: Record<string, number>; held_items: Record<string, number>; total: number; left: number; currency: string }
 
 // splitBill must keep its identity between renders (useCallback).
 export function useShare(bill: Payable, splitBill: (split: Split) => Promise<{ shares: number[] }>) {
@@ -20,7 +20,7 @@ export function useShare(bill: Payable, splitBill: (split: Split) => Promise<{ s
 
   // An answer counts only for exactly what is on the screen and what is left
   // to pay now.
-  const items = way === 'items' ? chosenPieces(bill.lines, bill.paid_items, pieces) : []
+  const items = way === 'items' ? chosenPieces(bill.lines, takenItems(bill), pieces) : []
   const number = parseAmount(typed)
   const split: Split | null = way === 'equal' ? { way: 'equal', people }
     : way === 'percent' && number && number <= 100 ? { way: 'percent', percents: [number] }

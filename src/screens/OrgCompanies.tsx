@@ -11,6 +11,7 @@ import {
   archiveLegalEntity, createLegalEntity, legalEntityProblem, updateLegalEntity,
   type LegalEntity, type LegalEntityInput, type Org,
 } from '../org/api.ts'
+import { CompanyOnline } from './CompanyOnline.tsx'
 import { CompanyTax } from './CompanyTax.tsx'
 import { errorKey, greyButton, redButton } from '../org/view.ts'
 
@@ -63,7 +64,7 @@ function CompanyRow({ supabase, company, brandNames, canManage, onChanged }: {
 }) {
   const { t, language } = useLanguage()
   const [editing, setEditing] = useState(false)
-  const [tax, setTax] = useState(false)
+  const [settings, setSettings] = useState<'tax' | 'online' | null>(null)
   const [error, setError] = useState<TranslationKey | null>(null)
 
   async function archive() {
@@ -88,16 +89,18 @@ function CompanyRow({ supabase, company, brandNames, canManage, onChanged }: {
             {t('brands')}: {brandNames.length ? brandNames.join('، ') : t('noBrandsLinked')}
           </p>
         </div>
-        {canManage && !editing && !tax && (
+        {canManage && !editing && !settings && (
           <div className="flex flex-wrap gap-2">
-            {company.country === 'JO' && <button type="button" className={greyButton} onClick={() => setTax(true)}>{t('taxSettings')}</button>}
+            {company.country === 'JO' && <button type="button" className={greyButton} onClick={() => setSettings('tax')}>{t('taxSettings')}</button>}
+            {company.country === 'JO' && <button type="button" className={greyButton} onClick={() => setSettings('online')}>{t('onlineSettings')}</button>}
             <button type="button" className={greyButton} onClick={() => setEditing(true)}>{t('edit')}</button>
             <button type="button" className={redButton} onClick={archive}>{t('archive')}</button>
           </div>
         )}
       </div>
       {error && <div className="mt-2"><Message kind="error">{t(error)}</Message></div>}
-      {tax && <CompanyTax supabase={supabase} companyId={company.id} onClose={() => setTax(false)} />}
+      {settings === 'tax' && <CompanyTax supabase={supabase} companyId={company.id} onClose={() => setSettings(null)} />}
+      {settings === 'online' && <CompanyOnline supabase={supabase} companyId={company.id} onClose={() => setSettings(null)} />}
       {editing && (
         <CompanyForm
           initial={{

@@ -20,13 +20,15 @@ export type Payment = {
   id: string; method: Method; amount: number; tip: number; rounding: number; cash_given: number | null; change: number | null
   reference: string | null; status: 'succeeded' | 'undone'; created_at: string; mine: boolean
 }
-export type Refund = { id: string; method: Method; amount: number; tip: number; rounding: number; reference: string | null; reason: string; created_at: string }
+export type Refund = { id: string; method: Method; amount: number; tip: number; rounding: number; reference: string | null; reason: string; created_at: string; online: 'waiting' | 'done' | 'failed' | null }
 export type Bill = {
   id: string; status: BillStatus; bill_no: number | null; whole_table: boolean; currency: string; table_session_id: string | null
   table_name: string | null; created_at: string; closed_at: string | null; close_reason: string | null
   discounts: Discount[]; lines: BillLine[]; order_ids: string[]
   gross: number; discount: number; subtotal: number; service_charge: number; tax: number; total: number
-  paid: number; left: number; paid_items: Record<string, number>; refunded: number; refunded_items: Record<string, number>
+  paid: number; left: number; paid_items: Record<string, number>; held: number; held_items: Record<string, number>   // held: a guest is paying it online now
+  online_now: { id: string; amount: number; tip: number; created_at: string }[]
+  refunded: number; refunded_items: Record<string, number>
   payments: Payment[]; refunds: Refund[]
 }
 // discount_limit: the highest discount this person may give, empty = any.

@@ -30,6 +30,18 @@ Deploy it with:
 
     npx supabase functions deploy send-tax-invoices --use-api
 
+`online-payments` opens the payment page for a guest, receives PayTabs' signed
+messages, asks PayTabs about payments without an answer, and sends refunds. Guests
+have no login and PayTabs has no key of ours, so it must be deployed with
+`--no-verify-jwt`; it checks the guest's key, the staff login or the signature itself:
+
+    npx supabase functions deploy online-payments --use-api --no-verify-jwt
+
+Settings, on production only: `ONLINE_PAYMENTS_LIVE=yes` (live payments work, practice
+and test ones are refused) and `APP_URL` (guests are only sent back to this address).
+`PAYTABS_URL` is needed only if PayTabs gives another address than
+`https://secure-jordan.paytabs.com`.
+
 The functions get the project's secret key from Supabase automatically. It is
 never stored in GitHub or in the app. Optional setting: `INVITE_REDIRECT_URL`
 (the page the invite link opens; also add it to Authentication > URL

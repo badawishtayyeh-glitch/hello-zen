@@ -7,7 +7,7 @@ import { Button, Field } from '../components/ui.tsx'
 import { formatMoney } from '../menu/api.ts'
 import { ErrorLine, Select } from '../menu/ui.tsx'
 import { menuErrorKey } from '../menu/useAction.ts'
-import { loadDrawers, parseAmount, quoteRefund, refundBill, roundTo, sum, type BillDetails, type DrawerRow, type NewRefund, type Piece } from './api.ts'
+import { loadDrawers, parseAmount, quoteRefund, refundBill, roundTo, sum, type BillDetails, type DrawerRow, type Method, type NewRefund, type Piece } from './api.ts'
 import { AmountField, Choices, PiecePicker } from './ui.tsx'
 import { cashierName, chosenPieces } from './view.ts'
 import { useSubmitOnce } from './useSubmitOnce.ts'
@@ -18,9 +18,9 @@ export function RefundForm({ supabase, branchId, bill, refresh, onClose }: {
   const { t, language } = useLanguage()
   const [pieces, setPieces] = useState<Record<string, number>>({})
   const [tip, setTip] = useState('')
-  const [method, setMethod] = useState<'cash' | 'card' | 'cliq'>(() => {
+  const [method, setMethod] = useState<Method>(() => {
     const first = bill.payments.find((p) => p.status === 'succeeded')?.method
-    return first === 'card' || first === 'cliq' ? first : 'cash'
+    return first ?? 'cash'
   })
   const [reason, setReason] = useState('')
   const [reference, setReference] = useState('')
@@ -60,6 +60,9 @@ export function RefundForm({ supabase, branchId, bill, refresh, onClose }: {
     onRefused: refresh,
   })
   const locked = refund.busy || refund.unsure
+  // Online money always goes back to the card it came from.
+  const paidOnline = bill.payments.some((p) => p.status === 'succeeded' && p.method === 'online')
+  const paidOtherwise = bill.payments.some((p) => p.status === 'succeeded' && p.method !== 'online')
   const noDrawer = method === 'cash' && !drawers.length
   return (
     <form className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200" aria-label={t('refund')} onSubmit={(e) => {
@@ -74,21 +77,24 @@ export function RefundForm({ supabase, branchId, bill, refresh, onClose }: {
       <ErrorLine error={answer?.error ?? null} />
       {tipsLeft > 0 && <AmountField required={false} label={t('refundTip').replace('{amount}', formatMoney(tipsLeft, bill.currency))} value={tip} onChange={setTip} disabled={locked} />}
       {tipAmount === null && <ErrorLine error="errAmount" />}
-      <Choices label={t('howGivenBack')} value={method} onChange={setMethod} disabled={locked} options={[['cash', t('method_cash')], ['card', t('method_card')], ['cliq', t('method_cliq')]]} />
+      <Choices label={t('howGivenBack')} value={method} onChange={setMethod} disabled={locked} options={[
+        ...(paidOnline ? [['online', t('refundOnline')] as [Method, string]] : []), ...(paidOtherwise ? ([['cash', t('method_cash')], ['card', t('method_card')], ['cliq', t('method_cliq')]] as [Method, string][]) : []),
+      ]} />
+      {method === 'online' && <p className="mb-4 text-sm text-slate-700">{t('refundOnlineHelp')}</p>}
       {noDrawer && <ErrorLine error="errNoOpenDrawer" />}
       {method === 'cash' && drawers.length > 0 && (
         <Select label={t('fromDrawer')} value={drawerId} disabled={locked} onChange={(e) => setDrawerId(e.target.value)}>
           {drawers.map((d) => <option key={d.id} value={d.id}>{cashierName(d, language)}</option>)}
         </Select>
       )}
-      {method !== 'cash' && <Field label={t(method === 'card' ? 'slipNumber' : 'transferNumber')} value={reference} maxLength={60} disabled={locked} onChange={(e) => setReference(e.target.value)} />}
+      {(method === 'card' || method === 'cliq') && <Field label={t(method === 'card' ? 'slipNumber' : 'transferNumber')} value={reference} maxLength={60} disabled={locked} onChange={(e) => setReference(e.target.value)} />}
       <Field label={t('reasonNeeded')} value={reason} maxLength={200} required disabled={locked} onChange={(e) => setReason(e.target.value)} />
       <p className="mb-3 text-lg">{t('givesBack')}: <strong>{back === null ? '…' : formatMoney(back, bill.currency)}</strong></p>
       <ErrorLine error={refund.error} />
       <div className="flex gap-3">
         {refund.unsure
           ? <Button type="button" busy={refund.busy} busyLabel={t('saving')} onClick={refund.again}>{t('sendAgain')}</Button>
-          : <Button type="submit" busy={refund.busy} busyLabel={t('saving')} disabled={!total || noDrawer}>{t('confirmRefund')}</Button>}
+          : <Button type="submit" busy={refund.busy} busyLabel={t('saving')} disabled={!total || noDrawer}>{t(method === 'online' ? 'confirmOnlineRefund' : 'confirmRefund')}</Button>}
         <Button type="button" variant="secondary" disabled={locked} onClick={onClose}>{t('back')}</Button>
       </div>
     </form>

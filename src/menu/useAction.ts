@@ -9,6 +9,12 @@ import { errorKey } from '../org/view.ts'
 const known: [string, TranslationKey][] = [
   // Bills and payments (Phase 5), before shorter texts such as 'already closed'
   ['bill is already closed', 'errBillClosed'],
+  ['online_in_progress', 'errOnlineNow'],
+  ['online_off', 'errOnlineOff'],
+  ['online_no_page', 'errOnlineNoPage'],
+  ['online_again', 'errOnlineAgain'],
+  ['online_account', 'errOnlineAccount'],
+  ['refund is still on its way', 'errRefundOnWay'],
   ['company in Jordan with its tax number', 'errTaxNumber'],
   ['Both JoFotara keys', 'errTaxKeys'],
   ['tax_settings_income_source_check', 'errIncomeSource'],

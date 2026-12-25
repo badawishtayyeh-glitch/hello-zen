@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n/useLanguage.ts'
 import { formatMoney } from '../menu/api.ts'
 import { ErrorLine } from '../menu/ui.tsx'
 import { AmountField, Choices, PiecePicker } from './ui.tsx'
+import { takenItems } from './view.ts'
 import type { Payable, Tip, useShare, useTip } from './useShare.ts'
 
 export function SharePicker({ bill, value: s, shareLabel, disabled, onTouch, ownPieces }: {
@@ -25,7 +26,7 @@ export function SharePicker({ bill, value: s, shareLabel, disabled, onTouch, own
         <button type="button" disabled={disabled} className="mb-3 min-h-11 rounded-lg border border-emerald-600 bg-white px-4 font-medium text-emerald-800"
           onClick={() => touch(s.setPieces)(ownPieces)}>{t('chooseMine')}</button>
       )}
-      {s.way === 'items' && <PiecePicker lines={bill.lines} taken={bill.paid_items} value={s.pieces} onChange={touch(s.setPieces)} disabled={disabled} />}
+      {s.way === 'items' && <PiecePicker lines={bill.lines} taken={takenItems(bill)} value={s.pieces} onChange={touch(s.setPieces)} disabled={disabled} />}
       {s.way === 'amount' && <AmountField label={t('amountIn').replace('{currency}', bill.currency)} value={s.typed} onChange={touch(s.setTyped)} disabled={disabled} />}
       {s.tooMuch && <ErrorLine error="errMoreThanLeft" />}
       {s.way === 'percent' && <AmountField label={t('percentOfRest')} value={s.typed} onChange={touch(s.setTyped)} disabled={disabled} />}

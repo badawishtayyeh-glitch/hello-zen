@@ -49,7 +49,7 @@ export type AskMethod = 'cash' | 'card' | 'cliq'
 export type GuestBill = {
   id: string | null; status: BillStatus; bill_no: number | null; currency: string; lines: (PayLine & { mine: boolean })[]
   gross: number; discount: number; subtotal: number; service_charge: number; tax: number; total: number
-  paid: number; left: number; paid_items: Record<string, number>; refunded: number
+  paid: number; left: number; paid_items: Record<string, number>; held: number; held_items: Record<string, number>; refunded: number
 }
 export type GuestBills = { bills: GuestBill[]; cash_rounding: number; request: { bill_id: string | null; method: AskMethod; amount: number; tip: number; created_at: string } | null }
 export async function guestBill(supabase: SupabaseClient, key: string): Promise<GuestBills> {
@@ -73,7 +73,7 @@ export const isEnded = (err: unknown) => (err as { code?: string })?.code === '4
 // The visit
 // ---------------------------------------------------------------------------
 const KEY = 'hello-zen-guest-key'
-const savedKey = () => { try { return localStorage.getItem(KEY) } catch { return null } }
+export const savedKey = () => { try { return localStorage.getItem(KEY) } catch { return null } }
 export function forgetVisit() {
   try { localStorage.removeItem(KEY); sessionStorage.clear() } catch { /* storage is off: nothing was kept */ }
 }

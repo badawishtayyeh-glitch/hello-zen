@@ -14,6 +14,9 @@ export function scannedCode(path: string): string | null {
   return /^\/t\/([0-9a-f]{32})\/?$/.exec(path)?.[1] ?? null
 }
 
+// Also without a code: the guest page takes it away once it was used.
+export const isGuestPage = (path: string) => /^\/t\/?$/.test(path) || scannedCode(path) !== null
+
 // The dark squares as one SVG path, plus the size in squares.
 export function qrPath(text: string): { size: number; path: string } {
   const qr = qrcode(0, 'M')   // 0 = smallest size that fits; M = still readable with some damage

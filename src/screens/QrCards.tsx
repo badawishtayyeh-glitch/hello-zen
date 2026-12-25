@@ -44,6 +44,7 @@ export function QrCards({ tables, codes, brand, onClose }: {
 
 // Cards always carry both languages, whatever language the app is in.
 function QrCard({ table, code, brand }: { table: Table; code: string; brand: Brand | undefined }) {
+  const { t } = useLanguage()
   const { size, path } = qrPath(tableAddress(code))
   const quiet = 4   // the empty border phones need around the code
   const brandNames = [...new Set([brand?.name_en, brand?.name_ar].filter(Boolean))]
@@ -58,6 +59,7 @@ function QrCard({ table, code, brand }: { table: Table; code: string; brand: Bra
       <p lang="en" dir="ltr" className="text-base font-semibold">Scan to see the menu</p>
       <p dir="ltr" className="mt-2 text-3xl font-bold"><bdi>{table.name}</bdi></p>
       {isTestAddress && <p className="mt-1 text-xs font-bold tracking-widest text-red-700">{translations.en.testCard} · {translations.ar.testCard}</p>}
+      {isTestAddress && <a className="no-print mt-2 text-sm font-medium text-emerald-700 underline" href={tableAddress(code)} target="_blank" rel="noreferrer">{t('openAsGuest')}</a>}
     </article>
   )
 }

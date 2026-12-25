@@ -20,7 +20,7 @@ import { MfaSetup, MfaVerify } from './screens/Mfa.tsx'
 import { Workplaces } from './screens/Workplaces.tsx'
 import { GuestTable } from './screens/GuestTable.tsx'
 import { KitchenTablet } from './screens/KitchenTablet.tsx'
-import { scannedCode } from './setup/qr.ts'
+import { isGuestPage } from './setup/qr.ts'
 import { loadWorkplaces, type Workplace } from './auth/workplaces.ts'
 
 // Roles that should be offered (not forced) two-step login.
@@ -48,10 +48,11 @@ function ComingSoon() {
 }
 
 export default function App() {
-  // A guest scanned a table's QR code: no sign-in for them.
-  if (scannedCode(window.location.pathname)) return <GuestTable />
+  const [path] = useState(window.location.pathname)
   if (!supabase) return <ComingSoon />
-  if (/^\/kitchen\/?$/.test(window.location.pathname)) return <KitchenTablet supabase={supabase} />
+  // A guest scanned a table's QR code: no sign-in for them.
+  if (isGuestPage(path)) return <GuestTable supabase={supabase} path={path} />
+  if (/^\/kitchen\/?$/.test(path)) return <KitchenTablet supabase={supabase} />
   return <SignedInGate supabase={supabase} />
 }
 

@@ -54,11 +54,19 @@ const known: [string, TranslationKey][] = [
   ['are not served yet', 'errNotServedYet'],
   ['table was already freed', 'errAlreadyFreed'],
   ['Someone else already changed', 'errSomeoneFaster'],
+  ['started this item. Please ask our staff', 'guestErrStarted'],   // before the staff's version
   ['kitchen has already started', 'errKitchenStarted'],
   ['This order is closed', 'errOrderClosed'],
   ['Free this table before', 'errFreeBeforeArchive'],
   ['kitchen screen shows this station', 'errStationHasScreen'],
   ['still has items to finish', 'errStationBusy'],
+  // Guests
+  ['Ordering is not possible right now', 'guestErrNotNow'],
+  ['Too many orders in a short time', 'guestErrTooMany'],
+  ['Too many phones have scanned', 'guestErrTooManyPhones'],
+  ['This order is too large', 'guestErrTooLarge'],
+  ['code does not work', 'guestErrBadCode'],
+  ['scan the code on your table again', 'guestEnded'],
 ]
 export function menuErrorKey(err: unknown): TranslationKey {
   const text = `${(err as { message?: string })?.message ?? ''} ${(err as { details?: string })?.details ?? ''}`

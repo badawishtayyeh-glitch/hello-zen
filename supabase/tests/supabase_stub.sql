@@ -43,5 +43,12 @@ alter table storage.buckets enable row level security;
 grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
 
+-- Storage says which operation is running; policies ask with this function.
+create function storage.allow_only_operation(expected_operation text) returns boolean
+language sql stable as $$
+  select coalesce(regexp_replace(current_setting('storage.operation', true), '^storage\.', '')
+                  = regexp_replace(nullif(expected_operation, ''), '^storage\.', ''), false);
+$$;
+
 -- Supabase Realtime announces changes of the tables in this publication.
 create publication supabase_realtime;

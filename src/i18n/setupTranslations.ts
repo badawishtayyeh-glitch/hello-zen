@@ -21,7 +21,6 @@ export const setupEn = {
   orderingHelp_closed: 'QR ordering is on. It starts by itself at the next opening time.',
   orderingHelp_last_order_passed: 'QR ordering has stopped before closing. It starts again at the next opening time.',
   orderingHelp_open: 'QR ordering is on, and the branch is inside its opening hours.',
-  orderingNotLive: 'Guests cannot order yet: the ordering pages come in the next phase. You can already set up and test this switch.',
   pausedUntil: 'Paused until {time}.',
   pausedUntilResumed: 'Paused until someone resumes it.',
   turnOn: 'Turn on',
@@ -72,8 +71,6 @@ export const setupEn = {
   errAreaHasTables: 'Move or archive this area’s tables first.',
 
   // Guest page after scanning
-  guestNotYet: 'Ordering is not available yet',
-  guestAskStaff: 'Please ask our staff to take your order.',
 
   // Kitchen stations
   stationsHelp: 'Stations are the places where food and drinks are prepared, such as Grill or Bar. A small restaurant can use just the main station.',
@@ -200,7 +197,6 @@ export const setupAr: typeof setupEn = {
   orderingHelp_closed: 'الطلب عبر رمز QR مفعّل، وسيبدأ تلقائياً عند موعد الافتتاح القادم.',
   orderingHelp_last_order_passed: 'توقف الطلب عبر رمز QR قبل الإغلاق، وسيعود عند موعد الافتتاح القادم.',
   orderingHelp_open: 'الطلب عبر رمز QR مفعّل، والفرع ضمن ساعات العمل.',
-  orderingNotLive: 'لا يمكن للضيوف الطلب بعد، فصفحات الطلب ستأتي في المرحلة القادمة. يمكنك الآن إعداد هذا المفتاح وتجربته.',
   pausedUntil: 'متوقف مؤقتاً حتى {time}.',
   pausedUntilResumed: 'متوقف مؤقتاً إلى أن يستأنفه أحد.',
   turnOn: 'تشغيل',
@@ -249,8 +245,6 @@ export const setupAr: typeof setupEn = {
   errTableName: 'توجد في هذا الفرع طاولة نشطة بالاسم نفسه.',
   errAreaHasTables: 'انقل طاولات هذا القسم أو أرشفها أولاً.',
 
-  guestNotYet: 'الطلب غير متاح بعد',
-  guestAskStaff: 'يرجى الطلب من أحد موظفينا.',
 
   stationsHelp: 'المحطات هي أماكن تحضير الطعام والمشروبات، مثل الشواية أو البار. يمكن للمطعم الصغير الاكتفاء بالمحطة الرئيسية.',
   addStation: 'إضافة محطة',

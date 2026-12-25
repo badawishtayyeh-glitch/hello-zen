@@ -88,6 +88,29 @@ A table’s bill is made from its orders and closes when the payments add up to 
 - Card numbers never reach our system. They are typed only on the payment company’s page.
 - Jordan is [reported to cap local card fees at 0.7% to 1.5% for most businesses and to ban adding a card fee to the bill](https://paymentreview.com/blog/jordan-card-cliq-payment-fees-2026/). The app will not offer such a fee.
 
+**How it was built (step 6)**
+
+We chose **PayTabs**. It serves Jordan, [gives a test profile at sign-up](https://support.paytabs.com/en/support/solutions/articles/60000710008), has its own payment page, signs its messages, and can send refunds back to the card. Only one small part of the code knows PayTabs, so another company could be added later.
+
+Each company chooses one of four settings under **Companies > Online payment**:
+
+| Setting | What happens |
+| --- | --- |
+| Off | Guests pay staff, as before |
+| Practice | Our own practice page. No account and no money. Refused on the live server. |
+| Test | The real PayTabs page with a test account and test cards. Refused on the live server. |
+| Live | Real money. Works only on the live server. |
+
+- A guest’s share is kept for them while they pay, for at most 12 minutes. Staff can stop waiting sooner.
+- Only a message signed by PayTabs, or the answer to our own question to PayTabs, records a payment. The phone never can. The amount and the currency must match exactly.
+- If the money arrives after someone else paid that share, it goes back to the card automatically.
+- A refund PayTabs refuses is shown to managers under **Orders > Bills**. They can try again, or note that they gave the money back themselves.
+- We send PayTabs no name, phone number or email of the guest.
+
+**To check with a real PayTabs test account:** three decimals in JOD, the web address for Jordan, whether the page asks guests for more details, and refunds.
+
+**Before the pilot:** each restaurant’s own PayTabs contract, the settings `ONLINE_PAYMENTS_LIVE` and `APP_URL` on the production project only, one small real payment and refund, and a timer that checks open payments and refunds also when no staff member has the app open.
+
 ## Tax invoices in Jordan
 
 Most restaurants in Jordan must send every sale to the tax department’s system, **JoFotara**. The rules below come from software companies’ guides, not from the department itself, so an accountant must confirm them.
@@ -166,7 +189,7 @@ Money is worked out in the database, never on a phone or in the browser.
 | --- | --- |
 | Bills, five ways to split, discounts, tips | Vouchers, happy hours, loyalty |
 | Cash, card machine and CliQ, confirmed by the cashier | Card machines connected to the app |
-| Online payment, built with a test account | A real account for each restaurant (before the pilot) |
+| Online payment, with a practice page and a test account | A real account for each restaurant (before the pilot) |
 | Cash sessions and refunds | Sales reports and dashboards (Phase 6) |
 | Printed and on-screen receipts | Automatic receipt printers |
 | JoFotara invoices, built against a copy we make for testing | The real connection, with a restaurant’s own keys (before the pilot) |

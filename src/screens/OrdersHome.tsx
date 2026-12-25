@@ -129,7 +129,7 @@ function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place }
       </div>
       {shown === 'counter' && <CounterOrders supabase={supabase} branchId={branchId} orders={pager} counters={places.counters} now={at} offline={offline}
         canTake={canTake} canPay={can('payments.take')} canCancelStarted={canCancelStarted} onOpenBill={setBillId} refresh={refresh} />}
-      {shown === 'bills' && <BranchBills supabase={supabase} branchId={branchId} canManage={can('bills.manage')} canRetryTax={can('payments.refund')} onOpen={setBillId} />}
+      {shown === 'bills' && <BranchBills supabase={supabase} branchId={branchId} canManage={can('bills.manage')} canRefund={can('payments.refund')} onOpen={setBillId} />}
       {shown === 'cash' && <CashDrawers supabase={supabase} branchId={branchId} can={can} />}
       {shown === 'soldOut' && <SoldOut supabase={supabase} branchId={branchId} canEdit={can('sold_out.manage')} />}
       {shown === 'tables' && places.tables.length === 0 && <Message kind="info">{t('noTablesYet')}</Message>}

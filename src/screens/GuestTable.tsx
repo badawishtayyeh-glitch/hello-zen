@@ -68,7 +68,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
   const [menu, setMenu] = useState<GuestMenu | null>(null)
   const [reads, setReads] = useState(0)
   const [prep, setPrep] = useState<Record<string, number>>({})
-  const [part, setPart] = useState<Part>('menu')
+  const [part, setPart] = useState<Part>(window.location.hash === '#bill' ? 'bill' : 'menu')   // back from paying online
   const [showBasket, setShowBasket] = useState(false)
   const [justSent, setJustSent] = useState(false)
 
@@ -121,10 +121,11 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
     return <Page>{offline ? <ConnectionBar offline /> : error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-slate-500">{t('loading')}</p>}</Page>
   }
   const closed = ordering === 'open' ? undefined : t(`guestOrdering_${ordering}`)
+  const shown = part === 'bill' && live.counter_name ? 'orders' : part
   const show = (p: Part) => { setPart(p); setJustSent(false); window.scrollTo(0, 0) }
   const tab = (id: Part, label: string) => (
-    <button type="button" aria-pressed={part === id} onClick={() => show(id)}
-      className={`min-h-11 flex-1 border-b-2 font-semibold ${part === id ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-600'}`}>{label}</button>
+    <button type="button" aria-pressed={shown === id} onClick={() => show(id)}
+      className={`min-h-11 flex-1 border-b-2 font-semibold ${shown === id ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-600'}`}>{label}</button>
   )
   return (
     <div className="min-h-screen bg-slate-50 pb-28 text-slate-800">
@@ -151,11 +152,11 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
         <ConnectionBar offline={offline} />
         {live.counter_name && <PagerAlert orders={live.orders} eachItem={Boolean(live.announce_each_item)} />}
         {closed && <Message kind="info">{closed}</Message>}
-        {part === 'menu' && <MenuView menu={menu} photos={photos} prep={prep} canAdd={!closed && !basket.locked}
+        {shown === 'menu' && <MenuView menu={menu} photos={photos} prep={prep} canAdd={!closed && !basket.locked}
           onAdd={(...dish) => { basket.add(...dish); setShowBasket(false) }} />}
-        {part === 'orders' && live.counter_name && <CounterOrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} refresh={refresh} />}
-        {part === 'orders' && !live.counter_name && <OrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} justSent={justSent} refresh={refresh} />}
-        {part === 'bill' && !live.counter_name && <GuestBillView supabase={supabase} phoneKey={phoneKey} />}
+        {shown === 'orders' && live.counter_name && <CounterOrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} refresh={refresh} />}
+        {shown === 'orders' && !live.counter_name && <OrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} justSent={justSent} refresh={refresh} />}
+        {shown === 'bill' && <GuestBillView supabase={supabase} phoneKey={phoneKey} />}
       </main>
 
       {basket.lines.length > 0 && !showBasket && (

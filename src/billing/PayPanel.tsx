@@ -63,6 +63,7 @@ export function PayPanel({ supabase, branchId, bill, canPay, refresh }: {
   if (!['open', 'paying'].includes(bill.status)) return done || null
   if (!bill.lines.length) return <Message kind="info">{t('billEmpty')}</Message>
   if (Number(bill.left) === 0) {
+    if (Number(bill.held) > 0) return done || null   // see PayingNow
     if (!canPay) return null
     return (
       <div>

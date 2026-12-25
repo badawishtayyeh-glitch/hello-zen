@@ -7,6 +7,7 @@ import { errorKey } from '../org/view.ts'
 // The database answers in English; these turn its known messages into
 // text in the person's language.
 const known: [string, TranslationKey][] = [
+  ['A report covers 1 day', 'errReportDays'],
   // Reviews (Phase 6), before shorter texts such as 'already closed'
   ['This case is already closed', 'errCaseClosed'],
   ['not a phone number', 'errReviewPhone'],

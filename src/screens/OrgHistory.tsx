@@ -212,6 +212,6 @@ const SAFE_KEYS: Record<string, true> = Object.fromEntries([
   'payment_taken', 'payment_undone', 'refund_made', 'tax_settings_updated',
   'online_payment_settings_updated', 'online_payment_returned', 'online_refund_settled',
   'review_case_taken', 'review_case_closed', 'review_settings_updated', 'review_link_added', 'review_link_removed',
-  'review_handover_given', 'review_handover_taken_back', 'reviews_viewed_by_platform',
+  'review_handover_given', 'review_handover_taken_back', 'reviews_viewed_by_platform', 'reports_viewed_by_platform',
   'cash_session_opened', 'cash_session_closed', 'cash_session_money_in', 'cash_session_money_out',
 ].map((k) => ['audit_' + k, true]))

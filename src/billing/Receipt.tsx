@@ -9,6 +9,7 @@ import type { Names } from '../auth/workplaces.ts'
 import { formatMoney } from '../menu/api.ts'
 import { names } from '../orders/api.ts'
 import { greenButton, greyButton } from '../org/view.ts'
+import { isTestAddress, qrPath, reviewAddress } from '../setup/qr.ts'
 import { TaxQr } from './TaxDocuments.tsx'
 import { isUnpaid, sum, type BillDetails } from './api.ts'
 import { formatTime } from './view.ts'
@@ -20,7 +21,8 @@ function Both({ of }: { of: Names }) {
   return <>{[...new Set([of.en, of.ar].filter(Boolean))].map((n, i) => <span key={n}>{i > 0 && ' · '}<bdi>{n}</bdi></span>)}</>
 }
 
-export function Receipt({ bill, place, onClose }: { bill: BillDetails; place: BillPlace; onClose: () => void }) {
+// reviewCode: once the bill is paid, for the guest's review.
+export function Receipt({ bill, place, reviewCode, onClose }: { bill: BillDetails; place: BillPlace; reviewCode: string | null; onClose: () => void }) {
   const { t } = useLanguage()
   const [printedAt] = useState(() => new Date().toISOString())
   useEffect(() => {
@@ -96,10 +98,22 @@ export function Receipt({ bill, place, onClose }: { bill: BillDetails; place: Bi
             </div>
           ))}
           {!tax.some((d) => d.kind === 'invoice' && d.mode === 'live') && <p>{both('notTaxInvoice')}</p>}
+          {reviewCode && bill.status === 'paid' && <ReviewQr code={reviewCode} />}
         </footer>
       </article>
     </div>,
     document.body,
+  )
+}
+function ReviewQr({ code }: { code: string }) {
+  const { size, path } = qrPath(reviewAddress(code))
+  return (
+    <div className="mt-2 border-t border-black pt-2" data-testid="review-qr">
+      <p className="font-bold">{translations.en.receiptReview}</p>
+      <p dir="rtl" className="font-bold">{translations.ar.receiptReview}</p>
+      <svg viewBox={`-4 -4 ${size + 8} ${size + 8}`} aria-hidden="true" className="mx-auto h-28 w-28" shapeRendering="crispEdges"><path d={path} fill="#000" /></svg>
+      {isTestAddress && <p className="font-bold tracking-widest">{both('testCard')}</p>}
+    </div>
   )
 }
 function Line({ label, value, small = false }: { label: ReactNode; value: string; small?: boolean }) {

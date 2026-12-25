@@ -9,6 +9,12 @@ export const isTestAddress = !guestUrl
 // Only the random code: nothing about the table or the restaurant.
 export const tableAddress = (code: string) => `${guestUrl || window.location.origin}/t/${code}`
 
+// On a paid receipt: opens the review page of that visit.
+export const reviewAddress = (code: string) => `${guestUrl || window.location.origin}/r/${code}`
+export function receiptCode(path: string): string | null {
+  return /^\/r\/([0-9a-f]{32})\/?$/.exec(path)?.[1] ?? null
+}
+
 // The code in the address when a guest opened a table link, otherwise null.
 export function scannedCode(path: string): string | null {
   return /^\/t\/([0-9a-f]{32})\/?$/.exec(path)?.[1] ?? null

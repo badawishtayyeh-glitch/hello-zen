@@ -9,7 +9,8 @@ const STORAGE_KEY = 'hello-zen-language'
 
 function initialLanguage(): Language {
   const saved = localStorage.getItem(STORAGE_KEY)
-  return saved === 'ar' || saved === 'en' ? saved : 'en'
+  if (saved === 'ar' || saved === 'en') return saved
+  return navigator.language.toLowerCase().startsWith('ar') ? 'ar' : 'en'   // first visit: the phone's language
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

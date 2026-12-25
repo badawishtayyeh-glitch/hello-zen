@@ -56,6 +56,15 @@ export const orderEn = {
   keepItem: 'Keep it',
   alreadyStartedWarning: 'The kitchen has already started this item.',
 
+  newGuests: 'New guests',
+  newGuestsNotice: 'New guests ordered here by phone. Is somebody sitting at this table?',
+  guestsAreHere: 'Yes, they are here',
+  nobodyHere: 'Nobody is here',
+  confirmNobody: 'Cancel this table’s phone orders and disconnect the phones?',
+  disconnectPhone: 'Cancel and disconnect phone',
+  confirmDisconnectPhone: 'Cancel what the kitchen has not started in this order, and disconnect the phone that sent it?',
+  startedLeft: 'The phone is disconnected. Items the kitchen already started: {n}. Only a manager can cancel those.',
+
   // Taking an order
   noMenuHere: 'This branch has no published menu yet.',
   basket: 'This order',
@@ -195,6 +204,15 @@ export const orderAr: typeof orderEn = {
   confirmCancelItem: 'إلغاء هذا الصنف',
   keepItem: 'إبقاؤه',
   alreadyStartedWarning: 'بدأ المطبخ بتحضير هذا الصنف.',
+
+  newGuests: 'ضيوف جدد',
+  newGuestsNotice: 'طلب ضيوف جدد من هنا عبر الهاتف. هل يجلس أحد على هذه الطاولة؟',
+  guestsAreHere: 'نعم، هم هنا',
+  nobodyHere: 'لا يوجد أحد',
+  confirmNobody: 'هل تريد إلغاء طلبات الهاتف لهذه الطاولة وفصل الهواتف؟',
+  disconnectPhone: 'إلغاء وفصل الهاتف',
+  confirmDisconnectPhone: 'هل تريد إلغاء ما لم يبدأ المطبخ بتحضيره من هذا الطلب، وفصل الهاتف الذي أرسله؟',
+  startedLeft: 'تم فصل الهاتف. أصناف بدأ المطبخ بتحضيرها: {n}. لا يمكن إلغاؤها إلا من المدير.',
 
   noMenuHere: 'لا توجد قائمة منشورة لهذا الفرع بعد.',
   basket: 'هذا الطلب',

@@ -126,7 +126,6 @@ function OrderingCard({ supabase, branchId, timeZone, canSwitch, version, onChan
         </p>
       )}
       {missing.length > 0 && <p className="mt-1 text-sm text-amber-800">{t('stillMissing').replace('{list}', missing.join(language === 'ar' ? '، ' : ', '))}</p>}
-      <p className="mt-1 text-xs text-slate-500">{t('orderingNotLive')}</p>
       <ErrorLine error={error} />
       {pausing && (
         <form className="mt-3 rounded-xl bg-slate-50 p-4"

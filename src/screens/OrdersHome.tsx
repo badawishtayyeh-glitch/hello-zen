@@ -12,7 +12,7 @@ import { formatMoney } from '../menu/api.ts'
 import { useAction } from '../menu/useAction.ts'
 import { loadTables, type Area, type Table } from '../setup/api.ts'
 import {
-  cancelItems, freeTable, loadDishes, loadSessions, moveItems, moveSession, names, setSoldOut,
+  cancelItems, confirmGuests, freeTable, isNewGuests, loadDishes, loadSessions, moveItems, moveSession, names, rejectOrder, setSoldOut,
   type Order, type OrderItem, type TableSession,
 } from '../orders/api.ts'
 import { useAlertOnNew, useSound } from '../orders/sound.ts'
@@ -55,7 +55,9 @@ function BranchOrders({ supabase, branchId, canTake, canCancelStarted, canSoldOu
     loadTables(supabase, branchId).then((d) => { if (!cancelled) setPlaces(d) }).catch((err) => console.error(err))
     return () => { cancelled = true }
   }, [supabase, branchId, tableId])
-  useAlertOnNew(useMemo(() => sessions && sessions.flatMap(itemsOf).filter((i) => i.status === 'ready').map((i) => i.id), [sessions]), sound)
+  useAlertOnNew(useMemo(() => sessions && [
+    ...sessions.flatMap(itemsOf).filter((i) => i.status === 'ready').map((i) => i.id), ...sessions.filter(isNewGuests).map((s) => s.id),
+  ], [sessions]), sound)
 
   if (error && !sessions) return <Message kind="error">{t('somethingWentWrong')}</Message>
   if (!sessions || !places) return <><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></>
@@ -110,14 +112,16 @@ function TableGrid({ area, tables, sessionAt, onOpen }: { area: Area; tables: Ta
           const items = itemsOf(sessionAt(x.id))
           const ready = items.filter((i) => i.status === 'ready').length
           const busy = Boolean(sessionAt(x.id))
-          const style = ready ? 'bg-emerald-600 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
+          const isNew = isNewGuests(sessionAt(x.id))
+          const label = [isNew && t('newGuests'), ready > 0 && t('readyN').replace('{n}', String(ready))].filter(Boolean).join(' · ')
+          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : ready ? 'bg-emerald-600 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
             : x.is_in_use ? 'bg-white text-slate-800 ring-slate-300 hover:bg-slate-50' : 'bg-slate-100 text-slate-500 ring-slate-200'
           return (
             <li key={x.id}>
               <button type="button" disabled={!x.is_in_use && !busy} onClick={() => onOpen(x.id)} className={`flex min-h-20 w-full flex-col items-start justify-between rounded-xl p-3 text-start ring-1 ${style}`}>
                 <bdi className="text-xl font-bold">{x.name}</bdi>
                 <span className="text-sm font-medium">
-                  {ready ? t('readyN').replace('{n}', String(ready)) : busy ? t('hasGuests') : x.is_in_use ? t('free') : t('outOfUse')}
+                  {label || (busy ? t('hasGuests') : x.is_in_use ? t('free') : t('outOfUse'))}
                 </span>
               </button>
             </li>
@@ -134,6 +138,7 @@ function TableView({ supabase, table, session, canTake, canCancelStarted, freeTa
 }) {
   const { t } = useLanguage()
   const [moving, setMoving] = useState(false)
+  const [notice, setNotice] = useState('')
   const { error, busy, run } = useAction()
   const items = itemsOf(session)
   const ready = items.filter((i) => i.status === 'ready').map((i) => i.id)
@@ -145,6 +150,16 @@ function TableView({ supabase, table, session, canTake, canCancelStarted, freeTa
     const question = unserved ? t('confirmFreeUnserved').replace('{n}', String(unserved)) : t('confirmFree')
     if (window.confirm(question)) act(() => freeTable(supabase, session!.id, unserved > 0))
   }
+  async function reject(orders: Order[]) {
+    let started = 0
+    for (const o of orders) {
+      const r = await rejectOrder(supabase, o.id)
+      started += r.started
+      if (r.table_freed) break
+    }
+    setNotice(started ? t('startedLeft').replace('{n}', String(started)) : '')
+  }
+  const byPhone = session?.orders.filter((o) => o.source === 'qr') ?? []
   return (
     <div>
       <button type="button" className={`${greyButton} mb-3`} onClick={onBack}>{t('allTables')}</button>
@@ -158,6 +173,18 @@ function TableView({ supabase, table, session, canTake, canCancelStarted, freeTa
         )}
       </div>
       <ErrorLine error={error} />
+      {notice && <Message kind="info">{notice}</Message>}
+      {canTake && session && isNewGuests(session) && (
+        <div className="mb-4 rounded-xl bg-sky-50 p-4 ring-1 ring-sky-300">
+          <p className="mb-3 font-semibold text-sky-950">{t('newGuestsNotice')}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-sky-700 px-4 font-semibold text-white disabled:opacity-60"
+              onClick={() => act(() => confirmGuests(supabase, session.id))}>{t('guestsAreHere')}</button>
+            <button type="button" disabled={busy} className={`${redButton} min-h-11 bg-white`}
+              onClick={() => { if (window.confirm(t('confirmNobody'))) act(() => reject(byPhone)) }}>{t('nobodyHere')}</button>
+          </div>
+        </div>
+      )}
       {moving && session && (
         <label className="mb-4 block rounded-xl bg-slate-50 p-4 text-sm font-medium text-slate-700">{t('moveTo')}
           <select className={`${inputClass} mt-1`} value="" disabled={busy}
@@ -175,15 +202,17 @@ function TableView({ supabase, table, session, canTake, canCancelStarted, freeTa
       )}
       <ul className="flex flex-col gap-4">
         {session?.orders.map((o) => (
-          <OrderCard key={o.id} supabase={supabase} order={o} canTake={canTake} canCancelStarted={canCancelStarted} onAdd={() => onTake(o)} refresh={refresh} />
+          <OrderCard key={o.id} supabase={supabase} order={o} canTake={canTake} canCancelStarted={canCancelStarted} onAdd={() => onTake(o)} refresh={refresh}
+            busy={busy} onReject={isNewGuests(session) ? undefined : () => { if (window.confirm(t('confirmDisconnectPhone'))) act(() => reject([o])) }} />
         ))}
       </ul>
     </div>
   )
 }
 
-function OrderCard({ supabase, order, canTake, canCancelStarted, onAdd, refresh }: {
-  supabase: SupabaseClient; order: Order; canTake: boolean; canCancelStarted: boolean; onAdd: () => void; refresh: () => Promise<void>
+function OrderCard({ supabase, order, canTake, canCancelStarted, busy, onAdd, onReject, refresh }: {
+  supabase: SupabaseClient; order: Order; canTake: boolean; canCancelStarted: boolean; busy: boolean
+  onAdd: () => void; onReject?: () => void; refresh: () => Promise<void>
 }) {
   const { t } = useLanguage()
   const total = order.batches.reduce((sum, b) => sum + Number(b.total), 0)
@@ -192,7 +221,12 @@ function OrderCard({ supabase, order, canTake, canCancelStarted, onAdd, refresh 
     <li className="rounded-xl ring-1 ring-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-slate-50 p-3">
         <p className="font-semibold">{t('orderN').replace('{n}', String(order.order_no))}{order.guest_name && <> · <bdi>{order.guest_name}</bdi></>}</p>
-        {canTake && <button type="button" className={`${greenButton} bg-white`} onClick={onAdd}>{t('addItems')}</button>}
+        {canTake && (
+          <div className="flex flex-wrap gap-2">
+            {onReject && order.phone && !order.phone.ended_at && <button type="button" disabled={busy} className={`${redButton} bg-white`} onClick={onReject}>{t('disconnectPhone')}</button>}
+            <button type="button" className={`${greenButton} bg-white`} onClick={onAdd}>{t('addItems')}</button>
+          </div>
+        )}
       </div>
       <ul className="divide-y divide-slate-100">
         {order.items.map((i) => <ItemRow key={i.id} supabase={supabase} item={i} currency={order.currency} canTake={canTake} canCancelStarted={canCancelStarted} refresh={refresh} />)}

@@ -8,7 +8,8 @@ import { isConnectionError, newId } from './api.ts'
 const EVERY_MS = 5000
 
 // "load" must keep its identity between renders (useCallback).
-export function useLive<T>(load: () => Promise<T>) {
+// whileHidden: false = rest while the page is not on the screen (guests' phones).
+export function useLive<T>(load: () => Promise<T>, whileHidden = true) {
   const [state, setState] = useState<{ data: T | null; at: number; offline: boolean; error: unknown }>({ data: null, at: 0, offline: false, error: null })
   // Numbers the questions, so a slow old answer never replaces a newer one.
   const asked = useRef(0)
@@ -34,19 +35,22 @@ export function useLive<T>(load: () => Promise<T>) {
     let timer: ReturnType<typeof setTimeout>
     let stopped = false
     const loop = async () => {
-      await refresh()
+      if (whileHidden || !document.hidden) await refresh()
       if (!stopped) timer = setTimeout(loop, EVERY_MS)
     }
     loop()
+    const back = () => { if (!document.hidden) refresh() }
     window.addEventListener('online', refresh)
+    if (!whileHidden) document.addEventListener('visibilitychange', back)
     return () => {
       stopped = true
       clearTimeout(timer)
       window.removeEventListener('online', refresh)
+      document.removeEventListener('visibilitychange', back)
       shown.current = asked.current + 1   // answers still on their way belong to the old question
       asked.current += 1
     }
-  }, [refresh])
+  }, [refresh, whileHidden])
 
   return { ...state, refresh }
 }

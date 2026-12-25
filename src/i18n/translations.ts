@@ -4,6 +4,7 @@
 
 import { menuAr, menuEn } from './menuTranslations.ts'
 import { orderAr, orderEn } from './orderTranslations.ts'
+import { guestAr, guestEn } from './guestTranslations.ts'
 import { setupAr, setupEn } from './setupTranslations.ts'
 
 export type Language = 'en' | 'ar'
@@ -207,6 +208,7 @@ const en = {
   ...menuEn,
   ...setupEn,
   ...orderEn,
+    ...guestEn,
 }
 
 const ar: typeof en = {
@@ -401,6 +403,7 @@ const ar: typeof en = {
   ...menuAr,
   ...setupAr,
   ...orderAr,
+    ...guestAr,
 }
 
 export type TranslationKey = keyof typeof en

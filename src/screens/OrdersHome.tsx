@@ -19,6 +19,7 @@ import {
 import { makeTableBill } from '../billing/api.ts'
 import { PayRequests } from '../billing/PayRequests.tsx'
 import type { BillPlace } from '../billing/ui.tsx'
+import type { Target } from '../notifications/api.ts'
 import { ItemRow } from '../orders/ItemRow.tsx'
 import { useAlertOnNew, useSound } from '../orders/sound.ts'
 import { ConnectionBar, SoldOutList, SoundPicker } from '../orders/ui.tsx'
@@ -30,15 +31,16 @@ import { CounterOrders } from './CounterOrders.tsx'
 import { OrderTaker } from './OrderTaker.tsx'
 import { TableBills } from './TableBills.tsx'
 
-export function OrdersHome({ supabase, org, perms, readOnly }: { supabase: SupabaseClient; org: Org; perms: Set<string>; readOnly: boolean }) {
-  const [branchId, setBranchId] = useState(org.branches[0]?.id ?? '')
+// target: where a tap on a notification leads.
+export function OrdersHome({ supabase, org, perms, readOnly, target }: { supabase: SupabaseClient; org: Org; perms: Set<string>; readOnly: boolean; target: Target | null }) {
+  const [branchId, setBranchId] = useState((org.branches.find((b) => b.id === target?.branchId) ?? org.branches[0])?.id ?? '')
   const can: Can = (p) => !readOnly && perms.has(p)
   const branch = org.branches.find((b) => b.id === branchId), brand = org.brands.find((b) => b.id === branch?.brand_id)
   const noName = { name_en: null, name_ar: null }
   return (
     <div>
       <BranchPicker branches={org.branches} brands={org.brands} value={branchId} onChange={setBranchId} />
-      <BranchOrders key={branchId} supabase={supabase} branchId={branchId} can={can}
+      <BranchOrders key={branchId} firstPart={target?.part ?? null} supabase={supabase} branchId={branchId} can={can}
         seesBills={perms.has('bills.view')} seesDrawers={can('payments.take') || perms.has('cash_sessions.view')}
         place={{ brand: names(brand ?? noName), branch: names(branch ?? noName) }} />
     </div>
@@ -50,12 +52,12 @@ const itemsOf = (s: TableSession | undefined) => s?.orders.flatMap((o) => o.item
 
 type Part = 'tables' | 'counter' | 'bills' | 'cash' | 'soldOut'
 
-function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place }: {
-  supabase: SupabaseClient; branchId: string; can: Can; seesBills: boolean; seesDrawers: boolean; place: BillPlace
+function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place, firstPart }: {
+  firstPart: Part | null; supabase: SupabaseClient; branchId: string; can: Can; seesBills: boolean; seesDrawers: boolean; place: BillPlace
 }) {
   const { t } = useLanguage()
   const canTake = can('orders.take'), canCancelStarted = can('orders.cancel_started')
-  const [part, setPart] = useState<Part | null>(null)
+  const [part, setPart] = useState<Part | null>(firstPart)
   const [billId, setBillId] = useState<string | null>(null)
   const [tableId, setTableId] = useState<string | null>(null)
   const [taking, setTaking] = useState<{ order: Order | null } | null>(null)

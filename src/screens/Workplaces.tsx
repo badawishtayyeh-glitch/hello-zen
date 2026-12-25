@@ -3,20 +3,24 @@
 import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { PlatformHome } from './PlatformHome.tsx'
+import { PlatformTimer } from './PlatformTimer.tsx'
 import { OrgHome } from './OrgHome.tsx'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import { placeLines } from '../auth/rules.ts'
 import { Button, Card, Message } from '../components/ui.tsx'
 import { pickName, type Workplace } from '../auth/workplaces.ts'
+import type { Target } from '../notifications/api.ts'
 
 const STORAGE_KEY = 'hello-zen-workplace'
 
 
-export function Workplaces({ supabase, userId, workplaces, email, acceptedInvites, offerMfa, onSetUpMfa }:
-  { supabase: SupabaseClient; userId: string; workplaces: Workplace[]; email: string; acceptedInvites: number; offerMfa: boolean; onSetUpMfa: () => void }) {
+export function Workplaces({ supabase, userId, workplaces, email, acceptedInvites, offerMfa, onSetUpMfa, target }:
+  { supabase: SupabaseClient; userId: string; workplaces: Workplace[]; email: string; acceptedInvites: number; offerMfa: boolean; onSetUpMfa: () => void; target: Target | null }) {
   const { t, language } = useLanguage()
   const remembered = localStorage.getItem(STORAGE_KEY)
-  const initial = workplaces.find((w) => w.assignmentId === remembered)?.assignmentId
+  // A tap on a notification opens the place where it happened.
+  const initial = workplaces.find((w) => w.assignmentId === target?.assignmentId)?.assignmentId
+    ?? workplaces.find((w) => w.assignmentId === remembered)?.assignmentId
     ?? (workplaces.length === 1 ? workplaces[0].assignmentId : null)
   const [currentId, setCurrentId] = useState<string | null>(initial)
   const current = workplaces.find((w) => w.assignmentId === currentId) ?? null
@@ -76,9 +80,10 @@ export function Workplaces({ supabase, userId, workplaces, email, acceptedInvite
           </div>
         )}
       </Card>}
-      {current?.scopeLevel === 'platform' && <PlatformHome supabase={supabase} />}
+      {current?.scopeLevel === 'platform' && <><PlatformHome supabase={supabase} /><PlatformTimer supabase={supabase} /></>}
       {current && current.scopeLevel !== 'platform' && (
-        <OrgHome key={current.assignmentId} supabase={supabase} workplace={current} myUserId={userId} />
+        <OrgHome key={current.assignmentId} supabase={supabase} workplace={current} myUserId={userId}
+          target={current.assignmentId === target?.assignmentId ? target : null} />
       )}
     </div>
   )

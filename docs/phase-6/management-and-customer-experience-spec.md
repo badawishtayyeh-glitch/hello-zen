@@ -117,6 +117,17 @@ New orders, ready dishes and guests who want to pay keep their own live signs on
 
 **The timer.** [Supabase can run jobs at set times](https://supabase.com/docs/guides/cron). It will send reports and reminders, check subscriptions, and send waiting tax invoices when nobody has the app open. That last job was left open in Phase 5.
 
+**As built in step 3**
+
+- If a branch has no Branch Manager, a new case goes to the Authorized Person, or else to the Owner and Administrators. A cash difference goes to the Brand Manager, or else to them. So nothing stays unseen.
+- After 24 hours the Authorized Person is told, and also a Brand Manager who was handed the review work.
+- A refused tax invoice is told once a day per company, because one wrong key refuses every invoice.
+- The timer runs every 5 minutes. Scheduled reports are made from 6 in the morning, when the working day has ended in every branch of the report. The first one comes within minutes, so the person sees what they will get. One person can have 10.
+- In practice mode each person can read the emails they would have got, under the bell. Hello-Zen staff see only how many there were.
+- When a real email service is added, emails already written in practice mode are not sent afterwards.
+- Notifications and emails are deleted after 90 days.
+- Subscription reminders come with step 4. One table more than planned: `timer_state`, one row that says when the timer ran.
+
 ## Subscriptions
 
 A subscription is what a restaurant group pays Hello-Zen for using the app. It is separate from the money guests pay the restaurant.

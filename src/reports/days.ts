@@ -7,9 +7,9 @@ export function addDays(day: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
 }
-// The days of a period. Weeks start on Sunday.
-export function periodDays(period: Exclude<Period, 'choose'>, today: string): { from: string; to: string } {
-  const weekStart = addDays(today, -new Date(`${today}T00:00:00Z`).getUTCDay())
+// The days of a period. weekStart: 0 = Sunday.
+export function periodDays(period: Exclude<Period, 'choose'>, today: string, weekStartsOn: number): { from: string; to: string } {
+  const weekStart = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() - weekStartsOn + 7) % 7))
   const monthStart = `${today.slice(0, 8)}01`
   const lastMonthEnd = addDays(monthStart, -1)
   return {

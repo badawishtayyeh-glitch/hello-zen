@@ -15,7 +15,7 @@ export type Branch = {
   city: string | null; phone: string | null
 }
 export type Org = {
-  customer: { id: string; name_en: string | null; name_ar: string | null; status: string; default_currency: string } | null
+  customer: { id: string; name_en: string | null; name_ar: string | null; status: string; default_currency: string; week_starts_on: number } | null
   brands: Brand[]
   branches: Branch[]
   legalEntities: LegalEntity[]   // empty for brand/branch staff (the database hides them)
@@ -29,7 +29,7 @@ export async function myPermissions(supabase: SupabaseClient, roleId: string): P
 
 export async function loadOrg(supabase: SupabaseClient, customerId: string): Promise<Org> {
   const [c, b, r, l] = await Promise.all([
-    supabase.from('customers').select('id, name_en, name_ar, status, default_currency').eq('id', customerId).maybeSingle(),
+    supabase.from('customers').select('id, name_en, name_ar, status, default_currency, week_starts_on').eq('id', customerId).maybeSingle(),
     supabase.from('brands').select('id, name_en, name_ar, legal_entity_id').eq('customer_id', customerId).is('archived_at', null).order('created_at'),
     supabase.from('branches').select('id, brand_id, name_en, name_ar, city, phone').eq('customer_id', customerId).is('archived_at', null).order('created_at'),
     supabase.from('legal_entities').select('id, name_en, name_ar, registration_number, tax_number, country')

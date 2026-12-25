@@ -22,6 +22,7 @@ import {
   type GuestMenu, type GuestOrder,
 } from '../guest/api.ts'
 import { CounterOrdersView, PagerAlert } from '../guest/CounterOrdersView.tsx'
+import { GuestBillView } from '../guest/GuestBillView.tsx'
 import { GuestItemRow } from '../guest/GuestItemRow.tsx'
 
 type State = { name: 'loading' } | { name: 'problem'; key: TranslationKey } | { name: 'noScan' } | { name: 'ended' } | { name: 'visit'; key: string }
@@ -58,6 +59,7 @@ export function GuestTable({ supabase, path }: { supabase: SupabaseClient; path:
   )
 }
 
+type Part = 'menu' | 'orders' | 'bill'
 const MENU_EVERY_MS = 60_000
 const PHOTOS_LAST_MS = 50 * 60_000   // the links work for an hour
 
@@ -66,7 +68,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
   const [menu, setMenu] = useState<GuestMenu | null>(null)
   const [reads, setReads] = useState(0)
   const [prep, setPrep] = useState<Record<string, number>>({})
-  const [part, setPart] = useState<'menu' | 'orders'>('menu')
+  const [part, setPart] = useState<Part>('menu')
   const [showBasket, setShowBasket] = useState(false)
   const [justSent, setJustSent] = useState(false)
 
@@ -119,8 +121,8 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
     return <Page>{offline ? <ConnectionBar offline /> : error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-slate-500">{t('loading')}</p>}</Page>
   }
   const closed = ordering === 'open' ? undefined : t(`guestOrdering_${ordering}`)
-  const show = (p: 'menu' | 'orders') => { setPart(p); setJustSent(false); window.scrollTo(0, 0) }
-  const tab = (id: 'menu' | 'orders', label: string) => (
+  const show = (p: Part) => { setPart(p); setJustSent(false); window.scrollTo(0, 0) }
+  const tab = (id: Part, label: string) => (
     <button type="button" aria-pressed={part === id} onClick={() => show(id)}
       className={`min-h-11 flex-1 border-b-2 font-semibold ${part === id ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-600'}`}>{label}</button>
   )
@@ -141,6 +143,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
           <nav className="mt-2 flex">
             {tab('menu', t('guestMenu'))}
             {tab('orders', live.orders.length ? t('guestOrdersN').replace('{n}', String(live.orders.length)) : t('guestOrders'))}
+            {!live.counter_name && tab('bill', t('guestBill'))}
           </nav>
         </div>
       </header>
@@ -152,6 +155,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
           onAdd={(...dish) => { basket.add(...dish); setShowBasket(false) }} />}
         {part === 'orders' && live.counter_name && <CounterOrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} refresh={refresh} />}
         {part === 'orders' && !live.counter_name && <OrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} justSent={justSent} refresh={refresh} />}
+        {part === 'bill' && !live.counter_name && <GuestBillView supabase={supabase} phoneKey={phoneKey} />}
       </main>
 
       {basket.lines.length > 0 && !showBasket && (

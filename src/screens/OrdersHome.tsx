@@ -3,21 +3,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
-import { Button, Field, Message } from '../components/ui.tsx'
+import { Button, Message } from '../components/ui.tsx'
 import { pickName } from '../auth/workplaces.ts'
 import type { Org } from '../org/api.ts'
 import { greenButton, greyButton, redButton } from '../org/view.ts'
 import { BranchPicker, ErrorLine, inputClass, Pills } from '../menu/ui.tsx'
 import { formatMoney } from '../menu/api.ts'
 import { useAction } from '../menu/useAction.ts'
-import { loadTables, type Area, type Table } from '../setup/api.ts'
+import { loadCounters, loadTables, type Area, type Counter, type Table } from '../setup/api.ts'
 import {
-  cancelItems, confirmGuests, freeTable, isNewGuests, loadDishes, loadSessions, moveItems, moveSession, names, rejectOrder, setSoldOut,
-  type Order, type OrderItem, type TableSession,
+  confirmGuests, freeTable, isNewGuests, loadDishes, loadPagerOrders, loadSessions, moveItems, moveSession, names, pagerState, rejectOrder, sendOrder, setSoldOut,
+  type Order, type TableSession,
 } from '../orders/api.ts'
+import { ItemRow } from '../orders/ItemRow.tsx'
 import { useAlertOnNew, useSound } from '../orders/sound.ts'
-import { ConnectionBar, SoldOutList, SoundPicker, StatusBadge } from '../orders/ui.tsx'
+import { ConnectionBar, SoldOutList, SoundPicker } from '../orders/ui.tsx'
 import { useBranchChanges, useLive } from '../orders/useLive.ts'
+import { CounterOrders } from './CounterOrders.tsx'
 import { OrderTaker } from './OrderTaker.tsx'
 
 export function OrdersHome({ supabase, org, perms, readOnly }: { supabase: SupabaseClient; org: Org; perms: Set<string>; readOnly: boolean }) {
@@ -27,7 +29,7 @@ export function OrdersHome({ supabase, org, perms, readOnly }: { supabase: Supab
     <div>
       <BranchPicker branches={org.branches} brands={org.brands} value={branchId} onChange={setBranchId} />
       <BranchOrders key={branchId} supabase={supabase} branchId={branchId}
-        canTake={can('orders.take')} canCancelStarted={can('orders.cancel_started')} canSoldOut={can('sold_out.manage')} />
+        canTake={can('orders.take')} canMarkPaid={can('orders.mark_paid')} canCancelStarted={can('orders.cancel_started')} canSoldOut={can('sold_out.manage')} />
     </div>
   )
 }
@@ -35,38 +37,49 @@ export function OrdersHome({ supabase, org, perms, readOnly }: { supabase: Supab
 const UNSERVED = new Set(['sent', 'preparing', 'ready'])
 const itemsOf = (s: TableSession | undefined) => s?.orders.flatMap((o) => o.items) ?? []
 
-function BranchOrders({ supabase, branchId, canTake, canCancelStarted, canSoldOut }: {
-  supabase: SupabaseClient; branchId: string; canTake: boolean; canCancelStarted: boolean; canSoldOut: boolean
+function BranchOrders({ supabase, branchId, canTake, canMarkPaid, canCancelStarted, canSoldOut }: {
+  supabase: SupabaseClient; branchId: string; canTake: boolean; canMarkPaid: boolean; canCancelStarted: boolean; canSoldOut: boolean
 }) {
   const { t } = useLanguage()
-  const [part, setPart] = useState<'tables' | 'soldOut'>('tables')
+  const [part, setPart] = useState<'tables' | 'counter' | 'soldOut' | null>(null)
   const [tableId, setTableId] = useState<string | null>(null)
   const [taking, setTaking] = useState<{ order: Order | null } | null>(null)
-  const [places, setPlaces] = useState<{ areas: Area[]; tables: Table[] } | null>(null)
+  const [places, setPlaces] = useState<{ areas: Area[]; tables: Table[]; counters: Counter[] } | null>(null)
   const { sound, choose, silenced } = useSound()
 
-  const load = useCallback(() => loadSessions(supabase, branchId), [supabase, branchId])
-  const { data: sessions, offline, error, refresh } = useLive(load)
+  const load = useCallback(async () => {
+    const [sessions, pager] = await Promise.all([loadSessions(supabase, branchId), loadPagerOrders(supabase, branchId)])
+    return { sessions, pager }
+  }, [supabase, branchId])
+  const { data, at, offline, error, refresh } = useLive(load)
   useBranchChanges(supabase, branchId, refresh)
   // Tables change rarely: read them again whenever the list is shown.
   useEffect(() => {
     if (tableId) return
     let cancelled = false
-    loadTables(supabase, branchId).then((d) => { if (!cancelled) setPlaces(d) }).catch((err) => console.error(err))
+    Promise.all([loadTables(supabase, branchId), loadCounters(supabase, branchId)])
+      .then(([d, counters]) => { if (!cancelled) setPlaces({ ...d, counters }) }).catch((err) => console.error(err))
     return () => { cancelled = true }
   }, [supabase, branchId, tableId])
-  useAlertOnNew(useMemo(() => sessions && [
-    ...sessions.flatMap(itemsOf).filter((i) => i.status === 'ready').map((i) => i.id), ...sessions.filter(isNewGuests).map((s) => s.id),
-  ], [sessions]), sound)
+  useAlertOnNew(useMemo(() => data && [
+    ...data.sessions.flatMap(itemsOf).filter((i) => i.status === 'ready').map((i) => i.id), ...data.sessions.filter(isNewGuests).map((s) => s.id),
+    // Counter orders: when they arrive and when all is ready.
+    ...data.pager.map((o) => o.id), ...data.pager.filter((o) => pagerState(o.items) === 'ready').map((o) => `${o.id} ready`),
+  ], [data]), sound)
 
-  if (error && !sessions) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!sessions || !places) return <><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></>
+  if (error && !data) return <Message kind="error">{t('somethingWentWrong')}</Message>
+  if (!data || !places) return <><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></>
+  const { sessions, pager } = data
+  const hasCounter = places.counters.length > 0 || pager.length > 0
+  const shown = part ?? (hasCounter && places.tables.length === 0 ? 'counter' : 'tables')
   const table = places.tables.find((x) => x.id === tableId)
   const sessionAt = (id: string) => sessions.find((s) => s.table_id === id)
 
   if (table && taking) {
     return (
-      <OrderTaker supabase={supabase} branchId={branchId} table={table} order={taking.order} offline={offline}
+      <OrderTaker supabase={supabase} branchId={branchId} offline={offline} askName={!taking.order} sendLabel={t('sendToKitchen')}
+        title={`${t('tableN').replace('{name}', `\u2068${table.name}\u2069`)} · ${taking.order ? t('addToOrder').replace('{n}', String(taking.order.order_no)) : t('newOrder')}`}
+        send={(v) => sendOrder(supabase, { ...v, branchId, tableId: table.id, orderId: taking.order?.id ?? null })}
         onClose={() => setTaking(null)} onSent={async () => { await refresh(); setTaking(null) }} />
     )
   }
@@ -84,12 +97,18 @@ function BranchOrders({ supabase, branchId, canTake, canCancelStarted, canSoldOu
     <div>
       <ConnectionBar offline={offline} />
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <Pills value={part} onChange={setPart} options={[['tables', t('setupTables')], ['soldOut', t('soldOut')]]} />
+        <Pills value={shown} onChange={setPart} options={[
+          ['tables', t('setupTables')],
+          ...(hasCounter ? [['counter', pager.length ? t('counterN').replace('{n}', String(pager.filter((o) => pagerState(o.items) !== 'collected').length)) : t('counter')] as ['counter', string]] : []),
+          ['soldOut', t('soldOut')],
+        ]} />
         <SoundPicker sound={sound} silenced={silenced} onChange={choose} />
       </div>
-      {part === 'soldOut' && <SoldOut supabase={supabase} branchId={branchId} canEdit={canSoldOut} />}
-      {part === 'tables' && places.tables.length === 0 && <Message kind="info">{t('noTablesYet')}</Message>}
-      {part === 'tables' && places.areas.map((a) => (
+      {shown === 'counter' && <CounterOrders supabase={supabase} branchId={branchId} orders={pager} counters={places.counters} now={at} offline={offline}
+        canTake={canTake} canMarkPaid={canMarkPaid} canCancelStarted={canCancelStarted} refresh={refresh} />}
+      {shown === 'soldOut' && <SoldOut supabase={supabase} branchId={branchId} canEdit={canSoldOut} />}
+      {shown === 'tables' && places.tables.length === 0 && <Message kind="info">{t('noTablesYet')}</Message>}
+      {shown === 'tables' && places.areas.map((a) => (
         <TableGrid key={a.id} area={a} tables={places.tables.filter((x) => x.area_id === a.id)} sessionAt={sessionAt} onOpen={setTableId} />
       ))}
     </div>
@@ -234,56 +253,6 @@ function OrderCard({ supabase, order, canTake, canCancelStarted, busy, onAdd, on
       <p className="border-t border-slate-200 p-3 text-end text-sm">
         {someCancelled ? t('totalBeforeCancelled') : t('totalAsSent')} <strong>{formatMoney(total, order.currency)}</strong>
       </p>
-    </li>
-  )
-}
-
-function ItemRow({ supabase, item, currency, canTake, canCancelStarted, refresh }: {
-  supabase: SupabaseClient; item: OrderItem; currency: string; canTake: boolean; canCancelStarted: boolean; refresh: () => Promise<void>
-}) {
-  const { t, language } = useLanguage()
-  const [cancelling, setCancelling] = useState(false)
-  const [reason, setReason] = useState('')
-  const { error, busy, run } = useAction()
-  const act = (fn: () => Promise<void>) => run(async () => { try { await fn() } finally { await refresh() } })
-  const cancelled = item.status === 'cancelled'
-  const early = item.status === 'sent' || item.status === 'waiting_payment'
-  const mayCancel = !cancelled && canTake && (early || canCancelStarted)
-  const name = pickName(names(item), language)
-  return (
-    <li className="p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className={`font-medium ${cancelled ? 'text-slate-500 line-through' : ''}`}>{item.quantity} × {name}</p>
-          {item.options.length > 0 && <p className="text-sm text-slate-600">{item.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-          {item.note && <p className="text-sm font-medium text-amber-900"><bdi>{item.note}</bdi></p>}
-        </div>
-        <div className="shrink-0 text-end">
-          <p className={`text-sm ${cancelled ? 'text-slate-500 line-through' : ''}`}>{formatMoney(item.line_total, currency)}</p>
-          <StatusBadge status={item.status} />
-        </div>
-      </div>
-      {canTake && !cancelling && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {item.status === 'ready' && <button type="button" disabled={busy} className="min-h-10 rounded-lg bg-emerald-700 px-4 font-semibold text-white disabled:opacity-60" onClick={() => act(() => moveItems(supabase, [item.id], 'ready', 'served'))}>{t('markServed')}</button>}
-          {item.status === 'served' && <button type="button" disabled={busy} className={greyButton} onClick={() => act(() => moveItems(supabase, [item.id], 'served', 'ready'))}>{t('undoServed')}</button>}
-          {mayCancel && <button type="button" className={redButton} aria-label={`${t('cancelItem')}: ${name}`} onClick={() => setCancelling(true)}>{t('cancelItem')}</button>}
-        </div>
-      )}
-      <ErrorLine error={error} />
-      {cancelling && !cancelled && (
-        <form className="mt-3 rounded-xl bg-slate-50 p-3" onSubmit={(e) => { e.preventDefault(); act(async () => { await cancelItems(supabase, [item.id], reason); setCancelling(false) }) }}>
-          {!early && <p className="mb-2 text-sm text-amber-900">{t('alreadyStartedWarning')}</p>}
-          <div className="mb-2 flex flex-wrap gap-2">
-            {([t('reasonChangedMind'), t('reasonMistake')]).map((r) => <button key={r} type="button" className={`${greyButton} bg-white`} onClick={() => setReason(r)}>{r}</button>)}
-          </div>
-          <Field label={t('cancelReason')} value={reason} maxLength={200} required={item.status !== 'waiting_payment'} onChange={(e) => setReason(e.target.value)} />
-          <div className="flex gap-3">
-            <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('confirmCancelItem')}</Button>
-            <Button type="button" variant="secondary" onClick={() => setCancelling(false)}>{t('keepItem')}</Button>
-          </div>
-        </form>
-      )}
     </li>
   )
 }

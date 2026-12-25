@@ -56,12 +56,16 @@ export function useSound() {
 }
 
 // Plays when an id appears that was not there before. ids null = not loaded.
-export function useAlertOnNew(ids: string[] | null, sound: Sound) {
+// vibrate: also buzz, on phones that can.
+export function useAlertOnNew(ids: string[] | null, sound: Sound, vibrate = false) {
   const known = useRef<Set<string> | null>(null)
   useEffect(() => {
     if (!ids) return
     const before = known.current
     known.current = new Set(ids)
-    if (before && ids.some((id) => !before.has(id))) play(sound)
-  }, [ids, sound])
+    if (before && ids.some((id) => !before.has(id))) {
+      play(sound)
+      if (vibrate) navigator.vibrate?.([300, 150, 300])
+    }
+  }, [ids, sound, vibrate])
 }

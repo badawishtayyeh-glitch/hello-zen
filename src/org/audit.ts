@@ -48,7 +48,7 @@ export async function loadAuditLookups(supabase: SupabaseClient, customerId: str
   const invitationIds = ids('invitations')
   const none = Promise.resolve({ data: [], error: null })
 
-  const [cu, le, br, bn, ro, as, inv] = await Promise.all([
+  const [cu, le, br, bn, ro, as, inv, pc] = await Promise.all([
     supabase.from('customers').select('id, name_en, name_ar').eq('id', customerId),
     supabase.from('legal_entities').select('id, name_en, name_ar').eq('customer_id', customerId),
     supabase.from('brands').select('id, name_en, name_ar').eq('customer_id', customerId),
@@ -56,11 +56,13 @@ export async function loadAuditLookups(supabase: SupabaseClient, customerId: str
     supabase.from('roles').select('id, name_en, name_ar'),
     assignmentIds.length ? supabase.from('assignments').select('id, user_id, role_id, brand_id, branch_id').in('id', assignmentIds) : none,
     invitationIds.length ? supabase.from('invitations').select('id, email, role_id, brand_id, branch_id').in('id', invitationIds) : none,
+    ids('pager_counters').length ? supabase.from('pager_counters').select('id, name').in('id', ids('pager_counters')) : none,
   ])
-  for (const x of [cu, le, br, bn, ro, as, inv]) if (x.error) throw x.error
+  for (const x of [cu, le, br, bn, ro, as, inv, pc]) if (x.error) throw x.error
 
   const places = new Map<string, Names>()
   for (const list of [cu.data, le.data, br.data, bn.data]) for (const x of list ?? []) places.set(x.id, names(x))
+  for (const x of pc.data ?? []) places.set(x.id, { en: x.name, ar: x.name })
   const roles = new Map<string, Names>((ro.data ?? []).map((x) => [x.id, names(x)]))
   const assignments = new Map((as.data ?? []).map((x) => [x.id as string, x]))
   const invitations = new Map((inv.data ?? []).map((x) => [x.id as string, x]))

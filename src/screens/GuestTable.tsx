@@ -1,26 +1,28 @@
-// What a guest sees after scanning a table's QR code: the menu, their basket,
-// and every order at the table. No app and no account.
+// What a guest sees after scanning the QR code of a table or a counter: the
+// menu, their basket and the orders. No app and no account.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import type { TranslationKey } from '../i18n/translations.ts'
 import { Button, Card, Message, Page } from '../components/ui.tsx'
 import { pickName } from '../auth/workplaces.ts'
-import { greyButton, redButton } from '../org/view.ts'
+import { greyButton } from '../org/view.ts'
 import { formatMoney, photoLinks } from '../menu/api.ts'
-import { ErrorLine, Pills } from '../menu/ui.tsx'
-import { menuErrorKey, useAction } from '../menu/useAction.ts'
+import { Pills } from '../menu/ui.tsx'
+import { menuErrorKey } from '../menu/useAction.ts'
 import { isConnectionError, names, type BasketLine, type MenuItem } from '../orders/api.ts'
 import { BasketView } from '../orders/BasketView.tsx'
 import { DishForm } from '../orders/DishForm.tsx'
-import { ConnectionBar, StatusBadge } from '../orders/ui.tsx'
+import { ConnectionBar } from '../orders/ui.tsx'
 import { useBasket } from '../orders/useBasket.ts'
 import { useLive } from '../orders/useLive.ts'
 import { scannedCode } from '../setup/qr.ts'
 import {
-  forgetVisit, guestCancel, guestMenu, guestOrders, guestPrepTimes, guestQuote, guestSend, isEnded, startVisit,
-  type GuestItem, type GuestMenu, type GuestOrder,
+  forgetVisit, guestMenu, guestOrders, guestPrepTimes, guestQuote, guestSend, isEnded, startVisit,
+  type GuestMenu, type GuestOrder,
 } from '../guest/api.ts'
+import { CounterOrdersView, PagerAlert } from '../guest/CounterOrdersView.tsx'
+import { GuestItemRow } from '../guest/GuestItemRow.tsx'
 
 type State = { name: 'loading' } | { name: 'problem'; key: TranslationKey } | { name: 'noScan' } | { name: 'ended' } | { name: 'visit'; key: string }
 
@@ -68,8 +70,14 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
   const [showBasket, setShowBasket] = useState(false)
   const [justSent, setJustSent] = useState(false)
 
-  const load = useCallback(() => guestOrders(supabase, phoneKey), [supabase, phoneKey])
-  const { data: live, offline, error, refresh } = useLive(load, false)
+  // At a counter the page must notice "ready" even while it is in the background.
+  const [atCounter, setAtCounter] = useState(false)
+  const load = useCallback(async () => {
+    const orders = await guestOrders(supabase, phoneKey)
+    setAtCounter(Boolean(orders.counter_name))
+    return orders
+  }, [supabase, phoneKey])
+  const { data: live, offline, error, refresh } = useLive(load, atCounter)
   useEffect(() => { if (isEnded(error)) onEnded() }, [error, onEnded])
 
   // The menu: at the start, every minute, when ordering opens or stops, and
@@ -124,7 +132,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
             <div className="min-w-0">
               <h1 className="text-xl font-bold">{pickName({ en: menu.brand_name_en, ar: menu.brand_name_ar }, language)}</h1>
               <p className="text-sm text-slate-600">
-                {pickName({ en: menu.branch_name_en, ar: menu.branch_name_ar }, language)} · {t('tableN').replace('{name}', `\u2068${live.table_name}\u2069`)}
+                {pickName({ en: menu.branch_name_en, ar: menu.branch_name_ar }, language)} · {live.counter_name ? <bdi>{live.counter_name}</bdi> : t('tableN').replace('{name}', `\u2068${live.table_name}\u2069`)}
               </p>
             </div>
             <button type="button" onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
@@ -138,10 +146,12 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
       </header>
       <main className="mx-auto max-w-2xl px-4 pt-4">
         <ConnectionBar offline={offline} />
+        {live.counter_name && <PagerAlert orders={live.orders} eachItem={Boolean(live.announce_each_item)} />}
         {closed && <Message kind="info">{closed}</Message>}
         {part === 'menu' && <MenuView menu={menu} photos={photos} prep={prep} canAdd={!closed && !basket.locked}
           onAdd={(...dish) => { basket.add(...dish); setShowBasket(false) }} />}
-        {part === 'orders' && <OrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} justSent={justSent} refresh={refresh} />}
+        {part === 'orders' && live.counter_name && <CounterOrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} refresh={refresh} />}
+        {part === 'orders' && !live.counter_name && <OrdersView supabase={supabase} phoneKey={phoneKey} orders={live.orders} justSent={justSent} refresh={refresh} />}
       </main>
 
       {basket.lines.length > 0 && !showBasket && (
@@ -155,7 +165,7 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
       )}
       {basket.lines.length > 0 && showBasket && (
         <Sheet label={t('guestYourBasket')} onClose={() => setShowBasket(false)}>
-          <BasketView basket={basket} nameLabel={live.orders.some((o) => o.mine) ? undefined : t('guestYourName')} closed={closed} sendLabel={t('guestSend')} />
+          <BasketView basket={basket} nameLabel={!live.counter_name && live.orders.some((o) => o.mine) ? undefined : t('guestYourName')} closed={closed} sendLabel={t('guestSend')} />
         </Sheet>
       )}
     </div>
@@ -284,7 +294,7 @@ function OrdersView({ supabase, phoneKey, orders, justSent, refresh }: {
               {o.mine && <span className="text-emerald-700">{t('guestYourOrder')}</span>}
             </p>
             <ul className="divide-y divide-slate-100">
-              {o.items.map((i) => <Item key={i.item_id} supabase={supabase} phoneKey={phoneKey} item={i} currency={o.currency} refresh={refresh} />)}
+              {o.items.map((i) => <GuestItemRow key={i.item_id} supabase={supabase} phoneKey={phoneKey} item={i} currency={o.currency} refresh={refresh} />)}
             </ul>
             <p className="border-t border-slate-100 p-3 text-end text-sm">
               {o.items.some((i) => i.status === 'cancelled') ? t('totalBeforeCancelled') : t('totalAsSent')} <strong>{formatMoney(o.total, o.currency)}</strong>
@@ -294,33 +304,5 @@ function OrdersView({ supabase, phoneKey, orders, justSent, refresh }: {
       </ul>
       <p className="mt-4 text-center text-sm text-slate-500">{t('guestCancelHelp')}</p>
     </>
-  )
-}
-
-function Item({ supabase, phoneKey, item, currency, refresh }: {
-  supabase: SupabaseClient; phoneKey: string; item: GuestItem; currency: string; refresh: () => Promise<void>
-}) {
-  const { t, language } = useLanguage()
-  const { error, busy, run } = useAction()
-  const cancelled = item.status === 'cancelled'
-  const name = pickName(names(item), language)
-  // Read the orders again after an error too: the kitchen was faster.
-  const cancel = () => { if (window.confirm(t('guestConfirmCancel'))) run(async () => { try { await guestCancel(supabase, phoneKey, item.item_id) } finally { await refresh() } }) }
-  return (
-    <li className="p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className={`font-medium ${cancelled ? 'text-slate-500 line-through' : ''}`}>{item.quantity} × {name}</p>
-          {item.options.length > 0 && <p className="text-sm text-slate-600">{item.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-          {item.note && <p className="text-sm text-amber-900"><bdi>{item.note}</bdi></p>}
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          <span className={`text-sm ${cancelled ? 'text-slate-500 line-through' : ''}`}>{formatMoney(item.line_total, currency)}</span>
-          <StatusBadge status={item.status} />
-          {item.can_cancel && <button type="button" disabled={busy} className={redButton} aria-label={`${t('guestCancel')}: ${name}`} onClick={cancel}>{t('guestCancel')}</button>}
-        </div>
-      </div>
-      <ErrorLine error={error} />
-    </li>
   )
 }

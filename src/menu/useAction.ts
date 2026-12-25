@@ -60,6 +60,15 @@ const known: [string, TranslationKey][] = [
   ['Free this table before', 'errFreeBeforeArchive'],
   ['kitchen screen shows this station', 'errStationHasScreen'],
   ['still has items to finish', 'errStationBusy'],
+  // Counters
+  ['pager_counters_name_once_per_branch', 'errCounterName'],
+  ['counter still has orders', 'errCounterBusy'],
+  ['The amount has changed', 'errAmountChanged'],
+  ['This order was cancelled', 'errOrderCancelled'],
+  ['counter is closed', 'guestCounterClosed'],
+  ['pay for your orders at the counter first', 'guestErrUnpaid'],
+  ['already paid. Please ask our staff', 'guestErrPaid'],
+  ['Too many tries', 'guestErrTries'],
   // Guests
   ['Ordering is not possible right now', 'guestErrNotNow'],
   ['Too many orders in a short time', 'guestErrTooMany'],

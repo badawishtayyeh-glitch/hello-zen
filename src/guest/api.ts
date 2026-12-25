@@ -8,13 +8,14 @@ type Named = { name_en: string | null; name_ar: string | null }
 export type OrderingStatus = 'off' | 'paused' | 'closed' | 'last_order_passed' | 'open'
 export type GuestMenu = {
   brand_name_en: string | null; brand_name_ar: string | null; branch_name_en: string | null; branch_name_ar: string | null
-  table_name: string; currency: string; ordering: OrderingStatus; menus: Menu[]
+  table_name: string | null; counter_name: string | null; currency: string; ordering: OrderingStatus; menus: Menu[]
 }
 export type GuestItem = Named & {
   item_id: string; quantity: number; line_total: number; note: string | null; status: ItemStatus; can_cancel: boolean; options: Named[]
 }
-export type GuestOrder = { order_no: number; mine: boolean; guest_name: string | null; currency: string; total: number; items: GuestItem[] }
-export type GuestOrders = { table_name: string; ordering: OrderingStatus; orders: GuestOrder[] }
+export type GuestOrder = { order_no: number; mine: boolean; guest_name: string | null; currency: string; paid: boolean; total: number; items: GuestItem[] }
+// At a counter: only this phone's orders, and each is paid before it is made.
+export type GuestOrders = { table_name: string | null; counter_name: string | null; announce_each_item: boolean | null; ordering: OrderingStatus; orders: GuestOrder[] }
 
 export async function guestMenu(supabase: SupabaseClient, key: string): Promise<GuestMenu> {
   return must(supabase.rpc('guest_menu', { p_key: key }))
@@ -33,6 +34,10 @@ export async function guestSend(supabase: SupabaseClient, key: string, v: Sendin
 }
 export async function guestCancel(supabase: SupabaseClient, key: string, itemId: string) {
   await must(supabase.rpc('guest_cancel_items', { p_key: key, p_item_ids: [itemId] }))
+}
+// An order the cashier took. false = no such number and code.
+export async function guestFollow(supabase: SupabaseClient, key: string, orderNo: number, code: string): Promise<boolean> {
+  return must(supabase.rpc('guest_follow_order', { p_key: key, p_order_no: orderNo, p_pickup_code: code }))
 }
 export async function guestPrepTimes(supabase: SupabaseClient, key: string): Promise<Record<string, number>> {
   return must(supabase.rpc('guest_prep_times', { p_key: key }))

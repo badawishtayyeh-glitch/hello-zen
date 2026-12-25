@@ -10,11 +10,12 @@ import { BranchPicker, ErrorLine, Pills, Select } from '../menu/ui.tsx'
 import { useAction } from '../menu/useAction.ts'
 import { branchTimeZone, loadOrdering, pauseOrdering, resumeOrdering, switchOrdering, type At, type Ordering } from '../setup/api.ts'
 import { SetupTables } from './SetupTables.tsx'
+import { SetupCounters } from './SetupCounters.tsx'
 import { SetupStations } from './SetupStations.tsx'
 import { SetupHours } from './SetupHours.tsx'
 import { SetupCharges } from './SetupCharges.tsx'
 
-type Part = 'tables' | 'stations' | 'hours' | 'charges'
+type Part = 'tables' | 'counters' | 'stations' | 'hours' | 'charges'
 
 export function SetupHome({ supabase, customerId, org, perms, readOnly, currency }: {
   supabase: SupabaseClient; customerId: string; org: Org; perms: Set<string>; readOnly: boolean; currency: string
@@ -41,7 +42,7 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
   if (!branch) return <Message kind="info">{t('noBranchesAnywhere')}</Message>
   const at: At = { customerId, brandId: branch.brand_id, branchId }
   const can = (p: string) => !readOnly && perms.has(p)
-  const mayEdit = { tables: can('tables.manage'), stations: can('stations.manage'), hours: can('hours.manage'), charges: can('charges.manage') }
+  const mayEdit = { tables: can('tables.manage'), counters: can('order_setup.manage'), stations: can('stations.manage'), hours: can('hours.manage'), charges: can('charges.manage') }
   return (
     <div>
       <BranchPicker branches={org.branches} brands={org.brands} value={branchId}
@@ -53,10 +54,11 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
         <div key={branchId}>
           <OrderingCard supabase={supabase} branchId={branchId} timeZone={timeZone} canSwitch={can('qr_ordering.manage')} version={version} onChanged={changed} />
           <Pills value={part} onChange={setPart} options={[
-            ['tables', t('setupTables')], ['stations', t('setupStations')], ['hours', t('setupHours')], ['charges', t('setupCharges')],
+            ['tables', t('setupTables')], ['counters', t('setupCounters')], ['stations', t('setupStations')], ['hours', t('setupHours')], ['charges', t('setupCharges')],
           ]} />
           {!mayEdit[part] && part !== 'charges' && <p className="mb-3 text-sm text-slate-500">{t('viewOnlySetup')}</p>}
           {part === 'tables' && <SetupTables supabase={supabase} at={at} brand={org.brands.find((b) => b.id === branch.brand_id)} canEdit={mayEdit.tables} onChanged={changed} />}
+          {part === 'counters' && <SetupCounters supabase={supabase} at={at} brand={org.brands.find((b) => b.id === branch.brand_id)} canEdit={mayEdit.counters} />}
           {part === 'stations' && (
             <SetupStations supabase={supabase} at={at} canEdit={mayEdit.stations} canPairScreens={can('order_setup.manage')}
               sisters={org.branches.filter((b) => b.brand_id === branch.brand_id && b.id !== branchId)} />

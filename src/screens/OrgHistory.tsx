@@ -9,10 +9,11 @@ import { pickName, type Names } from '../auth/workplaces.ts'
 import {
   SHOWN_FIELDS, auditActionKey, loadAuditLookups, loadAuditPage, type AuditEntry, type AuditLookups,
 } from '../org/audit.ts'
+import { formatMoney } from '../menu/api.ts'
 import { greyButton } from '../org/view.ts'
 import { formatDate } from '../setup/view.ts'
 
-const setupTables = new Set(['order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
+const setupTables = new Set(['orders', 'pager_counters', 'order_items', 'branch_devices', 'branch_item_states', 'dining_areas', 'dining_tables', 'kitchen_stations', 'station_routes', 'opening_hours', 'special_days', 'branch_ordering_settings', 'branch_charge_rates'])
 
 type T = (key: TranslationKey) => string
 
@@ -61,6 +62,17 @@ function changes(e: AuditEntry, l: AuditLookups, t: T, language: Language) {
   if (e.action === 'qr_ordering.paused' && e.new_values?.reason) return [String(e.new_values.reason)]
   if (e.action === 'order_item.cancelled' && e.new_values) {
     return [`${t('orderN').replace('{n}', String(e.new_values.order_no))} · ${e.new_values.quantity} ×`, String(e.new_values.reason ?? '')].filter(Boolean)
+  }
+  if (e.action === 'order.paid' && e.new_values) {
+    return [`${t('orderN').replace('{n}', String(e.new_values.order_no))} · ${formatMoney(Number(e.new_values.total), String(e.new_values.currency))}`]
+  }
+  if (e.action === 'pager_counter.updated' && e.old_values && e.new_values) {
+    const v = e.new_values
+    return [
+      'name' in v && `${t('counterNameShort')}: ${e.old_values.name} → ${v.name}`,
+      'is_in_use' in v && t(v.is_in_use ? 'inUse' : 'outOfUse'),
+      'announce_each_item' in v && `${t('announceEach')}: ${t(v.announce_each_item ? 'yes' : 'no')}`,
+    ].filter((x) => x !== false)
   }
   if (e.action === 'kitchen_screen.updated' && e.old_values && e.new_values) {
     return e.old_values.name === e.new_values.name ? [] : [`${t('screenName')}: ${e.old_values.name} → ${e.new_values.name}`]
@@ -167,5 +179,6 @@ const SAFE_KEYS: Record<string, true> = Object.fromEntries([
   'special_day_updated', 'station_route_created', 'station_route_removed', 'station_route_updated',
   'order_item_cancelled', 'branch_item_state_created', 'branch_item_state_updated',
   'kitchen_screen_created', 'kitchen_screen_updated', 'kitchen_screen_new_code', 'kitchen_screen_paired',
+  'order_paid', 'pager_counter_created', 'pager_counter_updated', 'pager_counter_archived', 'pager_counter_qr_code_replaced',
   'kitchen_screen_disconnected', 'kitchen_screen_sold_out_changed',
 ].map((k) => ['audit_' + k, true]))

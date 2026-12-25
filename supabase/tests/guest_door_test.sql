@@ -66,6 +66,21 @@ language sql as $$
 $$;
 grant execute on function public.t_login(text, text) to authenticated, anon;
 
+-- Everything on a table is put on a bill and closed as not collected (test-only).
+create function public.t_settle(s uuid) returns void language plpgsql security definer as $$
+declare v_claims text := current_setting('request.jwt.claims', true); v_bill uuid;
+begin
+  perform public.t_login('00000000-0000-0000-0000-000000000001');
+  for v_bill in select id from public.bills where table_session_id = s and status in ('open', 'paying') loop
+    perform public.close_uncollected_bill(v_bill, 'Test');
+  end loop;
+  if jsonb_array_length(public.table_bills(s) -> 'unbilled_order_ids') > 0 then
+    perform public.close_uncollected_bill((public.make_table_bill(s) ->> 'id')::uuid, 'Test');
+  end if;
+  perform set_config('request.jwt.claims', v_claims, false);
+end $$;
+grant execute on function public.t_settle(uuid) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Test data
 -- Customer A: "A Burgers" (branches A1, A2) and "A Cafe" (A3). Customer B: B1.
@@ -348,6 +363,7 @@ reset role;
 select t_login('00000000-0000-0000-0000-000000000013', 'aal1');
 set role authenticated;
 select t_text((move_table_session(t_id('s1'), 'd2000000-0000-0000-0000-000000000001'))::text, '', $l$moving to the same table changes nothing$l$);
+select t_settle((select id from table_sessions where table_id = 'd2000000-0000-0000-0000-000000000002'));
 select t_text((free_table((select id from table_sessions where table_id = 'd2000000-0000-0000-0000-000000000002'), true))::text, '', $l$T2 is freed$l$);
 
 reset role;
@@ -374,6 +390,7 @@ reset role;
 -- waiter
 select t_login('00000000-0000-0000-0000-000000000013', 'aal1');
 set role authenticated;
+select t_settle(t_id('s1'));
 select t_text((free_table(t_id('s1'), true))::text, '', $l$they leave$l$);
 
 reset role;

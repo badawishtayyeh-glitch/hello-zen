@@ -3,6 +3,7 @@
 // TypeScript will show an error if a key is missing from one language.
 
 import { menuAr, menuEn } from './menuTranslations.ts'
+import { billAr, billEn } from './billTranslations.ts'
 import { orderAr, orderEn } from './orderTranslations.ts'
 import { guestAr, guestEn } from './guestTranslations.ts'
 import { setupAr, setupEn } from './setupTranslations.ts'
@@ -208,6 +209,7 @@ const en = {
   ...menuEn,
   ...setupEn,
   ...orderEn,
+  ...billEn,
     ...guestEn,
 }
 
@@ -403,6 +405,7 @@ const ar: typeof en = {
   ...menuAr,
   ...setupAr,
   ...orderAr,
+  ...billAr,
     ...guestAr,
 }
 

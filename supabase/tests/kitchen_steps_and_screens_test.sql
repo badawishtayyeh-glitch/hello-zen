@@ -66,6 +66,21 @@ language sql as $$
 $$;
 grant execute on function public.t_login(text, text) to authenticated, anon;
 
+-- Everything on a table is put on a bill and closed as not collected (test-only).
+create function public.t_settle(s uuid) returns void language plpgsql security definer as $$
+declare v_claims text := current_setting('request.jwt.claims', true); v_bill uuid;
+begin
+  perform public.t_login('00000000-0000-0000-0000-000000000001');
+  for v_bill in select id from public.bills where table_session_id = s and status in ('open', 'paying') loop
+    perform public.close_uncollected_bill(v_bill, 'Test');
+  end loop;
+  if jsonb_array_length(public.table_bills(s) -> 'unbilled_order_ids') > 0 then
+    perform public.close_uncollected_bill((public.make_table_bill(s) ->> 'id')::uuid, 'Test');
+  end if;
+  perform set_config('request.jwt.claims', v_claims, false);
+end $$;
+grant execute on function public.t_settle(uuid) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Test data
 -- Customer A: "A Burgers" (branches A1, A2) and "A Cafe" (A3). Customer B: B1.
@@ -407,6 +422,7 @@ reset role;
 -- waiter
 select t_login('00000000-0000-0000-0000-000000000013', 'aal1');
 set role authenticated;
+select t_settle((select table_session_id from orders where id = t_id('o2')));
 select t_text((free_table((select table_session_id from orders where id = t_id('o2')), true))::text, '', $l$the table is freed with a burger not served$l$);
 select t_fails($q$select move_order_items(array[t_id('burger')], 'ready', 'served')$q$, '23514', $l$its items no longer change$l$);
 select t_eq(jsonb_array_length(kitchen_items('a3000000-0000-0000-0000-000000000001')), 0, $l$and leave the kitchen$l$);

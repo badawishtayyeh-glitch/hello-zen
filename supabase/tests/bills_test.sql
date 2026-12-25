@@ -66,6 +66,21 @@ language sql as $$
 $$;
 grant execute on function public.t_login(text, text) to authenticated, anon;
 
+-- Everything on a table is put on a bill and closed as not collected (test-only).
+create function public.t_settle(s uuid) returns void language plpgsql security definer as $$
+declare v_claims text := current_setting('request.jwt.claims', true); v_bill uuid;
+begin
+  perform public.t_login('00000000-0000-0000-0000-000000000001');
+  for v_bill in select id from public.bills where table_session_id = s and status in ('open', 'paying') loop
+    perform public.close_uncollected_bill(v_bill, 'Test');
+  end loop;
+  if jsonb_array_length(public.table_bills(s) -> 'unbilled_order_ids') > 0 then
+    perform public.close_uncollected_bill((public.make_table_bill(s) ->> 'id')::uuid, 'Test');
+  end if;
+  perform set_config('request.jwt.claims', v_claims, false);
+end $$;
+grant execute on function public.t_settle(uuid) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Test data
 -- Customer A: "A Burgers" (branches A1, A2) and "A Cafe" (A3). Customer B: B1.
@@ -337,7 +352,7 @@ set role authenticated;
 select t_keep('d', place_staff_order('a3000000-0000-0000-0000-000000000001', 'd2000000-0000-0000-0000-000000000001', '[{"menu_id":"a7000000-0000-0000-0000-000000000001","product_id":"a5000000-0000-0000-0000-000000000002","quantity":1}]', gen_random_uuid(), t_id('c')) ->> 'order_id');
 select t_keep('late', make_table_bill(t_id('s1')) ->> 'id');
 select t_text((bill_details(t_id('late')) ->> 'total')::text, '2.871', $l$a dish ordered later goes on a new bill$l$);
-select cancel_bill(t_id('late')); select free_table(t_id('s1'), true);
+select cancel_bill(t_id('late')); select t_settle(t_id('s1')); select free_table(t_id('s1'), true);
 
 reset role;
 -- waiter

@@ -100,9 +100,6 @@ export function pagerState(items: { status: ItemStatus }[]): PagerState {
 export async function loadPagerOrders(supabase: SupabaseClient, branchId: string): Promise<PagerOrder[]> {
   return must(supabase.rpc('pager_orders', { p_branch_id: branchId }))
 }
-export async function markPaid(supabase: SupabaseClient, orderId: string, amount: number) {
-  await must(supabase.rpc('mark_order_paid', { p_order_id: orderId, p_expected_total: amount }))
-}
 export async function sendPagerOrder(supabase: SupabaseClient, v: {
   branchId: string; counterId: string; items: BasketLine[]; submissionId: string; guestName: string; expectedTotal: number
 }): Promise<{ order_no: number; pickup_code: string }> {

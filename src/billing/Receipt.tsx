@@ -1,5 +1,6 @@
 // A bill or receipt on paper, 80 mm wide or on A4. Always in both languages,
-// whatever language the app is in. It is not a tax invoice.
+// whatever language the app is in. Once JoFotara accepted the tax invoice, its
+// number and QR code are on it too.
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -8,6 +9,7 @@ import type { Names } from '../auth/workplaces.ts'
 import { formatMoney } from '../menu/api.ts'
 import { names } from '../orders/api.ts'
 import { greenButton, greyButton } from '../org/view.ts'
+import { TaxQr } from './TaxDocuments.tsx'
 import { isUnpaid, sum, type BillDetails } from './api.ts'
 import { formatTime } from './view.ts'
 import type { BillPlace } from './ui.tsx'
@@ -31,6 +33,7 @@ export function Receipt({ bill, place, onClose }: { bill: BillDetails; place: Bi
   const orders = [...new Set(bill.lines.map((l) => l.order_no))]
   // Dishes sent before and after a change of rates can differ.
   const rates = (key: 'service_percent' | 'tax_percent') => [...new Set(bill.lines.map((l) => `${Number(l[key])}%`))].join(', ')
+  const tax = bill.tax_documents.filter((d) => d.status === 'accepted')
   const tips = sum(...payments.map((p) => p.tip))
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t('receipt')} className="ticket-sheet fixed inset-0 z-50 overflow-auto bg-white p-4 text-black">
@@ -84,7 +87,15 @@ export function Receipt({ bill, place, onClose }: { bill: BillDetails; place: Bi
         )}
         <footer className="pt-2 text-center text-xs">
           {isUnpaid(bill) && <p className="font-bold">{both('notPaidYet')}</p>}
-          <p>{both('notTaxInvoice')}</p>
+          {tax.map((d) => (
+            <div key={d.id} className="mt-2 border-t border-black pt-2">
+              <p className="font-bold">{both(d.kind === 'invoice' ? 'taxInvoice' : 'creditNote')} {d.number}</p>
+              {d.kind === 'invoice' && <p><bdi>{d.seller_name}</bdi> · {both('taxNumber')} {d.tax_number}</p>}
+              <TaxQr text={d.qr!} className="mx-auto h-40 w-40" />
+              {d.mode === 'practice' && <p className="font-bold">{both('taxPracticeNote')}</p>}
+            </div>
+          ))}
+          {!tax.some((d) => d.kind === 'invoice' && d.mode === 'live') && <p>{both('notTaxInvoice')}</p>}
         </footer>
       </article>
     </div>,

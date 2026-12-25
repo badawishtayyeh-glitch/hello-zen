@@ -101,6 +101,16 @@ Most restaurants in Jordan must send every sale to the tax department’s system
 
 **Still to confirm with an accountant:** the sales tax rate for each kind of restaurant, how the service charge must appear on the invoice, tips, and cash rounding.
 
+**How it was built (step 5), to show the accountant:**
+
+- The invoice is made when the bill is fully paid. Tips are not on it. A bill closed as not collected gets no invoice.
+- JoFotara has no line for a service charge, so each dish is sent with its share of the service charge in its price.
+- Dishes with a tax rate of 0% are sent as exempt (code Z), not as zero-rated (code O).
+- Guests are not named on the invoice. JoFotara asks for a name only above 10,000 JOD.
+- One income source number per company. A company with a separate number per branch needs a small extension.
+
+**Before the pilot:** the restaurant’s real keys, the setting `JOFOTARA_URL` on the production project only, one small live invoice checked by the accountant (JoFotara has no test system), and a timer that sends waiting invoices also when nobody has the app open.
+
 ## Who can do what
 
 Everyone acts only inside their own scope: a branch, a brand or the whole group.

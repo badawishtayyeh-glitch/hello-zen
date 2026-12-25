@@ -2,6 +2,7 @@
 // database works out and checks every amount; the app only shows them.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { must } from '../orders/api.ts'
+import type { TaxDocument } from './tax.ts'
 
 type Named = { name_en: string | null; name_ar: string | null }
 export type Method = 'cash' | 'card' | 'cliq' | 'online'
@@ -29,7 +30,7 @@ export type Bill = {
   payments: Payment[]; refunds: Refund[]
 }
 // discount_limit: the highest discount this person may give, empty = any.
-export type BillDetails = Bill & { discount_limit: number | null; cash_rounding: number }
+export type BillDetails = Bill & { discount_limit: number | null; cash_rounding: number; tax_documents: TaxDocument[] }
 
 export const isUnpaid = (b: { status: BillStatus }) => b.status === 'open' || b.status === 'paying'
 

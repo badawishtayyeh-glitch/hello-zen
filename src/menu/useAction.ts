@@ -8,6 +8,10 @@ import { errorKey } from '../org/view.ts'
 // text in the person's language.
 const known: [string, TranslationKey][] = [
   ['A report covers 1 day', 'errReportDays'],
+  ['scheduled_reports_once', 'errReportTwice'],
+  ['at most 10 scheduled reports', 'errReportsMax'],
+  ['timer_no_function', 'timerNoFunction'],
+  ['Too many tries. Wait a little', 'errTooManyTests'],
   // Reviews (Phase 6), before shorter texts such as 'already closed'
   ['This case is already closed', 'errCaseClosed'],
   ['not a phone number', 'errReviewPhone'],

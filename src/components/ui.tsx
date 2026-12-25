@@ -3,13 +3,15 @@
 import type { ReactNode, InputHTMLAttributes, ButtonHTMLAttributes } from 'react'
 import { useLanguage } from '../i18n/useLanguage.ts'
 
-export function Page({ children, onSignOut }: { children: ReactNode; onSignOut?: () => void }) {
+// bell: only for people who are signed in.
+export function Page({ children, onSignOut, bell }: { children: ReactNode; onSignOut?: () => void; bell?: ReactNode }) {
   const { t, language, setLanguage } = useLanguage()
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white text-slate-800">
-      <header className="flex items-center justify-between gap-2 p-4">
+      <header className="relative flex items-center justify-between gap-2 p-4">
         <span className="text-lg font-bold text-emerald-700">{t('appName')}</span>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {bell}
           {onSignOut && (
             <button type="button" onClick={onSignOut}
               className="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100">

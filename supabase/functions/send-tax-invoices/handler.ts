@@ -17,14 +17,38 @@ import { type DbError, json, optionalString, readRequest, statusForDbError } fro
 import type { Answer } from "./jofotara.ts";
 import { type TaxDocument, toXml } from "./xml.ts";
 
-export interface SendDeps {
-  mayUse(auth: string, branchId: string): Promise<{ error: DbError | null }>;
+export interface DocumentDeps {
   claim(branchId: string): Promise<TaxDocument[]>;
   send(keys: { client_id: string; secret_key: string }, xml: string): Promise<Answer>;
   save(id: string, xml: string, answer: Answer): Promise<void>;
 }
+export interface SendDeps extends DocumentDeps {
+  mayUse(auth: string, branchId: string): Promise<{ error: DbError | null }>;
+}
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+// Also used by run-timer, when nobody has the app open.
+export async function sendDocuments(deps: DocumentDeps, branch: string) {
+  const count = { accepted: 0, rejected: 0, unknown: 0 };
+  // Twice, so that credit notes can follow the invoice they correct.
+  for (let round = 0; round < 2; round++) {
+    const documents = await deps.claim(branch);
+    if (!documents.length) break;
+    for (const d of documents) {
+      // After a lost answer exactly the same text goes out again.
+      const xml = d.xml ?? toXml(d);
+      const answer: Answer = d.mode === "practice"
+        ? { status: "accepted", qr: `HELLO-ZEN PRACTICE | NOT A TAX INVOICE | ${d.number}`, errors: [], raw: "practice" }
+        : d.keys
+        ? await deps.send(d.keys, xml)
+        : { status: "rejected", qr: null, errors: [{ code: "keys" }], raw: "" };
+      await deps.save(d.id, xml, answer);
+      count[answer.status]++;
+    }
+  }
+  return count;
+}
 
 export function makeSendTaxInvoicesHandler(deps: SendDeps) {
   return async (req: Request): Promise<Response> => {
@@ -37,23 +61,6 @@ export function makeSendTaxInvoicesHandler(deps: SendDeps) {
     const { error } = await deps.mayUse(r.auth, branch);
     if (error) return json(statusForDbError(error), { error: error.message, code: error.code });
 
-    const count = { accepted: 0, rejected: 0, unknown: 0 };
-    // Twice, so that credit notes can follow the invoice they correct.
-    for (let round = 0; round < 2; round++) {
-      const documents = await deps.claim(branch);
-      if (!documents.length) break;
-      for (const d of documents) {
-        // After a lost answer exactly the same text goes out again.
-        const xml = d.xml ?? toXml(d);
-        const answer: Answer = d.mode === "practice"
-          ? { status: "accepted", qr: `HELLO-ZEN PRACTICE | NOT A TAX INVOICE | ${d.number}`, errors: [], raw: "practice" }
-          : d.keys
-          ? await deps.send(d.keys, xml)
-          : { status: "rejected", qr: null, errors: [{ code: "keys" }], raw: "" };
-        await deps.save(d.id, xml, answer);
-        count[answer.status]++;
-      }
-    }
-    return json(200, count);
+    return json(200, await sendDocuments(deps, branch));
   };
 }

@@ -6,6 +6,7 @@ import { menuAr, menuEn } from './menuTranslations.ts'
 import { billAr, billEn } from './billTranslations.ts'
 import { orderAr, orderEn } from './orderTranslations.ts'
 import { guestAr, guestEn } from './guestTranslations.ts'
+import { notificationAr, notificationEn } from './notificationTranslations.ts'
 import { reportAr, reportEn } from './reportTranslations.ts'
 import { reviewAr, reviewEn } from './reviewTranslations.ts'
 import { setupAr, setupEn } from './setupTranslations.ts'
@@ -214,6 +215,7 @@ const en = {
   ...billEn,
   ...reviewEn,
   ...reportEn,
+  ...notificationEn,
     ...guestEn,
 }
 
@@ -412,6 +414,7 @@ const ar: typeof en = {
   ...billAr,
   ...reviewAr,
   ...reportAr,
+  ...notificationAr,
     ...guestAr,
 }
 

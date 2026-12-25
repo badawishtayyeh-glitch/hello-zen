@@ -22,18 +22,19 @@ import { ReportsHome } from './ReportsHome.tsx'
 import { ReviewsHome } from './ReviewsHome.tsx'
 import { KitchenHome } from './KitchenHome.tsx'
 import { amStandIn } from '../menu/api.ts'
+import type { Target } from '../notifications/api.ts'
 
 type Tab = 'structure' | 'companies' | 'staff' | 'history' | 'catalogue' | 'menus' | 'branchPrices' | 'approvals' | 'setup' | 'orders' | 'kitchen' | 'reviews' | 'reports'
 
 // People who work in the restaurant start at their daily work.
 const FIRST_TAB: Record<string, Tab> = { waiter: 'orders', cashier: 'orders', kitchen_staff: 'kitchen' }
 
-export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseClient; workplace: Workplace; myUserId: string }) {
+export function OrgHome({ supabase, workplace, myUserId, target }: { supabase: SupabaseClient; workplace: Workplace; myUserId: string; target: Target | null }) {
   const { t, language } = useLanguage()
   const customerId = workplace.customerId!
   const [data, setData] = useState<{ org: Org; perms: Set<string>; standIn: boolean } | null>(null)
   const [failed, setFailed] = useState(false)
-  const [tab, setTab] = useState<Tab>(FIRST_TAB[workplace.roleId] ?? 'structure')
+  const [tab, setTab] = useState<Tab>(target?.tab ?? FIRST_TAB[workplace.roleId] ?? 'structure')
   const [version, setVersion] = useState(0)
   const reload = () => setVersion((v) => v + 1)
 
@@ -115,11 +116,12 @@ export function OrgHome({ supabase, workplace, myUserId }: { supabase: SupabaseC
               <button type="button" role="tab" aria-selected={tab === 'history'} className={tabClass(tab === 'history')} onClick={() => setTab('history')}>{t('tabHistory')}</button>
             )}
           </div>
-          {tab === 'orders' && seesOrders && hasBranches && <OrdersHome supabase={supabase} org={menuOrg!} perms={data.perms} readOnly={readOnly} />}
+          {tab === 'orders' && seesOrders && hasBranches && <OrdersHome target={target} supabase={supabase} org={menuOrg!} perms={data.perms} readOnly={readOnly} />}
           {tab === 'kitchen' && seesOrders && hasBranches && (
             <KitchenHome supabase={supabase} customerId={customerId} org={menuOrg!} perms={data.perms} readOnly={readOnly} />
           )}
-          {tab === 'reports' && seesReports && hasBranches && <ReportsHome supabase={supabase} customerId={customerId} org={menuOrg!} workplace={workplace} />}
+          {tab === 'reports' && seesReports && hasBranches && <ReportsHome supabase={supabase} customerId={customerId} org={menuOrg!} workplace={workplace}
+            canEditWeek={!readOnly && data.perms.has('customer.edit')} onChanged={reload} />}
           {tab === 'reviews' && seesReviews && hasBranches && (
             <ReviewsHome supabase={supabase} customerId={customerId} org={menuOrg!} workplace={workplace} myUserId={myUserId} />
           )}

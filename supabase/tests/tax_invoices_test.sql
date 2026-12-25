@@ -343,7 +343,7 @@ select set_tax_settings('c1000000-0000-0000-0000-000000000001', 'live', 'sales',
 select set_tax_settings('c1000000-0000-0000-0000-000000000001', 'live', 'sales', '42');
 
 reset role;
-select t_text((select count(*) || ' ' || max(decrypted_secret::jsonb ->> 'secret_key') from vault.decrypted_secrets)::text, '1 my-secret', $l$the keys are in the Vault, and stay when not typed again$l$);
+select t_text((select count(*) || ' ' || max(decrypted_secret::jsonb ->> 'secret_key') from vault.decrypted_secrets where name is distinct from 'hello_zen_timer_key')::text, '1 my-secret', $l$the keys are in the Vault, and stay when not typed again$l$);
 select t_text((select count(*) from audit_log where action = 'tax_settings.updated' and (old_values::text || new_values::text) ~ 'my-')::text, '0', $l$the history never contains them$l$);
 
 create function t_random_bill(i int) returns void language plpgsql as $$

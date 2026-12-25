@@ -20,6 +20,7 @@ import { loadReport, type DishNumbers, type Money, type Numbers, type Place, typ
 import { BarChart, type Bar } from '../reports/BarChart.tsx'
 import { eachDay, periodDays, PERIODS, type Period } from '../reports/days.ts'
 import { Downloads } from '../reports/Downloads.tsx'
+import { ReportsByEmail } from '../reports/ReportsByEmail.tsx'
 
 type Days = { from: string; to: string }
 const REFRESH_MS = 60_000
@@ -29,7 +30,9 @@ const NOTHING: Numbers = {
   uncollected: 0, uncollected_count: 0, cancelled: 0, cancelled_count: 0, drawer_short: 0, drawer_over: 0,
 }
 
-export function ReportsHome({ supabase, customerId, org, workplace }: { supabase: SupabaseClient; customerId: string; org: Org; workplace: Workplace }) {
+export function ReportsHome({ supabase, customerId, org, workplace, canEditWeek, onChanged }: {
+  supabase: SupabaseClient; customerId: string; org: Org; workplace: Workplace; canEditWeek: boolean; onChanged: () => void
+}) {
   const { t, language } = useLanguage()
   const own: Place = { brandId: workplace.brandId, branchId: workplace.branchId }
   const [place, setPlace] = useState<Place>(own)
@@ -39,6 +42,7 @@ export function ReportsHome({ supabase, customerId, org, workplace }: { supabase
   const [loadedAt, setLoadedAt] = useState('')
   const [problem, setProblem] = useState<TranslationKey | null>(null)
   const { brandId, branchId } = place
+  const weekStart = org.customer?.week_starts_on ?? 0
 
   const load = useCallback(() => loadReport(supabase, customerId, { brandId, branchId }, days), [supabase, customerId, brandId, branchId, days])
   const isLive = !report || !days || days.to >= report.today
@@ -54,7 +58,7 @@ export function ReportsHome({ supabase, customerId, org, workplace }: { supabase
   function choosePeriod(p: Period) {
     setPeriod(p)
     if (p === 'today') setDays(null)
-    else if (p !== 'choose' && report) setDays(periodDays(p, report.today))
+    else if (p !== 'choose' && report) setDays(periodDays(p, report.today, weekStart))
   }
   const openDays = (d: Days) => { setPeriod('choose'); setDays(d); window.scrollTo(0, 0) }
 
@@ -103,6 +107,7 @@ export function ReportsHome({ supabase, customerId, org, workplace }: { supabase
           ))}
           <Service report={report} />
           <Downloads supabase={supabase} customerId={customerId} place={place} report={report} />
+          <ReportsByEmail supabase={supabase} customerId={customerId} place={place} placeName={placeName} weekStart={weekStart} onWeekStart={canEditWeek ? onChanged : undefined} />
         </div>
       )}
     </div>

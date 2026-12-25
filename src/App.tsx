@@ -25,6 +25,8 @@ import { PracticePay } from './screens/PracticePay.tsx'
 import { KitchenTablet } from './screens/KitchenTablet.tsx'
 import { ReceiptReview } from './screens/ReceiptReview.tsx'
 import { isGuestPage, receiptCode } from './setup/qr.ts'
+import { Bell } from './notifications/Bell.tsx'
+import { targetOf, type Target } from './notifications/api.ts'
 import { loadWorkplaces, type Workplace } from './auth/workplaces.ts'
 
 // Roles that should be offered (not forced) two-step login.
@@ -71,6 +73,7 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
   const [needsPassword, setNeedsPassword] = useState<'invite' | 'recovery' | null>(arrivedFromEmailLink)
   const [screen, setScreen] = useState<Screen>({ name: 'loading' })
   const [checkCount, setCheckCount] = useState(0)
+  const [target, setTarget] = useState<Target | null>(null)
   const recheck = useCallback(() => setCheckCount((n) => n + 1), [])
 
   // Follow sign-in / sign-out. (No database calls inside this callback, as
@@ -147,7 +150,9 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
   }
 
   return (
-    <Page onSignOut={signOut}>
+    <Page onSignOut={signOut} bell={screen.name === 'ready' && screen.workplaces.some((w) => w.customerId) && (
+      <Bell supabase={supabase} onOpen={(n) => setTarget((old) => targetOf(n, screen.workplaces, (old?.count ?? 0) + 1) ?? old)} />
+    )}>
       {screen.name === 'loading' && <p className="text-slate-500">{t('loading')}</p>}
       {screen.name === 'error' && (
         <Card title={t('somethingWentWrong')}>
@@ -163,7 +168,7 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
           onSkip={screen.required ? undefined : recheck} />
       )}
       {screen.name === 'ready' && (
-        <Workplaces supabase={supabase} userId={session.user.id} workplaces={screen.workplaces} email={session.user.email ?? ''}
+        <Workplaces key={target?.count} target={target} supabase={supabase} userId={session.user.id} workplaces={screen.workplaces} email={session.user.email ?? ''}
           acceptedInvites={screen.accepted} offerMfa={screen.offerMfa}
           onSetUpMfa={() => setScreen({ name: 'mfaSetup', required: false })} />
       )}

@@ -42,6 +42,17 @@ and test ones are refused) and `APP_URL` (guests are only sent back to this addr
 `PAYTABS_URL` is needed only if PayTabs gives another address than
 `https://secure-jordan.paytabs.com`.
 
+`run-timer` sends the waiting emails and tax invoices. The database's timer
+(`pg_cron`, every 5 minutes) calls it when something waits, with a random key that
+the database made itself and keeps in the Vault. The timer has no login, so:
+
+    npx supabase functions deploy run-timer --use-api --no-verify-jwt
+
+After the first deploy, a Platform Super Admin presses "Connect and make a test
+email" once; that tells the timer the function's address. Without the secrets
+`RESEND_API_KEY` and `EMAIL_FROM` emails are only written (practice mode).
+`APP_URL` adds a button to the emails.
+
 The functions get the project's secret key from Supabase automatically. It is
 never stored in GitHub or in the app. Optional setting: `INVITE_REDIRECT_URL`
 (the page the invite link opens; also add it to Authentication > URL

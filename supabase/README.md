@@ -13,6 +13,10 @@ Run the tests (Linux/macOS with PostgreSQL 15+ installed, not as root):
 
     ./supabase/tests/run-local.sh
 
+`sample-data/` fills the development database with made-up restaurants to test
+with; see its README. The local tests load it too. When a migration adds
+something people should be able to try, add it to `sample-data/load.sql`.
+
 ## Edge Functions (`functions/`)
 
 Small server functions that run on Supabase. They do the few jobs the database

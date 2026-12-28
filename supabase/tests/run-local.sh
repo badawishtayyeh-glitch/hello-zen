@@ -25,3 +25,14 @@ for t in "$here"/*_test.sql; do
   PGOPTIONS="-c client_min_messages=warning" "${psql[@]}" -d postgres -c "drop database if exists test_run" -c "create database test_run template migrated"
   "${psql[@]}" -d test_run -f "$t"
 done
+echo "Running the sample data (load twice, check, remove)"
+"${psql[@]}" -d postgres -c "drop database if exists test_run" -c "create database test_run template migrated"
+sample="$root/supabase/sample-data"
+"${psql[@]}" -d test_run -f "$sample/load.sql" >/dev/null
+"${psql[@]}" -d test_run -f "$sample/load.sql" >/dev/null
+checked="$("${psql[@]}" -At -d test_run -f "$sample/check.sql")"
+echo "$checked"
+if [ -z "$checked" ] || grep -q WRONG <<<"$checked"; then echo "FAIL: sample data"; exit 1; fi
+"${psql[@]}" -d test_run -f "$sample/remove.sql" >/dev/null
+left="$("${psql[@]}" -At -d test_run -c "select (select count(*) from customers) + (select count(*) from auth.users) + (select count(*) from orders) + (select count(*) from audit_log)")"
+if [ "$left" != 0 ]; then echo "FAIL: remove.sql left $left rows"; exit 1; fi

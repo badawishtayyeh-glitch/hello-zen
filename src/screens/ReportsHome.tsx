@@ -93,13 +93,13 @@ export function ReportsHome({ supabase, customerId, org, workplace, canEditWeek,
         {period === 'choose' && report && <DayForm key={`${report.from}${report.to}`} from={report.from} to={report.to} last={report.today} onShow={setDays} />}
       </div>
       {problem && <Message kind="error">{t(problem)}</Message>}
-      {!report && !problem && <p className="text-slate-500">{t('loading')}</p>}
+      {!report && !problem && <p className="text-ink-500">{t('loading')}</p>}
       {report && (
         <div className={`report-print ${isOld ? 'opacity-50' : ''}`}>
           <h2 className="text-xl font-bold">{range(report.from, report.to)}</h2>
           <p className="print-only font-medium">{placeName}</p>
           <p className="print-only text-sm">{t('repPrintedAt').replace('{time}', formatTime(loadedAt, language))}</p>
-          <p className="mb-4 text-sm text-slate-600">{t('reportDayHelp').replace('{days}', range(report.before_from, report.before_to))} {report.to >= report.today && t('reportSoFar')}</p>
+          <p className="mb-4 text-sm text-ink-600">{t('reportDayHelp').replace('{days}', range(report.before_from, report.before_to))} {report.to >= report.today && t('reportSoFar')}</p>
           {!report.money.some((m) => m.now) && <Message kind="info">{t('reportNothing')}</Message>}
           {report.money.map((m) => (
             <MoneyPart key={m.currency} m={m} report={report} many={report.money.length > 1}
@@ -138,13 +138,13 @@ function MoneyPart({ m, report, many, onDay, onMonth, onPlace }: {
   ]
   return (
     <section className="mb-8" aria-label={m.currency}>
-      {many && <h3 className="mb-2 border-b-2 border-slate-300 pb-1 text-lg font-bold">{m.currency}</h3>}
+      {many && <h3 className="mb-2 border-b-2 border-ink-300 pb-1 text-lg font-bold">{m.currency}</h3>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile big label={t('repSales')} now={now.sales} before={before.sales} show={money} />
         <Tile label={t('repBills')} now={now.bills} before={before.bills} show={String} />
         <Tile label={t('repAverage')} now={Number(now.average ?? 0)} before={Number(before.average ?? 0)} show={money} />
       </div>
-      <p className="mt-2 text-sm text-slate-600">{t('repSalesHelp')}</p>
+      <p className="mt-2 text-sm text-ink-600">{t('repSalesHelp')}</p>
       {report.from !== report.to && now.bills > 0 && <SalesChart m={m} report={report} language={language} onDay={onDay} onMonth={onMonth} />}
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         <Block title={t('repMoney')} help={t('repTipsHelp')}>
@@ -156,8 +156,8 @@ function MoneyPart({ m, report, many, onDay, onMonth, onPlace }: {
         {now.methods.length > 0 && (
           <Block title={t('repMethods')}>
             <table className="w-full">
-              <thead><tr className="text-sm text-slate-600"><th scope="col" className="py-1 text-start font-normal">{t('repMethod')}</th><th scope="col" className="text-end font-normal">{t('repReceived')}</th><th scope="col" className="text-end font-normal">{t('repGivenBack')}</th></tr></thead>
-              <tbody>{now.methods.map((x) => <tr key={x.method} className="border-t border-slate-100"><th scope="row" className="py-1.5 text-start font-normal">{t(`method_${x.method}`)}</th><td className="text-end font-medium">{formatMoney(x.paid)}</td><td className="text-end">{formatMoney(x.refunded)}</td></tr>)}</tbody>
+              <thead><tr className="text-sm text-ink-600"><th scope="col" className="py-1 text-start font-normal">{t('repMethod')}</th><th scope="col" className="text-end font-normal">{t('repReceived')}</th><th scope="col" className="text-end font-normal">{t('repGivenBack')}</th></tr></thead>
+              <tbody>{now.methods.map((x) => <tr key={x.method} className="border-t border-ink-100"><th scope="row" className="py-1.5 text-start font-normal">{t(`method_${x.method}`)}</th><td className="text-end font-medium">{formatMoney(x.paid)}</td><td className="text-end">{formatMoney(x.refunded)}</td></tr>)}</tbody>
             </table>
           </Block>
         )}
@@ -165,11 +165,11 @@ function MoneyPart({ m, report, many, onDay, onMonth, onPlace }: {
           <Block title={t('repPlaces')}>
             <ul>
               {m.places.map((p) => (
-                <li key={p.branch_id} className="border-t border-slate-100 first:border-0">
-                  <button type="button" onClick={() => onPlace(p.branch_id)} className="flex min-h-11 w-full items-center justify-between gap-3 py-1.5 text-start hover:bg-slate-50">
-                    <span><span className="font-medium text-emerald-800 underline">{pickName(names(p), language)}</span>
-                      <span className="block text-sm text-slate-600">{pickName({ en: p.brand_name_en, ar: p.brand_name_ar }, language)}</span></span>
-                    <span className="text-end"><span className="font-medium">{money(p.sales)}</span><span className="block text-sm text-slate-600">{t('repBillsN').replace('{n}', String(p.bills))}</span></span>
+                <li key={p.branch_id} className="border-t border-ink-100 first:border-0">
+                  <button type="button" onClick={() => onPlace(p.branch_id)} className="flex min-h-11 w-full items-center justify-between gap-3 py-1.5 text-start hover:bg-ink-50">
+                    <span><span className="font-medium text-brand-800 underline">{pickName(names(p), language)}</span>
+                      <span className="block text-sm text-ink-600">{pickName({ en: p.brand_name_en, ar: p.brand_name_ar }, language)}</span></span>
+                    <span className="text-end"><span className="font-medium">{money(p.sales)}</span><span className="block text-sm text-ink-600">{t('repBillsN').replace('{n}', String(p.bills))}</span></span>
                   </button>
                 </li>
               ))}
@@ -187,12 +187,12 @@ function Tile({ label, now, before, show, big = false }: { label: string; now: n
   const change = Number(before) ? (Number(now) - Number(before)) / Number(before) * 100 : null
   const percent = change === null ? 0 : Math.round(change)
   return (
-    <div className={`rounded-xl p-3 ring-1 ring-slate-200 ${big ? 'col-span-2' : ''}`}>
-      <p className="text-sm text-slate-600">{label}</p>
+    <div className={`rounded-xl p-3 ring-1 ring-ink-200 ${big ? 'col-span-2' : ''}`}>
+      <p className="text-sm text-ink-600">{label}</p>
       <p className={`font-bold ${big ? 'text-3xl' : 'text-xl'}`}>{show(now)}</p>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-ink-600">
         {change === null ? t('reportNoBefore') : (
-          <>{percent === 0 ? t('reportNoChange') : <span dir="ltr" className="font-medium text-slate-800">{percent > 0 ? '▲ +' : '▼ −'}{Math.abs(percent)}%</span>} <span>({t('reportBefore').replace('{value}', show(before))})</span></>
+          <>{percent === 0 ? t('reportNoChange') : <span dir="ltr" className="font-medium text-ink-800">{percent > 0 ? '▲ +' : '▼ −'}{Math.abs(percent)}%</span>} <span>({t('reportBefore').replace('{value}', show(before))})</span></>
         )}
       </p>
     </div>
@@ -236,9 +236,9 @@ function Dishes({ dishes, currency }: { dishes: DishNumbers[]; currency: string 
         <Pills value={by} onChange={setBy} options={[['sales', t('repBySales')], ['quantity', t('repByQuantity')]]} />
       </div>
       <table className="w-full">
-        <thead><tr className="text-sm text-slate-600"><th scope="col" className="py-1 text-start font-normal">{t('repDish')}</th><th scope="col" className="text-end font-normal">{t('repQuantity')}</th><th scope="col" className="text-end font-normal">{t('repSales')}</th></tr></thead>
+        <thead><tr className="text-sm text-ink-600"><th scope="col" className="py-1 text-start font-normal">{t('repDish')}</th><th scope="col" className="text-end font-normal">{t('repQuantity')}</th><th scope="col" className="text-end font-normal">{t('repSales')}</th></tr></thead>
         <tbody>
-          {sorted.slice(0, DISHES_SHOWN).map((d) => <tr key={d.product_id} className="border-t border-slate-100"><th scope="row" className="py-1.5 text-start font-normal"><bdi>{pickName(names(d), language)}</bdi></th><td className="text-end">{d.quantity}</td><td className="text-end font-medium">{formatMoney(d.sales, currency)}</td></tr>)}
+          {sorted.slice(0, DISHES_SHOWN).map((d) => <tr key={d.product_id} className="border-t border-ink-100"><th scope="row" className="py-1.5 text-start font-normal"><bdi>{pickName(names(d), language)}</bdi></th><td className="text-end">{d.quantity}</td><td className="text-end font-medium">{formatMoney(d.sales, currency)}</td></tr>)}
         </tbody>
       </table>
     </Block>
@@ -277,14 +277,14 @@ function Block({ title, help, className, children }: { title: string; help?: str
     <section className={`break-inside-avoid ${className ?? ''}`}>
       <h3 className="mb-1 font-semibold">{title}</h3>
       {children}
-      {help && <p className="mt-1 text-sm text-slate-600">{help}</p>}
+      {help && <p className="mt-1 text-sm text-ink-600">{help}</p>}
     </section>
   )
 }
 function Lines({ rows, strong = false }: { rows: [string, string][]; strong?: boolean }) {
   return (
     <dl>
-      {rows.map(([label, v]) => <div key={label} className={`flex justify-between gap-3 border-t py-1.5 ${strong ? 'border-slate-400 font-semibold' : 'border-slate-100'}`}><dt>{label}</dt><dd className="shrink-0 text-end font-medium">{v}</dd></div>)}
+      {rows.map(([label, v]) => <div key={label} className={`flex justify-between gap-3 border-t py-1.5 ${strong ? 'border-ink-400 font-semibold' : 'border-ink-100'}`}><dt>{label}</dt><dd className="shrink-0 text-end font-medium">{v}</dd></div>)}
     </dl>
   )
 }

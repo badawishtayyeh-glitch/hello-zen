@@ -19,7 +19,7 @@ export function NameForm({ initial, onSave, onCancel }: {
     run(() => onSave({ nameEn, nameAr }))
   }
   return (
-    <form onSubmit={submit} className="my-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="my-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" maxLength={100} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />

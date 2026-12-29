@@ -42,7 +42,7 @@ export function OrderTaker({ supabase, branchId, title, askName, sendLabel, offl
   })
 
   if (failed && !menus) return <><BackButton onClick={onClose} /><Message kind="error">{t('somethingWentWrong')}</Message></>
-  if (!menus) return <p className="text-slate-500">{t('loading')}</p>
+  if (!menus) return <p className="text-ink-500">{t('loading')}</p>
   const menu = menus.find((m) => m.menu_id === menuId) ?? menus[0]
   if (!menu) return <><BackButton onClick={onClose} /><Message kind="info">{t('noMenuHere')}</Message></>
   const leave = () => { if (!basket.lines.length || window.confirm(basket.unsure ? t('confirmLeaveUnsure') : t('confirmLeaveBasket'))) onClose() }
@@ -63,7 +63,7 @@ export function OrderTaker({ supabase, branchId, title, askName, sendLabel, offl
             {s.items.map((i) => (
               <li key={i.product_id}>
                 <button type="button" disabled={i.sold_out || basket.locked} onClick={() => setChoosing(i)}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-3 text-start ring-1 ring-slate-300 hover:bg-emerald-50 disabled:bg-slate-100 disabled:text-slate-500">
+                  className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-3 text-start ring-1 ring-ink-300 hover:bg-brand-50 disabled:bg-ink-100 disabled:text-ink-500">
                   <span className="font-medium">{pickName(names(i), language)}</span>
                   <span className="shrink-0 text-sm">{i.sold_out ? t('soldOut') : formatMoney(i.price, menu.currency)}</span>
                 </button>
@@ -75,7 +75,7 @@ export function OrderTaker({ supabase, branchId, title, askName, sendLabel, offl
       {choosing && <DishForm key={choosing.product_id} item={choosing} currency={menu.currency} onClose={() => setChoosing(null)}
         onAdd={(o, n, q) => { basket.add(menu.menu_id, choosing, o, n, q); setChoosing(null) }} />}
       {basket.lines.length > 0 && (
-        <section className="sticky bottom-0 -mx-2 flex max-h-[65vh] flex-col rounded-t-2xl bg-white p-4 shadow-[0_-4px_16px_rgb(0_0_0/0.15)] ring-1 ring-slate-300" aria-label={t('basket')}>
+        <section className="sticky bottom-(--bar-bottom) z-10 -mx-2 flex max-h-[65vh] flex-col rounded-t-2xl bg-white p-4 shadow-[0_-4px_16px_rgb(0_0_0/0.15)] ring-1 ring-ink-300" aria-label={t('basket')}>
           <h3 className="mb-2 text-lg font-semibold">{t('basket')}</h3>
           <BasketView basket={basket} nameLabel={askName ? t('guestNameOptional') : undefined} sendLabel={sendLabel} />
         </section>

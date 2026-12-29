@@ -4,9 +4,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
-import { Button, Card, Message, Page } from '../components/ui.tsx'
+import { Button, Card, Message, Page, inputClass } from '../components/ui.tsx'
 import { pickName } from '../auth/workplaces.ts'
-import { ErrorLine, inputClass, Pills } from '../menu/ui.tsx'
+import { ErrorLine, Pills } from '../menu/ui.tsx'
 import { useAction } from '../menu/useAction.ts'
 import { pairScreen, screenDishes, screenMoveItems, screenSetSoldOut, screenWork } from '../orders/api.ts'
 import { KitchenBoard, type MoveItems } from '../orders/KitchenBoard.tsx'
@@ -36,14 +36,14 @@ function PairForm({ supabase, stopped, onPaired }: { supabase: SupabaseClient; s
   return (
     <Card title={t('connectScreen')}>
       {stopped && <Message kind="info">{t('screenDisconnected')}</Message>}
-      <p className="mb-4 text-slate-600">{t('connectScreenHelp')}</p>
+      <p className="mb-4 text-ink-600">{t('connectScreenHelp')}</p>
       <form onSubmit={submit}>
-        <label className="mb-4 block"><span className="mb-1 block text-sm font-medium text-slate-700">{t('pairingCode')}</span>
+        <label className="mb-4 block"><span className="mb-1 block text-sm font-medium text-ink-700">{t('pairingCode')}</span>
           <input dir="ltr" required autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12}
             className={`${inputClass} text-center text-2xl font-bold uppercase tracking-[0.25em]`} value={code} onChange={(e) => setCode(e.target.value)} />
         </label>
         <ErrorLine error={error} />
-        <Button type="submit" busy={busy}>{t('connect')}</Button>
+        <Button block type="submit" busy={busy}>{t('connect')}</Button>
       </form>
     </Card>
   )
@@ -77,7 +77,7 @@ function Connected({ supabase, screenKey, onStopped }: { supabase: SupabaseClien
   useEffect(() => { if (refused) onStopped() }, [refused, onStopped])
 
   const move: MoveItems = async (ids, from, to) => { try { await screenMoveItems(supabase, screenKey, ids, from, to) } finally { await refresh() } }
-  if (!data) return <div><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></div>
+  if (!data) return <div><ConnectionBar offline={offline} /><p className="text-ink-500">{t('loading')}</p></div>
   const place = [
     pickName({ en: data.branch_name_en, ar: data.branch_name_ar }, language),
     data.station_id ? pickName({ en: data.station_name_en, ar: data.station_name_ar }, language) : t('allStations'),

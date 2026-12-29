@@ -21,7 +21,7 @@ export function QrCards({ tables, codes, brand, onClose }: {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t('cardsPreview')} className="qr-sheet fixed inset-0 z-50 overflow-auto bg-slate-100 p-4 text-slate-900">
+    <div role="dialog" aria-modal="true" aria-label={t('cardsPreview')} className="qr-sheet fixed inset-0 z-50 overflow-auto bg-ink-100 p-4 text-ink-900">
       <div className="no-print mx-auto mb-4 max-w-3xl">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-xl font-bold">{t('cardsPreview')}</h2>
@@ -50,7 +50,7 @@ function QrCard({ table, code, brand }: { table: Place; code: string; brand: Bra
   const quiet = 4   // the empty border phones need around the code
   const brandNames = [...new Set([brand?.name_en, brand?.name_ar].filter(Boolean))]
   return (
-    <article className="qr-card flex flex-col items-center rounded-2xl border border-slate-300 bg-white p-5 text-center" data-table={table.name}>
+    <article className="qr-card flex flex-col items-center rounded-2xl border border-ink-300 bg-white p-5 text-center" data-table={table.name}>
       <p className="text-lg font-bold">{brandNames.map((n, i) => <span key={n}>{i > 0 && ' · '}<bdi>{n}</bdi></span>)}</p>
       <svg viewBox={`${-quiet} ${-quiet} ${size + 2 * quiet} ${size + 2 * quiet}`} className="my-1 w-52" shapeRendering="crispEdges" role="img" aria-label="QR">
         <rect x={-quiet} y={-quiet} width={size + 2 * quiet} height={size + 2 * quiet} fill="#fff" />
@@ -60,7 +60,7 @@ function QrCard({ table, code, brand }: { table: Place; code: string; brand: Bra
       <p lang="en" dir="ltr" className="text-base font-semibold">Scan to see the menu</p>
       <p dir="ltr" className="mt-2 text-3xl font-bold"><bdi>{table.name}</bdi></p>
       {isTestAddress && <p className="mt-1 text-xs font-bold tracking-widest text-red-700">{translations.en.testCard} · {translations.ar.testCard}</p>}
-      {isTestAddress && <a className="no-print mt-2 text-sm font-medium text-emerald-700 underline" href={tableAddress(code)} target="_blank" rel="noreferrer">{t('openAsGuest')}</a>}
+      {isTestAddress && <a className="no-print mt-2 text-sm font-medium text-brand-700 underline" href={tableAddress(code)} target="_blank" rel="noreferrer">{t('openAsGuest')}</a>}
     </article>
   )
 }

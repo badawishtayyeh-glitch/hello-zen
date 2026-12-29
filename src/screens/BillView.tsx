@@ -47,7 +47,7 @@ export function BillView({ supabase, branchId, billId, place, can, payRequests, 
   const action = useAction()
   const closeReceipt = useCallback(() => setPrinting(false), [])
   const back = <button type="button" className={`${greyButton} mb-3`} onClick={onBack}>{t('back')}</button>
-  if (!bill) return <>{back}<ConnectionBar offline={offline} />{error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-slate-500">{t('loading')}</p>}</>
+  if (!bill) return <>{back}<ConnectionBar offline={offline} />{error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-ink-500">{t('loading')}</p>}</>
 
   const unpaid = isUnpaid(bill)
   const mayTakeApart = (bill.status === 'open' && can('bills.manage')) || (bill.status === 'paying' && Number(bill.paid) === 0 && Number(bill.held) === 0 && can('payments.take'))
@@ -104,18 +104,18 @@ function BillContent({ bill, onRemoveDiscount }: { bill: BillDetails; onRemoveDi
   const orders = [...new Set(bill.lines.map((l) => l.order_no))]
   const nameOf = (id: string) => { const l = bill.lines.find((x) => x.order_item_id === id); return l ? pickName(names(l), language) : '' }
   return (
-    <section className="mb-4 rounded-xl ring-1 ring-slate-200">
+    <section className="mb-4 rounded-xl ring-1 ring-ink-200">
       {orders.map((no) => (
         <div key={no}>
-          <h3 className="bg-slate-50 px-3 py-2 font-semibold first:rounded-t-xl">{t('orderN').replace('{n}', String(no))}</h3>
-          <ul className="divide-y divide-slate-100">
+          <h3 className="bg-ink-50 px-3 py-2 font-semibold first:rounded-t-xl">{t('orderN').replace('{n}', String(no))}</h3>
+          <ul className="divide-y divide-ink-100">
             {bill.lines.filter((l) => l.order_no === no).map((l) => {
               const paid = bill.paid_items[l.order_item_id] ?? 0, back = bill.refunded_items[l.order_item_id] ?? 0
               return (
                 <li key={l.order_item_id} className="flex justify-between gap-3 px-3 py-2">
                   <div>
                     <p className="font-medium">{l.quantity} × {pickName(names(l), language)}</p>
-                    {l.options.length > 0 && <p className="text-sm text-slate-600">{l.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
+                    {l.options.length > 0 && <p className="text-sm text-ink-600">{l.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
                     {isUnpaid(bill) && paid > 0 && <p className="text-sm font-medium text-emerald-800">{t('paidPieces').replace('{n}', String(paid))}</p>}
                     {back > 0 && <p className="text-sm font-medium text-red-800">{t('refundedPieces').replace('{n}', String(back))}</p>}
                   </div>
@@ -126,9 +126,9 @@ function BillContent({ bill, onRemoveDiscount }: { bill: BillDetails; onRemoveDi
           </ul>
         </div>
       ))}
-      <dl className="border-t border-slate-200 p-3">
+      <dl className="border-t border-ink-200 p-3">
         {bill.discounts.map((d) => (
-          <div key={d.id} className="flex items-center justify-between gap-2 text-sm text-slate-700">
+          <div key={d.id} className="flex items-center justify-between gap-2 text-sm text-ink-700">
             <dt>{t('discount')} {d.kind === 'percent' ? `${Number(d.value)}%` : money(d.value)}{d.order_item_id && <> · {nameOf(d.order_item_id)}</>} · <bdi>{d.reason}</bdi></dt>
             {onRemoveDiscount && <dd><button type="button" className={redButton} onClick={() => onRemoveDiscount(d.id)}>{t('removeDiscount')}</button></dd>}
           </div>
@@ -152,10 +152,10 @@ function Payments({ supabase, branchId, bill, canUndo, refresh }: { supabase: Su
   return (
     <section className="mb-4">
       <h3 className="mb-2 text-lg font-semibold">{t('payments')}</h3>
-      <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+      <ul className="divide-y divide-ink-100 rounded-xl ring-1 ring-ink-200">
         {bill.payments.map((p) => (
           <li key={p.id} className="p-3">
-            <div className={`flex items-start justify-between gap-3 ${p.status === 'undone' ? 'text-slate-500 line-through' : ''}`}>
+            <div className={`flex items-start justify-between gap-3 ${p.status === 'undone' ? 'text-ink-500 line-through' : ''}`}>
               <div>
                 <p className="font-medium">{t(`method_${p.method}`)}{p.reference && <> · <bdi>{p.reference}</bdi></>}</p>
                 <p className="text-sm">{formatTime(p.created_at, language)}</p>
@@ -164,8 +164,8 @@ function Payments({ supabase, branchId, bill, canUndo, refresh }: { supabase: Su
               </div>
               <p className="font-semibold">{money(p.amount)}</p>
             </div>
-            {p.status === 'undone' && <p className="text-sm text-slate-600">{t('undone')}</p>}
-            {p.status === 'succeeded' && canUndo(p) && undoing !== p.id && <button type="button" className={`${redButton} mt-2`} onClick={() => setUndoing(p.id)}>{t('undoPayment')}</button>}
+            {p.status === 'undone' && <p className="text-sm text-ink-600">{t('undone')}</p>}
+            {p.status === 'succeeded' && canUndo(p) && undoing !== p.id && <button type="button" className={`${redButton} -ms-3 mt-1`} onClick={() => setUndoing(p.id)}>{t('undoPayment')}</button>}
             {undoing === p.id && canUndo(p) && p.status === 'succeeded' && (
               <ReasonForm help={t(p.method === 'online' ? 'undoOnlineHelp' : 'undoPaymentHelp')} reasonLabel={t('reasonNeeded')} submitLabel={t('undoPayment')} onCancel={() => setUndoing(null)}
                 onSubmit={async (reason) => { try { await undoPayment(supabase, p.id, reason); if (p.method === 'online') await doOnlineWork(supabase, branchId); setUndoing(null) } finally { await refresh() } }} />
@@ -197,14 +197,14 @@ function DiscountForm({ supabase, bill, refresh, onClose }: { supabase: Supabase
   const [invalid, setInvalid] = useState(false)
   const { error, busy, run } = useAction()
   return (
-    <form className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200" aria-label={t('giveDiscount')} onSubmit={(e) => {
+    <form className="rounded-xl bg-ink-50 p-4 ring-1 ring-ink-200" aria-label={t('giveDiscount')} onSubmit={(e) => {
       e.preventDefault()
       const v = parseAmount(value)
       setInvalid(!v)
       if (v) run(async () => { try { await giveDiscount(supabase, bill.id, { kind, value: v, reason: reason.trim(), itemId }); onClose() } finally { await refresh() } })
     }}>
       <h3 className="mb-2 text-lg font-semibold">{t('giveDiscount')}</h3>
-      <p className="mb-3 text-sm text-slate-700">{t('discountHelp')} {bill.discount_limit !== null && t('discountLimit').replace('{n}', String(Number(bill.discount_limit)))}</p>
+      <p className="mb-3 text-sm text-ink-700">{t('discountHelp')} {bill.discount_limit !== null && t('discountLimit').replace('{n}', String(Number(bill.discount_limit)))}</p>
       <Select label={t('discountOn')} value={itemId} onChange={(e) => setItemId(e.target.value)}>
         <option value="">{t('wholeBill')}</option>
         {bill.lines.map((l) => <option key={l.order_item_id} value={l.order_item_id}>{l.quantity} × {pickName(names(l), language)}</option>)}

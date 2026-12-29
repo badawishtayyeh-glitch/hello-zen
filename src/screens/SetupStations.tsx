@@ -2,11 +2,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
-import { Message } from '../components/ui.tsx'
+import { Message, inputClass } from '../components/ui.tsx'
 import { pickName } from '../auth/workplaces.ts'
 import type { Branch } from '../org/api.ts'
 import { greenButton, greyButton, redButton } from '../org/view.ts'
-import { ErrorLine, inputClass } from '../menu/ui.tsx'
+import { ErrorLine } from '../menu/ui.tsx'
 import { useAction } from '../menu/useAction.ts'
 import {
   archiveSetupRow, copyStations, loadStations, makeMainStation, names, saveStation, setRoute,
@@ -37,12 +37,12 @@ export function SetupStations({ supabase, at, sisters, canEdit, canPairScreens }
   }, [supabase, customerId, brandId, branchId, version])
 
   if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data) return <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return <p className="text-ink-500">{t('loading')}</p>
   // Copying is only offered to a branch nobody has set up yet.
   const untouched = data.stations.length === 1 && data.routes.length === 0
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('stationsHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('stationsHelp')}</p>
       {canEdit && !adding && <button type="button" className={`${greenButton} mb-3`} onClick={() => setAdding(true)}>+ {t('addStation')}</button>}
       {adding && <NameForm onCancel={() => setAdding(false)}
         onSave={async (v) => { await saveStation(supabase, at, null, v, data.stations.length); setAdding(false); reload() }} />}
@@ -50,8 +50,8 @@ export function SetupStations({ supabase, at, sisters, canEdit, canPairScreens }
         {data.stations.map((s) => <StationRow key={s.id} supabase={supabase} at={at} station={s} canEdit={canEdit} onChanged={reload} />)}
       </ul>
       {canEdit && untouched && sisters.length > 0 && (
-        <div className="mb-4 rounded-xl bg-slate-50 p-4">
-          <label className="block text-sm font-medium text-slate-700">{t('copyFromBranch')}
+        <div className="mb-4 rounded-xl bg-ink-50 p-4">
+          <label className="block text-sm font-medium text-ink-700">{t('copyFromBranch')}
             <select className={`${inputClass} mt-1`} value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
               <option value="">{t('chooseOne')}</option>
               {sisters.map((b) => <option key={b.id} value={b.id}>{pickName({ en: b.name_en, ar: b.name_ar }, language)}</option>)}
@@ -63,7 +63,7 @@ export function SetupStations({ supabase, at, sisters, canEdit, canPairScreens }
         </div>
       )}
       <h3 className="mb-1 text-lg font-semibold">{t('whereDishesGo')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('routesHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('routesHelp')}</p>
       {data.categories.length === 0
         ? <Message kind="info">{t('noCategoriesYet')}</Message>
         : (
@@ -81,11 +81,11 @@ function StationRow({ supabase, at, station, canEdit, onChanged }: { supabase: S
   const [editing, setEditing] = useState(false)
   const { error, busy, run } = useAction()
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           {pickName(names(station), language)}{' '}
-          {station.is_main && <span className="ms-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-900">{t('mainStation')}</span>}
+          {station.is_main && <span className="ms-2 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-900">{t('mainStation')}</span>}
         </p>
         {canEdit && !editing && (
           <div className="flex flex-wrap gap-2">
@@ -125,12 +125,12 @@ function CategoryRow({ supabase, at, data, category, canEdit, onChanged }: {
     </select>
   )
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium">{label}</p>
           {products.length > 0 && (
-            <button type="button" aria-expanded={open} className="text-sm font-medium text-emerald-700 hover:underline" onClick={() => setOpen(!open)}>
+            <button type="button" aria-expanded={open} className="text-sm font-medium text-brand-700 hover:underline" onClick={() => setOpen(!open)}>
               {t('showDishes')} ({products.length}){exceptions > 0 && ` · ${t('exceptionsN').replace('{n}', String(exceptions))}`}
             </button>
           )}
@@ -140,7 +140,7 @@ function CategoryRow({ supabase, at, data, category, canEdit, onChanged }: {
       </div>
       <ErrorLine error={error} />
       {open && (
-        <ul className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
+        <ul className="mt-3 flex flex-col gap-2 border-t border-ink-100 pt-3">
           {products.map((p) => {
             const own = ruleOf(p.id)
             const name = pickName(names(p), language)

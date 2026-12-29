@@ -150,11 +150,11 @@ export function OrgHistory({ supabase, customerId }: { supabase: SupabaseClient;
   }
 
   if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!entries || !lookups) return <p className="text-slate-500">{t('loading')}</p>
+  if (!entries || !lookups) return <p className="text-ink-500">{t('loading')}</p>
 
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('historyHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('historyHelp')}</p>
       {entries.length === 0
         ? <Message kind="info">{t('noHistory')}</Message>
         : (
@@ -165,14 +165,14 @@ export function OrgHistory({ supabase, customerId }: { supabase: SupabaseClient;
               const about = subject(e, lookups, t, language)
               const lines = changes(e, lookups, t, language)
               return (
-                <li key={e.id} className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+                <li key={e.id} className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <p className="font-medium">{label}{about && <span className="font-normal text-slate-700">: <bdi>{about}</bdi></span>}</p>
-                    <time className="text-sm text-slate-500" dateTime={e.occurred_at}>{when(e.occurred_at, language)}</time>
+                    <p className="font-medium">{label}{about && <span className="font-normal text-ink-700">: <bdi>{about}</bdi></span>}</p>
+                    <time className="text-sm text-ink-500" dateTime={e.occurred_at}>{when(e.occurred_at, language)}</time>
                   </div>
-                  <p className="text-sm text-slate-500"><bdi>{who(e, lookups, t, language)}</bdi></p>
+                  <p className="text-sm text-ink-500"><bdi>{who(e, lookups, t, language)}</bdi></p>
                   {lines.length > 0 && (
-                    <ul className="mt-1 text-sm text-slate-600">
+                    <ul className="mt-1 text-sm text-ink-600">
                       {lines.map((x) => <li key={x}><bdi>{x}</bdi></li>)}
                     </ul>
                   )}

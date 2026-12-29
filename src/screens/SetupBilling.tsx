@@ -27,7 +27,7 @@ export function SetupBilling({ supabase, brandId, currency, canEdit }: { supabas
   const change = (v: Partial<typeof form>) => { setSaved(false); setForm({ ...form, ...v }) }
   const steps = [...new Set([...STEPS, Number(form.rounding)])].sort((a, b) => a - b)
   return (
-    <form className="mt-6 rounded-xl p-4 ring-1 ring-slate-200" aria-label={t('billingRules')} onSubmit={(e) => {
+    <form className="mt-6 rounded-xl p-4 ring-1 ring-ink-200" aria-label={t('billingRules')} onSubmit={(e) => {
       e.preventDefault()
       const cashier = parsePercent(form.cashier), manager = parsePercent(form.manager)
       setSaved(false)
@@ -38,7 +38,7 @@ export function SetupBilling({ supabase, brandId, currency, canEdit }: { supabas
       })
     }}>
       <h3 className="font-semibold">{t('billingRules')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('billingRulesHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('billingRulesHelp')}</p>
       <Field label={t('cashierLimit')} value={form.cashier} inputMode="decimal" dir="ltr" required disabled={!canEdit} onChange={(e) => change({ cashier: e.target.value })} />
       <Field label={t('managerLimit')} value={form.manager} inputMode="decimal" dir="ltr" required disabled={!canEdit} onChange={(e) => change({ manager: e.target.value })} />
       <Select label={t('roundCashTo')} value={form.rounding} disabled={!canEdit} onChange={(e) => change({ rounding: e.target.value })}>

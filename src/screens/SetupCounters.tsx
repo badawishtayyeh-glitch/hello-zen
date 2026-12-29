@@ -30,10 +30,10 @@ export function SetupCounters({ supabase, at, brand, canEdit }: { supabase: Supa
   }, [supabase, branchId, canEdit, version])
 
   if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data) return <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return <p className="text-ink-500">{t('loading')}</p>
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('countersHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('countersHelp')}</p>
       {canEdit && !adding && <button type="button" className={`${greenButton} mb-3`} onClick={() => setAdding(true)}>+ {t('addCounter')}</button>}
       {adding && <CounterForm onCancel={() => setAdding(false)} onSave={async (name) => { await addCounter(supabase, at, name); setAdding(false); reload() }} />}
       {data.counters.length === 0 && !adding && <Message kind="info">{t('noCountersYet')}</Message>}
@@ -56,7 +56,7 @@ function CounterForm({ initial = '', onSave, onCancel }: { initial?: string; onS
     run(() => onSave(clean))
   }
   return (
-    <form onSubmit={submit} className="my-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="my-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <Field label={t('counterName')} maxLength={20} value={name} onChange={(e) => setName(e.target.value)} />
       <div className="flex gap-3">
@@ -76,7 +76,7 @@ function CounterRow({ supabase, counter, canEdit, onChanged, onPrint }: {
   const { error, busy, run } = useAction()
   const ask = (key: 'confirmArchiveCounter' | 'confirmReplaceCounterQr') => window.confirm(t(key).replace('{name}', counter.name))
   return (
-    <li className={`rounded-lg p-3 ring-1 ring-slate-200 ${counter.is_in_use ? 'bg-white' : 'bg-slate-50'}`}>
+    <li className={`rounded-lg p-3 ring-1 ring-ink-200 ${counter.is_in_use ? 'bg-white' : 'bg-ink-50'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium"><bdi>{counter.name}</bdi>{!counter.is_in_use && <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{t('outOfUse')}</span>}</p>
         {canEdit && !editing && (

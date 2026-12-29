@@ -57,9 +57,9 @@ export function Downloads({ supabase, customerId, place, report }: { supabase: S
     }
   }
   return (
-    <section className="no-print mt-8 rounded-xl bg-slate-50 p-4" aria-label={t('repDownloads')}>
+    <section className="no-print mt-8 rounded-xl bg-ink-50 p-4" aria-label={t('repDownloads')}>
       <h3 className="font-semibold">{t('repDownloads')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('repDownloadsHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('repDownloadsHelp')}</p>
       <div className="flex flex-wrap gap-2">
         {LISTS.map((x) => (
           <button key={x} type="button" disabled={busy} className={`${greenButton} min-h-10 bg-white disabled:opacity-60`} onClick={() => run(async () => { try { await make(x) } finally { setNow(null) } })}>

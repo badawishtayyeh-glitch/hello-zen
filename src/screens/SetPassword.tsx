@@ -36,8 +36,8 @@ export function SetPassword({ supabase, reason, onDone }:
           value={password} onChange={(e) => setPassword(e.target.value)} />
         <Field label={t('confirmPassword')} type="password" autoComplete="new-password" required dir="ltr"
           value={repeat} onChange={(e) => setRepeat(e.target.value)} />
-        <p className="-mt-2 mb-4 text-xs text-slate-500">{t('passwordRules')}</p>
-        <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('savePassword')}</Button>
+        <p className="-mt-2 mb-4 text-xs text-ink-500">{t('passwordRules')}</p>
+        <Button block type="submit" busy={busy} busyLabel={t('saving')}>{t('savePassword')}</Button>
       </form>
     </Card>
   )

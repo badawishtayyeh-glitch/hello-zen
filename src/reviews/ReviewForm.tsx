@@ -54,7 +54,7 @@ export function ReviewForm({ supabase, reviewer, page, onChange }: { supabase: S
         <legend className="text-lg font-semibold">{t('reviewAsk')}</legend>
         <div className="my-2 flex justify-center gap-1">
           {STARS.map((n) => (
-            <label key={n} className="cursor-pointer rounded-lg p-1 has-focus-visible:ring-2 has-focus-visible:ring-emerald-600">
+            <label key={n} className="cursor-pointer rounded-lg p-1 has-focus-visible:ring-2 has-focus-visible:ring-brand-600">
               <input type="radio" name="stars" value={n} checked={stars === n} onChange={() => setStars(n)} className="sr-only" aria-label={t(`stars_${n}`)} />
               <Star on={n <= stars} className="h-11 w-11" />
             </label>
@@ -65,20 +65,20 @@ export function ReviewForm({ supabase, reviewer, page, onChange }: { supabase: S
         <>
           <p className="mb-3 text-center font-medium">{t(`stars_${stars as 1}`)}</p>
           <fieldset className="mb-4">
-            <legend className="mb-2 text-sm font-medium text-slate-700">{t('reviewTopics')}</legend>
+            <legend className="mb-2 text-sm font-medium text-ink-700">{t('reviewTopics')}</legend>
             <div className="flex flex-wrap gap-2">
               {TOPICS.map((x) => {
                 const on = topics.includes(x)
                 return (
                   <button key={x} type="button" aria-pressed={on} onClick={() => setTopics(on ? topics.filter((y) => y !== x) : [...topics, x])}
-                    className={`min-h-11 rounded-full px-4 font-medium ring-1 ${on ? 'bg-emerald-700 text-white ring-emerald-700' : 'bg-white text-slate-700 ring-slate-300'}`}>{t(`topic_${x}`)}</button>
+                    className={`min-h-11 rounded-full px-4 font-medium ring-1 ${on ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink-700 ring-ink-300'}`}>{t(`topic_${x}`)}</button>
                 )
               })}
             </div>
           </fieldset>
           <TextArea label={t('reviewComment')} rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
-          <p className="mb-3 text-sm text-slate-600">{t('reviewWhoSees')}</p>
-          <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('reviewSend')}</Button>
+          <p className="mb-3 text-sm text-ink-600">{t('reviewWhoSees')}</p>
+          <Button block type="submit" busy={busy} busyLabel={t('saving')}>{t('reviewSend')}</Button>
           <ErrorLine error={error} />
         </>
       )}
@@ -95,22 +95,22 @@ function Thanks({ supabase, reviewer, page, onChange }: { supabase: SupabaseClie
       <h2 className="text-lg font-semibold" role="status">{t('reviewThanks')}</h2>
       {page.links.length > 0 && (
         <>
-          <p className="mb-2 text-slate-600">{t('reviewPublic')}</p>
+          <p className="mb-2 text-ink-600">{t('reviewPublic')}</p>
           <ul className="mb-2 flex flex-col gap-2">
             {page.links.map((l) => (
               <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"
-                className="flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold text-emerald-800 ring-1 ring-emerald-600"><bdi>{l.name}</bdi></a></li>
+                className="flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold text-brand-800 ring-1 ring-brand-600"><bdi>{l.name}</bdi></a></li>
             ))}
           </ul>
         </>
       )}
       {page.call === 'asked' && <Message kind="success">{t('reviewCallAsked')}</Message>}
       {page.call === 'offered' && (
-        <form className="mt-4 border-t border-slate-200 pt-4" onSubmit={(e) => { e.preventDefault(); run(async () => onChange(await leavePhone(supabase, reviewer, phone))) }}>
+        <form className="mt-4 border-t border-ink-200 pt-4" onSubmit={(e) => { e.preventDefault(); run(async () => onChange(await leavePhone(supabase, reviewer, phone))) }}>
           <h3 className="font-semibold">{t('reviewCallTitle')}</h3>
-          <p className="mb-3 text-sm text-slate-600">{t('reviewCallHelp')}</p>
+          <p className="mb-3 text-sm text-ink-600">{t('reviewCallHelp')}</p>
           <Field label={t('reviewCallPhone')} type="tel" dir="ltr" autoComplete="tel" required maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <Button type="submit" variant="secondary" busy={busy}>{t('reviewCallSend')}</Button>
+          <Button block type="submit" variant="secondary" busy={busy}>{t('reviewCallSend')}</Button>
           <ErrorLine error={error} />
         </form>
       )}
@@ -120,7 +120,7 @@ function Thanks({ supabase, reviewer, page, onChange }: { supabase: SupabaseClie
 
 export function Star({ on, className }: { on: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={`${on ? 'fill-amber-400 stroke-amber-600' : 'fill-white stroke-slate-400'} ${className ?? ''}`} strokeWidth="1.3" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`${on ? 'fill-amber-400 stroke-amber-600' : 'fill-white stroke-ink-400'} ${className ?? ''}`} strokeWidth="1.3" strokeLinejoin="round">
       <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" />
     </svg>
   )

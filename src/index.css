@@ -1,10 +1,63 @@
 /* Loads Tailwind CSS: lets us style things with short class names like "text-center". */
 @import 'tailwindcss';
+/* One font that has both Arabic and English letters. It is part of the app, so
+   nothing is asked from another company's server. */
+@import '@fontsource-variable/readex-pro/wght.css';
 
-body {
-  margin: 0;
-  font-family: system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
+/* The look of the app. Change a value here and every screen follows.
+     brand  what a person can press, and the side menu
+     ink    text, lines and quiet backgrounds
+     brass  the small accent in the logo and the menu
+   Other colours always mean a state, together with a word: emerald = ready or
+   done, sky = new, amber = waiting, violet = paying, red = problem. */
+@theme {
+  --font-sans: 'Readex Pro Variable', system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
+
+  --color-brand-50: #edf7f5;
+  --color-brand-100: #d3ebe6;
+  --color-brand-200: #a6d6cd;
+  --color-brand-300: #6fb9ad;
+  --color-brand-400: #3c978a;
+  --color-brand-500: #1f7b6f;
+  --color-brand-600: #14635a;
+  --color-brand-700: #0f5049;
+  --color-brand-800: #0d3f3a;
+  --color-brand-900: #0b302d;
+  --color-brand-950: #07211f;
+
+  --color-ink-50: #f5f8f7;
+  --color-ink-100: #eaf0ee;
+  --color-ink-200: #d9e2df;
+  --color-ink-300: #bccac5;
+  --color-ink-400: #84958f;
+  --color-ink-500: #5a6b65;
+  --color-ink-600: #465650;
+  --color-ink-700: #33413c;
+  --color-ink-800: #1f2b27;
+  --color-ink-900: #111b18;
+
+  --color-brass: #e6b450;
 }
+
+/* Heights of the bars that a phone shows at the top and bottom of a staff
+   screen, so that other sticky things stay clear of them. Zero elsewhere. */
+:root { --bar-top: 0px; --bar-bottom: 0px; }
+@media (width < 64rem) {
+  :root:has(.app-shell) { --bar-top: 3.5rem; --bar-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
+
+@layer base {
+  /* Figures of the same width, so that amounts line up. */
+  body { font-weight: 350; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), summary, select, label:has(input:is([type='checkbox'], [type='radio'], [type='file'])) { cursor: pointer; }
+  button { transition: background-color 150ms, color 150ms, box-shadow 150ms; }
+  :focus-visible { outline: 3px solid var(--color-brand-400); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+}
+
+/* A row that scrolls sideways without a scroll bar in the way. */
+@utility scroll-row { overflow-x: auto; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
 /* Printing QR cards or a kitchen ticket: print only that, never cut a card in half. */
 /* Shown on paper only. */
@@ -18,7 +71,7 @@ body {
   @page { margin: 10mm; }
   body:has(.qr-sheet) > #root,
   body:has(.ticket-sheet) > #root,
-  .no-print { display: none; }
+  .no-print { display: none !important; }
   .ticket-sheet { position: static; overflow: visible; padding: 0; }
   .qr-sheet { position: static; overflow: visible; background: none; padding: 0; }
   .qr-grid { display: grid; max-width: none; grid-template-columns: 1fr 1fr; gap: 6mm; }

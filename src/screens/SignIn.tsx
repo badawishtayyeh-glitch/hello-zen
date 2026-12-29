@@ -32,11 +32,11 @@ export function SignIn({ supabase, onForgot }: { supabase: SupabaseClient; onFor
           value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label={t('password')} type="password" autoComplete="current-password" required dir="ltr"
           value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Button type="submit" busy={busy} busyLabel={t('signingIn')}>{t('signIn')}</Button>
+        <Button block type="submit" busy={busy} busyLabel={t('signingIn')}>{t('signIn')}</Button>
       </form>
       <div className="mt-4 flex flex-col items-center gap-3">
         <LinkButton onClick={onForgot}>{t('forgotPassword')}</LinkButton>
-        <p className="text-center text-xs text-slate-500">{t('inviteOnly')}</p>
+        <p className="text-center text-xs text-ink-500">{t('inviteOnly')}</p>
       </div>
     </Card>
   )

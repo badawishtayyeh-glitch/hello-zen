@@ -8,7 +8,9 @@ export function errorKey(err: unknown): TranslationKey {
   return 'somethingWentWrong'
 }
 
-export const smallButton = 'rounded-full border px-3 py-1 text-sm font-medium'
-export const greenButton = `${smallButton} border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white`
-export const greyButton = `${smallButton} border-slate-300 text-slate-700 hover:bg-slate-50`
-export const redButton = `${smallButton} border-red-200 text-red-700 hover:bg-red-50`
+// Touch screens get taller ones.
+const smallButton = 'inline-flex min-h-9 items-center justify-center rounded-lg px-3 text-sm font-medium ring-1 ring-inset disabled:opacity-60 pointer-coarse:min-h-11'
+export const greenButton = `${smallButton} bg-brand-50 text-brand-800 ring-brand-200 hover:bg-brand-100`
+export const greyButton = `${smallButton} bg-white text-ink-700 ring-ink-300 hover:bg-ink-50`
+// Quiet until pointed at: it should not be the loudest thing on a list.
+export const redButton = `${smallButton} text-red-700 ring-transparent hover:bg-red-50 hover:ring-red-200`

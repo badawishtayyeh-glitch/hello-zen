@@ -58,25 +58,25 @@ function List({ supabase, customerId, branchId, onlyCases, org, myUserId, onCase
     load(null).then((d) => { if (!cancelled) show(d) }).catch((err) => { console.error(err); if (!cancelled) setError('somethingWentWrong') })
     return () => { cancelled = true }
   }, [load, show, setError])
-  if (!data) return error ? <ErrorLine error={error} /> : <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return error ? <ErrorLine error={error} /> : <p className="text-ink-500">{t('loading')}</p>
   // After work on a case the list starts from the top again.
   const refresh = async () => show(await load(null))
   return (
     <>
       {!onlyCases && data.count > 0 && <Summary data={data} />}
-      {!data.reviews.length && <p className="rounded-xl bg-slate-50 p-6 text-center text-slate-600">{t(onlyCases ? 'reviewNoCases' : 'reviewNone')}</p>}
+      {!data.reviews.length && <p className="rounded-xl bg-ink-50 p-6 text-center text-ink-600">{t(onlyCases ? 'reviewNoCases' : 'reviewNone')}</p>}
       <ul className="flex flex-col gap-3">
         {data.reviews.map((r) => (
-          <li key={r.id} className={`rounded-xl p-4 ring-1 ${r.case?.is_late ? 'ring-red-300' : 'ring-slate-200'}`}>
+          <li key={r.id} className={`rounded-xl p-4 ring-1 ${r.case?.is_late ? 'ring-red-300' : 'ring-ink-200'}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Stars n={r.stars} />
-              <time className="text-sm text-slate-500" dateTime={r.created_at}>{formatTime(r.created_at, language)}</time>
+              <time className="text-sm text-ink-500" dateTime={r.created_at}>{formatTime(r.created_at, language)}</time>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-ink-600">
               {[org.branches.length > 1 && pickName(names(org.branches.find((b) => b.id === r.branch_id) ?? { name_en: null, name_ar: null }), language),
                 r.bill_no !== null && t('billN').replace('{n}', String(r.bill_no)), r.from_receipt && t('reviewFromReceipt')].filter(Boolean).join(' · ')}
             </p>
-            {r.topics.length > 0 && <p className="mt-2 flex flex-wrap gap-1">{r.topics.map((x) => <span key={x} className="rounded-full bg-slate-100 px-2 py-0.5 text-sm">{t(`topic_${x}`)}</span>)}</p>}
+            {r.topics.length > 0 && <p className="mt-2 flex flex-wrap gap-1">{r.topics.map((x) => <span key={x} className="rounded-full bg-ink-100 px-2 py-0.5 text-sm">{t(`topic_${x}`)}</span>)}</p>}
             {r.comment && <p dir="auto" className="mt-2 whitespace-pre-line break-words">{r.comment}</p>}
             {r.case && <CasePart supabase={supabase} review={r} c={r.case} myUserId={myUserId} refresh={refresh} />}
           </li>
@@ -103,18 +103,18 @@ function Stars({ n }: { n: number }) {
 function Summary({ data }: { data: ReviewList }) {
   const { t } = useLanguage()
   return (
-    <section className="mb-4 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl bg-slate-50 p-4" aria-label={t('review30Days')}>
+    <section className="mb-4 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl bg-ink-50 p-4" aria-label={t('review30Days')}>
       <div>
         <p className="text-3xl font-bold">{Number(data.average).toFixed(1)}</p>
-        <p className="text-sm text-slate-600">{t('reviewCount').replace('{n}', String(data.count))}</p>
-        <p className="text-sm text-slate-600">{t('review30Days')}</p>
+        <p className="text-sm text-ink-600">{t('reviewCount').replace('{n}', String(data.count))}</p>
+        <p className="text-sm text-ink-600">{t('review30Days')}</p>
       </div>
       <dl className="min-w-48 flex-1 text-sm">
         {[...STARS].reverse().map((n) => (
           <div key={n} className="flex items-center gap-2">
             <dt className="flex w-9 shrink-0 items-center gap-1">{n}<Star on className="h-4 w-4" /></dt>
             <dd className="flex flex-1 items-center gap-2">
-              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-amber-400" style={{ width: `${data.by_stars[n] / data.count * 100}%` }} /></span>
+              <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink-200"><span className="block h-full rounded-full bg-amber-400" style={{ width: `${data.by_stars[n] / data.count * 100}%` }} /></span>
               <span className="w-8 text-end">{data.by_stars[n]}</span>
             </dd>
           </div>
@@ -134,22 +134,22 @@ function CasePart({ supabase, review, c, myUserId, refresh }: { supabase: Supaba
   const act = (fn: () => Promise<void>) => run(async () => { try { await fn(); setWriting(null); setText('') } finally { await refresh() } })
   const style = { open: 'bg-amber-100 text-amber-900', taken: 'bg-sky-100 text-sky-900', closed: 'bg-emerald-100 text-emerald-900' }[c.status]
   return (
-    <section className="mt-3 border-t border-slate-200 pt-3" aria-label={t('reviewCase')}>
+    <section className="mt-3 border-t border-ink-200 pt-3" aria-label={t('reviewCase')}>
       <p className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full px-2 py-0.5 text-sm font-medium ${style}`}>{t(`case_${c.status}`)}</span>
-        {c.status === 'taken' && <span className="text-sm text-slate-600"><bdi>{name(c.taken_by)}</bdi></span>}
-        {c.status === 'closed' && <span className="text-sm text-slate-600"><bdi>{name(c.closed_by)}</bdi> · {formatTime(c.closed_at!, language)}</span>}
+        {c.status === 'taken' && <span className="text-sm text-ink-600"><bdi>{name(c.taken_by)}</bdi></span>}
+        {c.status === 'closed' && <span className="text-sm text-ink-600"><bdi>{name(c.closed_by)}</bdi> · {formatTime(c.closed_at!, language)}</span>}
         {c.is_late && <span className="text-sm font-semibold text-red-700">{t('caseLate')}</span>}
       </p>
-      {c.phone && <p className="mt-2">{t('caseWantsCall')} <a href={`tel:${c.phone}`} dir="ltr" className="font-semibold text-emerald-700 underline">{c.phone}</a></p>}
+      {c.phone && <p className="mt-2">{t('caseWantsCall')} <a href={`tel:${c.phone}`} dir="ltr" className="font-semibold text-brand-700 underline">{c.phone}</a></p>}
       {c.call_asked && !c.phone && c.status !== 'closed' && <p className="mt-2">{t('caseWantsCallHidden')}</p>}
       {c.notes.length > 0 && (
         <ul className="mt-2 flex flex-col gap-2">
           {c.notes.map((n) => (
-            <li key={n.id} className="rounded-lg bg-slate-50 p-2 text-sm">
+            <li key={n.id} className="rounded-lg bg-ink-50 p-2 text-sm">
               {n.is_outcome && <span className="font-semibold">{t('caseOutcome')} </span>}
               <span dir="auto" className="whitespace-pre-line break-words">{n.note}</span>
-              <span className="block text-slate-500"><bdi>{name(n.by)}</bdi> · {formatTime(n.created_at, language)}</span>
+              <span className="block text-ink-500"><bdi>{name(n.by)}</bdi> · {formatTime(n.created_at, language)}</span>
             </li>
           ))}
         </ul>

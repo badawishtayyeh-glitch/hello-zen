@@ -49,7 +49,7 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
       <BranchPicker branches={org.branches} brands={org.brands} value={branchId}
         onChange={(id) => { setTimeZone(null); setBranchId(id) }} />
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
-      {!timeZone && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {!timeZone && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {timeZone && (
         // The key starts every part afresh when another branch is chosen.
         <div key={branchId}>
@@ -57,7 +57,7 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
           <Pills value={part} onChange={setPart} options={[
             ['tables', t('setupTables')], ['counters', t('setupCounters')], ['stations', t('setupStations')], ['hours', t('setupHours')], ['charges', t('setupCharges')],
           ]} />
-          {!mayEdit[part] && part !== 'charges' && <p className="mb-3 text-sm text-slate-500">{t('viewOnlySetup')}</p>}
+          {!mayEdit[part] && part !== 'charges' && <p className="mb-3 text-sm text-ink-500">{t('viewOnlySetup')}</p>}
           {part === 'tables' && <SetupTables supabase={supabase} at={at} brand={org.brands.find((b) => b.id === branch.brand_id)} canEdit={mayEdit.tables} onChanged={changed} />}
           {part === 'counters' && <SetupCounters supabase={supabase} at={at} brand={org.brands.find((b) => b.id === branch.brand_id)} canEdit={mayEdit.counters} />}
           {part === 'stations' && (
@@ -74,7 +74,7 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
 }
 
 const statusStyle = {
-  off: 'bg-slate-200 text-slate-700', paused: 'bg-amber-100 text-amber-900', closed: 'bg-slate-200 text-slate-700',
+  off: 'bg-ink-200 text-ink-700', paused: 'bg-amber-100 text-amber-900', closed: 'bg-ink-200 text-ink-700',
   last_order_passed: 'bg-amber-100 text-amber-900', open: 'bg-emerald-100 text-emerald-900',
 }
 
@@ -106,7 +106,7 @@ function OrderingCard({ supabase, branchId, timeZone, canSwitch, version, onChan
   const missing = [!data.hasTables && t('setupTables'), !data.hasHours && t('setupHours'), !data.hasRates && t('setupCharges')].filter(Boolean)
   const on = data.status !== 'off'
   return (
-    <section className="mb-5 rounded-xl p-4 ring-1 ring-slate-200" aria-label={t('qrOrdering')}>
+    <section className="mb-5 rounded-xl p-4 ring-1 ring-ink-200" aria-label={t('qrOrdering')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">
           {t('qrOrdering')}{' '}
@@ -122,7 +122,7 @@ function OrderingCard({ supabase, branchId, timeZone, canSwitch, version, onChan
           </div>
         )}
       </div>
-      <p className="mt-1 text-sm text-slate-600">{t(`orderingHelp_${data.status}`)}</p>
+      <p className="mt-1 text-sm text-ink-600">{t(`orderingHelp_${data.status}`)}</p>
       {data.status === 'paused' && (
         <p className="mt-1 text-sm text-amber-800">
           {data.pausedUntil ? t('pausedUntil').replace('{time}', time(data.pausedUntil)) : t('pausedUntilResumed')}
@@ -132,7 +132,7 @@ function OrderingCard({ supabase, branchId, timeZone, canSwitch, version, onChan
       {missing.length > 0 && <p className="mt-1 text-sm text-amber-800">{t('stillMissing').replace('{list}', missing.join(language === 'ar' ? '، ' : ', '))}</p>}
       <ErrorLine error={error} />
       {pausing && (
-        <form className="mt-3 rounded-xl bg-slate-50 p-4"
+        <form className="mt-3 rounded-xl bg-ink-50 p-4"
           onSubmit={(e) => { e.preventDefault(); act(() => pauseOrdering(supabase, branchId, minutes ? Number(minutes) : null, reason)) }}>
           <Select label={t('pauseFor')} value={minutes} onChange={(e) => setMinutes(e.target.value)}>
             {[15, 30, 60].map((n) => <option key={n} value={n}>{t('minutesN').replace('{n}', String(n))}</option>)}

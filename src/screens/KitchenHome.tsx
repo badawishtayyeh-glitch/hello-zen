@@ -61,7 +61,7 @@ function Work({ supabase, branchId, stationId, showStations, canMove, sound }: {
   return (
     <>
       <ConnectionBar offline={offline} />
-      {data ? <KitchenBoard items={data} now={at} showStations={showStations} canMove={canMove} onMove={move} sound={sound} /> : <p className="text-slate-500">{t('loading')}</p>}
+      {data ? <KitchenBoard items={data} now={at} showStations={showStations} canMove={canMove} onMove={move} sound={sound} /> : <p className="text-ink-500">{t('loading')}</p>}
     </>
   )
 }

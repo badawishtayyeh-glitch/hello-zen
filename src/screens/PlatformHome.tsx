@@ -4,7 +4,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import type { TranslationKey } from '../i18n/translations.ts'
-import { Button, Card, Field, Message } from '../components/ui.tsx'
+import { Button, Field, Message } from '../components/ui.tsx'
+import { Shell, type Account, type NavGroup } from '../components/Shell.tsx'
+import { loadTimerStatus } from '../notifications/api.ts'
+import { greenButton, greyButton } from '../org/view.ts'
+import { PlatformTimer } from './PlatformTimer.tsx'
 import { pickName } from '../auth/workplaces.ts'
 import {
   cancelInvite, createCustomer, inviteOwner, listCustomers, newCustomerProblems, setCustomerStatus,
@@ -53,7 +57,7 @@ function NewGroupForm({ supabase, onCreated, onCancel }:
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
   return (
-    <form onSubmit={submit} className="mb-6 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mb-6 rounded-xl bg-ink-50 p-4">
       <h2 className="mb-3 font-semibold">{t('newGroup')}</h2>
       {problems.map((p) => <Message key={p} kind="error">{t(p)}</Message>)}
       <div className="grid gap-x-4 sm:grid-cols-2">
@@ -122,14 +126,14 @@ function GroupRow({ supabase, group, onChanged }:
 
   const otherName = language === 'ar' ? group.name_en : group.name_ar
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{pickName({ en: group.name_en, ar: group.name_ar }, language)}</p>
-          {otherName && <p className="text-sm text-slate-500">{otherName}</p>}
-          <p className="mt-1 text-sm text-slate-600">
+          {otherName && <p className="text-sm text-ink-500">{otherName}</p>}
+          <p className="mt-1 text-sm text-ink-600">
             {t('owners')}: {group.owners > 0 ? group.owners : t('noOwnerYet')}
-            <span className="mx-2 text-slate-300">·</span>
+            <span className="mx-2 text-ink-300">·</span>
             <span dir="ltr">{group.default_country} · {group.default_currency}</span>
           </p>
         </div>
@@ -156,11 +160,11 @@ function GroupRow({ supabase, group, onChanged }:
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => { setInviting(true); setResult(null) }}
-            className="rounded-full border border-emerald-600 px-3 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-600 hover:text-white">
+            className={greenButton}>
             {t('inviteOwner')}
           </button>
           <button type="button" disabled={busy} onClick={changeStatus}
-            className="rounded-full border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            className={greyButton}>
             {t(group.status === 'suspended' ? 'reactivate' : 'suspend')}
           </button>
         </div>
@@ -169,7 +173,29 @@ function GroupRow({ supabase, group, onChanged }:
   )
 }
 
-export function PlatformHome({ supabase }: { supabase: SupabaseClient }) {
+// The two parts of the platform workplace.
+export function PlatformHome({ supabase, account }: { supabase: SupabaseClient; account: Account }) {
+  const { t } = useLanguage()
+  const [part, setPart] = useState<'groups' | 'timer'>('groups')
+  const [seesTimer, setSeesTimer] = useState(false)
+  // Support staff may not see the timer: then it stays out of the menu.
+  useEffect(() => {
+    let cancelled = false
+    loadTimerStatus(supabase).then(() => { if (!cancelled) setSeesTimer(true) }).catch((err) => { if (err?.code !== '42501') console.error(err) })
+    return () => { cancelled = true }
+  }, [supabase])
+  const nav: NavGroup[] = [{ label: t('platform'), items: [
+    { id: 'groups', label: t('restaurantGroups'), icon: 'structure' },
+    ...(seesTimer ? [{ id: 'timer', label: t('timerTitle'), icon: 'timer' as const }] : []),
+  ] }]
+  return (
+    <Shell account={account} nav={nav} current={part} onSelect={(id) => setPart(id as typeof part)} title={t(part === 'groups' ? 'restaurantGroups' : 'timerTitle')}>
+      {part === 'groups' ? <Groups supabase={supabase} /> : <PlatformTimer supabase={supabase} />}
+    </Shell>
+  )
+}
+
+function Groups({ supabase }: { supabase: SupabaseClient }) {
   const { t } = useLanguage()
   const [groups, setGroups] = useState<CustomerRow[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -188,8 +214,8 @@ export function PlatformHome({ supabase }: { supabase: SupabaseClient }) {
   }, [supabase, version])
 
   return (
-    <Card title={t('restaurantGroups')} wide>
-      <p className="mb-4 text-sm text-slate-600">{t('restaurantGroupsHelp')}</p>
+    <div>
+      <p className="mb-4 text-sm text-ink-600">{t('restaurantGroupsHelp')}</p>
       {justCreated && <Message kind="success">{t('groupCreated')}</Message>}
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
       {showForm ? (
@@ -198,13 +224,13 @@ export function PlatformHome({ supabase }: { supabase: SupabaseClient }) {
       ) : (
         <div className="mb-6"><Button type="button" onClick={() => { setShowForm(true); setJustCreated(false) }}>+ {t('newGroup')}</Button></div>
       )}
-      {groups === null && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {groups === null && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {groups && groups.length === 0 && <Message kind="info">{t('noGroups')}</Message>}
       {groups && groups.length > 0 && (
         <ul className="flex flex-col gap-3">
           {groups.map((g) => <GroupRow key={g.id} supabase={supabase} group={g} onChanged={load} />)}
         </ul>
       )}
-    </Card>
+    </div>
   )
 }

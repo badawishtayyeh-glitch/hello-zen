@@ -36,7 +36,7 @@ export function RequestList({ supabase, requests, itemNames, people, branches, m
 
 const statusStyle: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-800', awaiting_final: 'bg-sky-50 text-sky-800', approved: 'bg-emerald-50 text-emerald-800',
-  rejected: 'bg-red-50 text-red-800', cancelled: 'bg-slate-100 text-slate-600', expired: 'bg-slate-100 text-slate-600',
+  rejected: 'bg-red-50 text-red-800', cancelled: 'bg-ink-100 text-ink-600', expired: 'bg-ink-100 text-ink-600',
 }
 
 function RequestRow({ supabase, r, itemNames, people, branches, myUserId, canApprove, standIns, currency, readOnly, onChanged }: {
@@ -73,29 +73,29 @@ function RequestRow({ supabase, r, itemNames, people, branches, myUserId, canApp
   }
 
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-medium">{item ? pickName(item, language) : t('someItem')}{r.option_id && <span className="text-xs text-slate-500"> ({t('optionWord')})</span>}</p>
-          <p className="text-sm text-slate-500">{branch ? pickName({ en: branch.name_en, ar: branch.name_ar }, language) : ''} · {t('fromDate').replace('{date}', date(r.starts_on))}</p>
+          <p className="font-medium">{item ? pickName(item, language) : t('someItem')}{r.option_id && <span className="text-xs text-ink-500"> ({t('optionWord')})</span>}</p>
+          <p className="text-sm text-ink-500">{branch ? pickName({ en: branch.name_en, ar: branch.name_ar }, language) : ''} · {t('fromDate').replace('{date}', date(r.starts_on))}</p>
         </div>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyle[status]}`}>{t(`status_${status}`)}</span>
       </div>
       <p className="mt-2 text-sm" dir="ltr">
-        <span className="text-slate-500">{formatMoney(r.current_price, currency)}</span>
+        <span className="text-ink-500">{formatMoney(r.current_price, currency)}</span>
         {' → '}
         <span className="font-semibold">{r.requested_price === null ? `${formatMoney(r.brand_price, currency)} (${t('brandPriceWord')})` : formatMoney(r.requested_price, currency)}</span>
         {' '}
         <span className={r.change_percent > 0 ? 'text-red-700' : 'text-emerald-700'}>({r.change_percent > 0 ? '+' : ''}{r.change_percent}%)</span>
       </p>
-      <p className="mt-1 text-sm text-slate-700">“{r.reason}”</p>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-sm text-ink-700">“{r.reason}”</p>
+      <p className="mt-1 text-xs text-ink-500">
         {t('askedBy').replace('{who}', person(r.requested_by)).replace('{date}', date(r.created_at))}
         {open && ` · ${t('expiresOn').replace('{date}', date(r.expires_at))}`}
       </p>
-      {r.first_approved_by && <p className="text-xs text-slate-500">{t('firstApprovedBy').replace('{who}', person(r.first_approved_by))}{r.first_on_behalf_of && ` ${t('onBehalfOfWho').replace('{who}', person(r.first_on_behalf_of))}`}</p>}
-      {r.decided_by && <p className="text-xs text-slate-500">{t('decidedBy').replace('{who}', person(r.decided_by))}{r.decided_on_behalf_of && ` ${t('onBehalfOfWho').replace('{who}', person(r.decided_on_behalf_of))}`}</p>}
-      {r.decision_note && <p className="text-xs text-slate-600">{t('noteWord')}: {r.decision_note}</p>}
+      {r.first_approved_by && <p className="text-xs text-ink-500">{t('firstApprovedBy').replace('{who}', person(r.first_approved_by))}{r.first_on_behalf_of && ` ${t('onBehalfOfWho').replace('{who}', person(r.first_on_behalf_of))}`}</p>}
+      {r.decided_by && <p className="text-xs text-ink-500">{t('decidedBy').replace('{who}', person(r.decided_by))}{r.decided_on_behalf_of && ` ${t('onBehalfOfWho').replace('{who}', person(r.decided_on_behalf_of))}`}</p>}
+      {r.decision_note && <p className="text-xs text-ink-600">{t('noteWord')}: {r.decision_note}</p>}
       {status === 'awaiting_final' && <p className="mt-1 text-xs text-sky-800">{t('awaitingFinalHelp')}</p>}
 
       {!deciding && (
@@ -110,10 +110,10 @@ function RequestRow({ supabase, r, itemNames, people, branches, myUserId, canApp
           {mayDecide && <button type="button" className={redButton} onClick={() => setDeciding('reject')}>{t('reject')}</button>}
         </div>
       )}
-      {mine && open && <p className="mt-1 text-end text-xs text-slate-400">{t('cannotApproveOwn')}</p>}
+      {mine && open && <p className="mt-1 text-end text-xs text-ink-500">{t('cannotApproveOwn')}</p>}
       <ErrorLine error={error} />
       {deciding && (
-        <div className="mt-3 rounded-xl bg-slate-50 p-3">
+        <div className="mt-3 rounded-xl bg-ink-50 p-3">
           {fits.length > 0 && (
             <Select label={t('decideAs')} value={onBehalfOf} onChange={(e) => setOnBehalfOf(e.target.value)}>
               {canApprove && <option value="">{t('myself')}</option>}

@@ -26,6 +26,7 @@ import { KitchenTablet } from './screens/KitchenTablet.tsx'
 import { ReceiptReview } from './screens/ReceiptReview.tsx'
 import { isGuestPage, receiptCode } from './setup/qr.ts'
 import { Bell } from './notifications/Bell.tsx'
+import { useBell } from './notifications/useBell.ts'
 import { targetOf, type Target } from './notifications/api.ts'
 import { loadWorkplaces, type Workplace } from './auth/workplaces.ts'
 
@@ -45,9 +46,9 @@ function ComingSoon() {
   return (
     <Page>
       <div className="pt-16 text-center">
-        <h1 className="text-5xl font-bold text-emerald-700">{t('appName')}</h1>
+        <h1 className="text-5xl font-semibold text-brand-800">{t('appName')}</h1>
         <p className="mt-4 text-2xl">{t('comingSoon')}</p>
-        <p className="mt-16 text-xs text-slate-400">{isSupabaseConfigured ? t('supabaseConfigured') : t('supabaseMissing')}</p>
+        <p className="mt-16 text-xs text-ink-500">{isSupabaseConfigured ? t('supabaseConfigured') : t('supabaseMissing')}</p>
       </div>
     </Page>
   )
@@ -88,6 +89,7 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
   }, [supabase])
 
   const userId = session?.user.id
+  const bell = useBell(supabase, Boolean(userId) && screen.name === 'ready' && screen.workplaces.some((w) => w.customerId))
 
   useEffect(() => {
     if (!userId || needsPassword) return
@@ -128,12 +130,12 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
   }
 
   if (session === undefined) {
-    return <Page><p className="text-slate-500">{t('loading')}</p></Page>
+    return <Page dark><p className="text-brand-100">{t('loading')}</p></Page>
   }
 
   if (!session) {
     return (
-      <Page>
+      <Page dark>
         {showForgot
           ? <ForgotPassword supabase={supabase} onBack={() => setShowForgot(false)} />
           : <SignIn supabase={supabase} onForgot={() => setShowForgot(true)} />}
@@ -143,20 +145,29 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
 
   if (needsPassword) {
     return (
-      <Page onSignOut={signOut}>
+      <Page dark onSignOut={signOut}>
         <SetPassword supabase={supabase} reason={needsPassword} onDone={() => setNeedsPassword(null)} />
       </Page>
     )
   }
 
+  if (screen.name === 'ready') {
+    return (
+      <Workplaces key={target?.count} target={target} supabase={supabase} userId={session.user.id} workplaces={screen.workplaces} email={session.user.email ?? ''}
+        acceptedInvites={screen.accepted} offerMfa={screen.offerMfa} onSignOut={signOut}
+        onSetUpMfa={() => setScreen({ name: 'mfaSetup', required: false })}
+        bell={screen.workplaces.some((w) => w.customerId) && (
+          <Bell supabase={supabase} state={bell} onOpen={(n) => setTarget((old) => targetOf(n, screen.workplaces, (old?.count ?? 0) + 1) ?? old)} />
+        )} />
+    )
+  }
+
   return (
-    <Page onSignOut={signOut} bell={screen.name === 'ready' && screen.workplaces.some((w) => w.customerId) && (
-      <Bell supabase={supabase} onOpen={(n) => setTarget((old) => targetOf(n, screen.workplaces, (old?.count ?? 0) + 1) ?? old)} />
-    )}>
-      {screen.name === 'loading' && <p className="text-slate-500">{t('loading')}</p>}
+    <Page dark onSignOut={signOut}>
+      {screen.name === 'loading' && <p className="text-brand-100">{t('loading')}</p>}
       {screen.name === 'error' && (
         <Card title={t('somethingWentWrong')}>
-          <Button type="button" onClick={recheck}>{t('tryAgain')}</Button>
+          <Button block type="button" onClick={recheck}>{t('tryAgain')}</Button>
         </Card>
       )}
       {screen.name === 'blocked' && (
@@ -166,11 +177,6 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
       {screen.name === 'mfaSetup' && (
         <MfaSetup supabase={supabase} required={screen.required} onDone={recheck}
           onSkip={screen.required ? undefined : recheck} />
-      )}
-      {screen.name === 'ready' && (
-        <Workplaces key={target?.count} target={target} supabase={supabase} userId={session.user.id} workplaces={screen.workplaces} email={session.user.email ?? ''}
-          acceptedInvites={screen.accepted} offerMfa={screen.offerMfa}
-          onSetUpMfa={() => setScreen({ name: 'mfaSetup', required: false })} />
       )}
     </Page>
   )

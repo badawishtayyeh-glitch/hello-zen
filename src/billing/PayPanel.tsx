@@ -67,14 +67,14 @@ export function PayPanel({ supabase, branchId, bill, canPay, refresh }: {
     if (!canPay) return null
     return (
       <div>
-        <Button type="button" busy={free.busy} busyLabel={t('saving')} onClick={() => free.run(async () => { try { await closeFreeBill(supabase, billId) } finally { await refresh() } })}>{t('closeFreeBill')}</Button>
+        <Button block type="button" busy={free.busy} busyLabel={t('saving')} onClick={() => free.run(async () => { try { await closeFreeBill(supabase, billId) } finally { await refresh() } })}>{t('closeFreeBill')}</Button>
         <ErrorLine error={free.error} />
       </div>
     )
   }
   const needsDrawer = method === 'cash' && drawer === null
   return (
-    <section aria-label={t(canPay ? 'takePayment' : 'splitBill')} className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+    <section aria-label={t(canPay ? 'takePayment' : 'splitBill')} className="rounded-xl bg-ink-50 p-4 ring-1 ring-ink-200">
       <h3 className="mb-3 text-lg font-semibold">{t(canPay ? 'takePayment' : 'splitBill')} · {t('leftToPay')} {money(Number(bill.left))}</h3>
       {done}
       <SharePicker bill={bill} value={sharing} shareLabel={t('thisShare')} disabled={locked} onTouch={forget} />
@@ -97,19 +97,19 @@ export function PayPanel({ supabase, branchId, bill, canPay, refresh }: {
             }}>
               {method === 'cash' && <AmountField required={false} label={t('cashGiven')} value={given} onChange={setGiven} disabled={locked} />}
               {givenBad && <ErrorLine error="errGivenTooLittle" />}
-              <dl className="mb-4 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+              <dl className="mb-4 rounded-xl bg-white p-3 ring-1 ring-ink-200">
                 {Number(tip) > 0 && <Row label={t('tip')} value={money(tip)} />}
                 {method === 'cash' && exact !== null && toTake !== exact && <Row label={t('cashRounding')} value={money(minus(toTake!, exact))} />}
                 <Row strong label={t('toTake')} value={money(toTake)} />
                 {method === 'cash' && givenNumber !== null && toTake !== null && !givenBad && <Row strong label={t('change')} value={money(minus(givenNumber, toTake))} />}
               </dl>
               {method !== 'cash' && <Field label={t(method === 'card' ? 'slipNumber' : 'transferNumber')} value={reference} maxLength={60} disabled={locked} onChange={(e) => setReference(e.target.value)} />}
-              {!pay.unsure && <button type="submit" disabled={pay.busy || !toTake || !share || givenBad} className="mt-2 min-h-12 w-full rounded-lg bg-emerald-700 text-lg font-bold text-white disabled:opacity-60">
+              {!pay.unsure && <button type="submit" disabled={pay.busy || !toTake || !share || givenBad} className="mt-2 min-h-12 w-full rounded-lg bg-brand-700 text-lg font-bold text-white disabled:opacity-60">
                 {pay.busy ? t('saving') : t(`received_${method}`).replace('{amount}', money(toTake))}</button>}
             </form>
           )}
           <ErrorLine error={pay.error} />
-          {pay.unsure && <Button type="button" busy={pay.busy} busyLabel={t('saving')} onClick={pay.again}>{t('sendAgain')}</Button>}
+          {pay.unsure && <Button block type="button" busy={pay.busy} busyLabel={t('saving')} onClick={pay.again}>{t('sendAgain')}</Button>}
         </>
       )}
     </section>
@@ -117,5 +117,5 @@ export function PayPanel({ supabase, branchId, bill, canPay, refresh }: {
 }
 
 export function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return <div className={`flex justify-between gap-3 ${strong ? 'text-lg font-bold' : 'text-sm text-slate-700'}`}><dt>{label}</dt><dd>{value}</dd></div>
+  return <div className={`flex justify-between gap-3 ${strong ? 'text-lg font-bold' : 'text-sm text-ink-700'}`}><dt>{label}</dt><dd>{value}</dd></div>
 }

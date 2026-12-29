@@ -15,7 +15,7 @@ export function BasketView({ basket, nameLabel, closed, sendLabel }: { basket: B
   return (
     <>
       <div className="min-h-0 overflow-auto">
-      <ul className="mb-3 divide-y divide-slate-100">
+      <ul className="mb-3 divide-y divide-ink-100">
         {lines.map((l, n) => {
           const dish = basket.dishOf(l)
           const name = pickName(names(l), language)
@@ -24,7 +24,7 @@ export function BasketView({ basket, nameLabel, closed, sendLabel }: { basket: B
             <li key={l.key} className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 py-2">
               <div className="min-w-0 grow basis-full sm:basis-0">
                 <p className="font-medium">{name}</p>
-                {chosen.length > 0 && <p className="text-sm text-slate-600">{chosen.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
+                {chosen.length > 0 && <p className="text-sm text-ink-600">{chosen.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
                 {l.note && <p className="text-sm font-medium text-amber-900"><bdi>{l.note}</bdi></p>}
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -46,11 +46,11 @@ export function BasketView({ basket, nameLabel, closed, sendLabel }: { basket: B
         </dl>
       )}
       </div>
-      <p className="flex justify-between border-t border-slate-200 py-2 font-bold"><span>{t('total')}</span><span>{quote ? formatMoney(quote.total, quote.currency) : '…'}</span></p>
+      <p className="flex justify-between border-t border-ink-200 py-2 font-bold"><span>{t('total')}</span><span>{quote ? formatMoney(quote.total, quote.currency) : '…'}</span></p>
       {closed && !unsure && <Message kind="info">{closed}</Message>}
       {problem && <Message kind="error">{problem.dish && <><bdi>{problem.dish}</bdi>: </>}{t(problem.key)}</Message>}
       {problem && !quote && !unsure && <button type="button" className={`${greyButton} mb-3`} onClick={basket.quoteAgain}>{t('tryAgain')}</button>}
-      <Button type="button" busy={sending} busyLabel={t('sending')} disabled={!quote || Boolean(closed && !unsure)} onClick={basket.send}>{unsure ? t('sendAgain') : sendLabel}</Button>
+      <Button block type="button" busy={sending} busyLabel={t('sending')} disabled={!quote || Boolean(closed && !unsure)} onClick={basket.send}>{unsure ? t('sendAgain') : sendLabel}</Button>
     </>
   )
 }

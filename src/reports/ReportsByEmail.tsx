@@ -20,14 +20,14 @@ export function ReportsByEmail({ supabase, customerId, place, placeName, weekSta
   // 1 January 2023 was a Sunday.
   const weekday = (n: number) => new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2023, 0, 1 + n))
   return (
-    <section className="no-print mt-4 rounded-xl bg-slate-50 p-4" aria-label={t('repByEmail')}>
+    <section className="no-print mt-4 rounded-xl bg-ink-50 p-4" aria-label={t('repByEmail')}>
       <h3 className="font-semibold">{t('repByEmail')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('repByEmailHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('repByEmailHelp')}</p>
       {list && list.length > 0 && (
         <ul className="mb-3">
           {list.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-3 border-t border-slate-200 py-2">
-              <span><span className="font-medium">{t(`every_${s.every}`)}</span><span className="block text-sm text-slate-600">{s.brand_id ? placeText(s.place, language) : t('reportWhole')}</span></span>
+            <li key={s.id} className="flex items-center justify-between gap-3 border-t border-ink-200 py-2">
+              <span><span className="font-medium">{t(`every_${s.every}`)}</span><span className="block text-sm text-ink-600">{s.brand_id ? placeText(s.place, language) : t('reportWhole')}</span></span>
               <button type="button" disabled={busy} className={`${redButton} bg-white`} onClick={() => run(async () => { await removeScheduledReport(supabase, s.id); await load() })}>{t('repStop')}</button>
             </li>
           ))}

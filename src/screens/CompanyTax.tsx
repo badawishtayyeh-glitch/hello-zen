@@ -17,7 +17,7 @@ export function CompanyTax({ supabase, companyId, onClose }: { supabase: Supabas
     loadTaxSettings(supabase, companyId).then((s) => { if (!cancelled) setSaved(s) }).catch((err) => console.error(err))
     return () => { cancelled = true }
   }, [supabase, companyId])
-  if (saved === undefined) return <p className="mt-3 text-slate-500">{t('loading')}</p>
+  if (saved === undefined) return <p className="mt-3 text-ink-500">{t('loading')}</p>
   return <Form supabase={supabase} companyId={companyId} saved={saved} onClose={onClose} />
 }
 
@@ -35,9 +35,9 @@ function Form({ supabase, companyId, saved, onClose }: { supabase: SupabaseClien
     run(async () => { await saveTaxSettings(supabase, companyId, { mode, taxpayer, incomeSource, clientId, secretKey }); onClose() })
   }
   return (
-    <form onSubmit={submit} aria-label={t('taxSettings')} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} aria-label={t('taxSettings')} className="mt-3 rounded-xl bg-ink-50 p-4">
       <h4 className="mb-1 font-semibold">{t('taxSettings')}</h4>
-      <p className="mb-4 text-sm text-slate-600">{t('taxSettingsHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('taxSettingsHelp')}</p>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Select label={t('taxMode')} value={mode} onChange={(e) => setMode(e.target.value as TaxMode)}>
           {(['off', 'practice', 'live'] as const).map((m) => <option key={m} value={m}>{t(`taxMode_${m}`)}</option>)}
@@ -50,7 +50,7 @@ function Form({ supabase, companyId, saved, onClose }: { supabase: SupabaseClien
       {mode === 'practice' && <Message kind="info">{t('taxPracticeHelp')}</Message>}
       {mode === 'live' && (
         <>
-          <p className="mb-3 text-sm text-slate-700">{saved?.keys_saved_at ? t('taxKeysSaved').replace('{time}', formatTime(saved.keys_saved_at, language)) : t('taxKeysHelp')}</p>
+          <p className="mb-3 text-sm text-ink-700">{saved?.keys_saved_at ? t('taxKeysSaved').replace('{time}', formatTime(saved.keys_saved_at, language)) : t('taxKeysHelp')}</p>
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Field label="Client ID" type="password" dir="ltr" autoComplete="off" required={!saved?.keys_saved_at || secretKey !== ''} value={clientId} onChange={(e) => setClientId(e.target.value)} />
             <Field label="Secret Key" type="password" dir="ltr" autoComplete="off" required={!saved?.keys_saved_at || clientId !== ''} value={secretKey} onChange={(e) => setSecretKey(e.target.value)} />

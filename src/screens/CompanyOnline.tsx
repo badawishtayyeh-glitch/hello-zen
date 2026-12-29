@@ -16,7 +16,7 @@ export function CompanyOnline({ supabase, companyId, onClose }: { supabase: Supa
     loadOnlineSettings(supabase, companyId).then((s) => { if (!cancelled) setSaved(s) }).catch((err) => console.error(err))
     return () => { cancelled = true }
   }, [supabase, companyId])
-  if (saved === undefined) return <p className="mt-3 text-slate-500">{t('loading')}</p>
+  if (saved === undefined) return <p className="mt-3 text-ink-500">{t('loading')}</p>
   return <Form supabase={supabase} companyId={companyId} saved={saved} onClose={onClose} />
 }
 
@@ -35,16 +35,16 @@ function Form({ supabase, companyId, saved, onClose }: { supabase: SupabaseClien
     run(async () => { await saveOnlineSettings(supabase, companyId, { mode, profileId: account ? profileId : '', serverKey: account ? serverKey : '' }); onClose() })
   }
   return (
-    <form onSubmit={submit} aria-label={t('onlineSettings')} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} aria-label={t('onlineSettings')} className="mt-3 rounded-xl bg-ink-50 p-4">
       <h4 className="mb-1 font-semibold">{t('onlineSettings')}</h4>
-      <p className="mb-4 text-sm text-slate-600">{t('onlineSettingsHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('onlineSettingsHelp')}</p>
       <Select label={t('onlineMode')} value={mode} onChange={(e) => { const m = e.target.value as OnlineMode; setMode(m); setProfileId(savedProfile(m)); setServerKey('') }}>
         {(['off', 'practice', 'test', 'live'] as const).map((m) => <option key={m} value={m}>{t(`onlineMode_${m}`)}</option>)}
       </Select>
       {mode === 'practice' && <Message kind="info">{t('onlinePracticeHelp')}</Message>}
       {account && (
         <>
-          <p className="mb-3 text-sm text-slate-700">{t(keySaved ? 'onlineKeySaved' : mode === 'test' ? 'onlineTestHelp' : 'onlineLiveHelp')}</p>
+          <p className="mb-3 text-sm text-ink-700">{t(keySaved ? 'onlineKeySaved' : mode === 'test' ? 'onlineTestHelp' : 'onlineLiveHelp')}</p>
           <div className="grid gap-x-4 sm:grid-cols-2">
             <Field label="Profile ID" dir="ltr" inputMode="numeric" pattern="[0-9]{1,12}" maxLength={12} required value={profileId} onChange={(e) => setProfileId(e.target.value)} />
             <Field label="Server Key" type="password" dir="ltr" autoComplete="off" required={!keySaved} value={serverKey} onChange={(e) => setServerKey(e.target.value)} />

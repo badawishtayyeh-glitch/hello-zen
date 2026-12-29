@@ -24,12 +24,12 @@ export function CashDrawers({ supabase, branchId, can }: { supabase: SupabaseCli
   }, [supabase, branchId, own, all])
   const { data, offline, error, refresh } = useLive(load)
   if (error && !data) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data) return <><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></>
+  if (!data) return <><ConnectionBar offline={offline} /><p className="text-ink-500">{t('loading')}</p></>
   return (
     <div>
       {own && <MyDrawer key={branchId} supabase={supabase} branchId={branchId} drawer={data.mine} refresh={refresh} />}
       {data.day && (
-        <section className="mb-6 max-w-xl rounded-xl p-4 ring-1 ring-slate-200">
+        <section className="mb-6 max-w-xl rounded-xl p-4 ring-1 ring-ink-200">
           <h2 className="mb-2 text-lg font-semibold">{t('moneyToday')}</h2>
           <dl>
             {data.day.methods.map((m) => (
@@ -37,13 +37,13 @@ export function CashDrawers({ supabase, branchId, can }: { supabase: SupabaseCli
             ))}
             <Row strong label={t('tipsToday')} value={formatMoney(data.day.tips, data.day.currency)} />
           </dl>
-          <p className="mt-2 text-sm text-slate-600">{t('tipsHelp')}</p>
+          <p className="mt-2 text-sm text-ink-600">{t('tipsHelp')}</p>
         </section>
       )}
       {data.drawers && (
         <section>
           <h2 className="mb-2 text-lg font-semibold">{t('allDrawers')}</h2>
-          {!data.drawers.length && <p className="rounded-xl bg-slate-50 p-4 text-center text-slate-600">{t('noDrawers')}</p>}
+          {!data.drawers.length && <p className="rounded-xl bg-ink-50 p-4 text-center text-ink-600">{t('noDrawers')}</p>}
           <ul className="grid items-start gap-3 md:grid-cols-2">
             {data.drawers.map((d) => <DrawerCard key={d.id} supabase={supabase} drawer={d} isMine={d.id === data.mine?.id} canClose={can('cash_sessions.manage')} refresh={refresh} />)}
           </ul>
@@ -77,16 +77,16 @@ function MyDrawer({ supabase, branchId, drawer, refresh }: { supabase: SupabaseC
   const [closed, setClosed] = useState<Drawer | null>(null)
   const act = (fn: () => Promise<void>) => async () => { try { await fn(); setPart(null) } finally { await refresh() } }
   return (
-    <section className="mb-6 max-w-xl rounded-xl p-4 ring-1 ring-slate-200" aria-label={t('myDrawer')}>
+    <section className="mb-6 max-w-xl rounded-xl p-4 ring-1 ring-ink-200" aria-label={t('myDrawer')}>
       <h2 className="mb-2 text-lg font-semibold">{t('myDrawer')}</h2>
-      {closed && !drawer && <div className="mb-4 rounded-xl bg-slate-50 p-3"><p className="mb-2 font-semibold">{t('drawerClosed')}</p><Result drawer={closed} /></div>}
+      {closed && !drawer && <div className="mb-4 rounded-xl bg-ink-50 p-3"><p className="mb-2 font-semibold">{t('drawerClosed')}</p><Result drawer={closed} /></div>}
       {!drawer && (
         <ReasonForm help={t('openDrawerHelp')} amountLabel={t('openingFloatPlain')} submitLabel={t('openDrawer')}
           onSubmit={(_, amount) => act(async () => { await openDrawer(supabase, branchId, amount); setClosed(null) })()} />
       )}
       {drawer && (
         <>
-          <p className="mb-2 text-sm text-slate-600">{t('openSince').replace('{time}', formatTime(drawer.opened_at, language))}</p>
+          <p className="mb-2 text-sm text-ink-600">{t('openSince').replace('{time}', formatTime(drawer.opened_at, language))}</p>
           <dl><Row label={t('openingFloatPlain')} value={formatMoney(drawer.opening_float, drawer.currency)} /><Movements drawer={drawer} /></dl>
           {part === null && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -114,9 +114,9 @@ function DrawerCard({ supabase, drawer, isMine, canClose, refresh }: { supabase:
   const [closing, setClosing] = useState(false)
   const money = (v: number | null) => formatMoney(v, drawer.currency)
   return (
-    <li className={`rounded-xl p-3 ring-1 ${drawer.closed_at ? 'ring-slate-200' : 'bg-emerald-50 ring-emerald-300'}`}>
+    <li className={`rounded-xl p-3 ring-1 ${drawer.closed_at ? 'ring-ink-200' : 'bg-emerald-50 ring-emerald-300'}`}>
       <p className="font-semibold"><bdi>{cashierName(drawer, language)}</bdi>{!drawer.closed_at && <> · {t('drawerOpen')}</>}</p>
-      <p className="mb-2 text-sm text-slate-600">{formatTime(drawer.opened_at, language)}{drawer.closed_at && <> – {formatTime(drawer.closed_at, language)}</>}</p>
+      <p className="mb-2 text-sm text-ink-600">{formatTime(drawer.opened_at, language)}{drawer.closed_at && <> – {formatTime(drawer.closed_at, language)}</>}</p>
       <dl><Row label={t('openingFloatPlain')} value={money(drawer.opening_float)} /><Movements drawer={drawer} /></dl>
       {/* Nobody is told what their own drawer should hold before they count. */}
       {!drawer.closed_at && !isMine && <dl><Row strong label={t('expected')} value={money(drawer.expected)} /></dl>}

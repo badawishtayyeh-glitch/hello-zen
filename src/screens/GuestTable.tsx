@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import type { TranslationKey } from '../i18n/translations.ts'
 import { Button, Card, Message, Page } from '../components/ui.tsx'
+import { Icon } from '../components/icons.tsx'
 import { pickName } from '../auth/workplaces.ts'
 import { greyButton } from '../org/view.ts'
 import { formatMoney, photoLinks } from '../menu/api.ts'
@@ -49,13 +50,13 @@ export function GuestTable({ supabase, path }: { supabase: SupabaseClient; path:
   if (state.name === 'visit') return <Visit supabase={supabase} phoneKey={state.key} onEnded={ended} />
   return (
     <Page>
-      {state.name === 'loading' && <p className="text-slate-500">{t('loading')}</p>}
-      {state.name === 'noScan' && <Card title={t('guestHello')}>{lastVisit && <VisitReview supabase={supabase} phoneKey={lastVisit} during={false} />}<p className="text-slate-600">{t('guestScanFirst')}</p></Card>}
-      {state.name === 'ended' && <Card title={t('guestEndedTitle')}>{lastVisit && <VisitReview supabase={supabase} phoneKey={lastVisit} during={false} />}<p className="text-slate-600">{t('guestEnded')}</p></Card>}
+      {state.name === 'loading' && <p className="text-ink-500">{t('loading')}</p>}
+      {state.name === 'noScan' && <Card title={t('guestHello')}>{lastVisit && <VisitReview supabase={supabase} phoneKey={lastVisit} during={false} />}<p className="text-ink-600">{t('guestScanFirst')}</p></Card>}
+      {state.name === 'ended' && <Card title={t('guestEndedTitle')}>{lastVisit && <VisitReview supabase={supabase} phoneKey={lastVisit} during={false} />}<p className="text-ink-600">{t('guestEnded')}</p></Card>}
       {state.name === 'problem' && (
         <Card title={t('guestHello')}>
           <Message kind="error">{t(state.key)}</Message>
-          <Button type="button" onClick={() => { setState({ name: 'loading' }); setTries((n) => n + 1) }}>{t('tryAgain')}</Button>
+          <Button block type="button" onClick={() => { setState({ name: 'loading' }); setTries((n) => n + 1) }}>{t('tryAgain')}</Button>
         </Card>
       )}
     </Page>
@@ -121,30 +122,30 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
   }, [])
 
   if (!menu || !live || !ordering) {
-    return <Page>{offline ? <ConnectionBar offline /> : error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-slate-500">{t('loading')}</p>}</Page>
+    return <Page>{offline ? <ConnectionBar offline /> : error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-ink-500">{t('loading')}</p>}</Page>
   }
   const closed = ordering === 'open' ? undefined : t(`guestOrdering_${ordering}`)
   const shown = part === 'bill' && live.counter_name ? 'orders' : part
   const show = (p: Part) => { setPart(p); setJustSent(false); window.scrollTo(0, 0) }
   const tab = (id: Part, label: string) => (
     <button type="button" aria-pressed={shown === id} onClick={() => show(id)}
-      className={`min-h-11 flex-1 border-b-2 font-semibold ${shown === id ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-600'}`}>{label}</button>
+      className={`min-h-12 flex-1 border-b-3 ${shown === id ? 'border-brass font-semibold text-white' : 'border-transparent text-brand-100'}`}>{label}</button>
   )
   return (
-    <div className="min-h-screen bg-slate-50 pb-28 text-slate-800">
-      <header className="bg-white px-4 pt-3 shadow-sm">
+    <div className="min-h-dvh bg-ink-50 pb-28 text-ink-800">
+      <header className="bg-brand-900 px-4 pt-5 text-white">
         <div className="mx-auto max-w-2xl">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-xl font-bold">{pickName({ en: menu.brand_name_en, ar: menu.brand_name_ar }, language)}</h1>
-              <p className="text-sm text-slate-600">
+              <h1 className="text-2xl font-semibold">{pickName({ en: menu.brand_name_en, ar: menu.brand_name_ar }, language)}</h1>
+              <p className="text-brand-200">
                 {pickName({ en: menu.branch_name_en, ar: menu.branch_name_ar }, language)} · {live.counter_name ? <bdi>{live.counter_name}</bdi> : t('tableN').replace('{name}', `\u2068${live.table_name}\u2069`)}
               </p>
             </div>
             <button type="button" onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
-              className="min-h-10 shrink-0 rounded-full border border-emerald-600 px-4 text-sm font-medium text-emerald-700">{t('switchLanguage')}</button>
+              className="min-h-11 shrink-0 rounded-lg px-3 font-medium text-brand-100 ring-1 ring-inset ring-brand-600">{t('switchLanguage')}</button>
           </div>
-          <nav className="mt-2 flex">
+          <nav className="mt-3 flex">
             {tab('menu', t('guestMenu'))}
             {tab('orders', live.orders.length ? t('guestOrdersN').replace('{n}', String(live.orders.length)) : t('guestOrders'))}
             {!live.counter_name && tab('bill', t('guestBill'))}
@@ -164,9 +165,9 @@ function Visit({ supabase, phoneKey, onEnded }: { supabase: SupabaseClient; phon
       </main>
 
       {basket.lines.length > 0 && !showBasket && (
-        <div className="fixed inset-x-0 bottom-0 z-20 bg-white p-3 shadow-[0_-4px_16px_rgb(0_0_0/0.12)]">
+        <div className="fixed inset-x-0 bottom-0 z-20 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(0_0_0/0.12)]">
           <button type="button" onClick={() => setShowBasket(true)}
-            className="mx-auto flex min-h-13 w-full max-w-2xl items-center justify-between rounded-xl bg-emerald-700 px-5 font-bold text-white">
+            className="mx-auto flex min-h-14 w-full max-w-2xl items-center justify-between rounded-xl bg-brand-700 px-5 text-lg font-semibold text-white">
             <span>{t('guestViewBasket').replace('{n}', String(basket.count))}</span>
             <span>{basket.quote ? formatMoney(basket.quote.total, basket.quote.currency) : basket.problem ? '!' : '…'}</span>
           </button>
@@ -234,32 +235,33 @@ function MenuView({ menu, photos, prep, canAdd, onAdd }: {
     <>
       {menu.menus.length > 1 && <Pills value={one.menu_id} onChange={setMenuId} options={menu.menus.map((m) => [m.menu_id, pickName(names(m), language)])} />}
       {one.sections.length > 2 && (
-        <nav className="sticky top-0 z-10 -mx-4 mb-3 flex gap-2 overflow-x-auto bg-slate-50 px-4 py-2" aria-label={t('guestMenu')}>
+        <nav className="sticky top-0 z-10 -mx-4 mb-3 flex scroll-row gap-2 bg-ink-50/95 px-4 py-2.5" aria-label={t('guestMenu')}>
           {one.sections.map((s) => (
             <button key={s.category_id} type="button" onClick={() => document.getElementById(`s-${s.category_id}`)?.scrollIntoView({ behavior: 'smooth' })}
-              className="min-h-10 shrink-0 rounded-full bg-white px-4 text-sm font-medium ring-1 ring-slate-300">{pickName(names(s), language)}</button>
+              className="min-h-11 shrink-0 rounded-full bg-white px-4 text-sm font-medium ring-1 ring-inset ring-ink-300">{pickName(names(s), language)}</button>
           ))}
         </nav>
       )}
       {one.sections.map((s) => (
-        <section key={s.category_id} id={`s-${s.category_id}`} className="mb-6 scroll-mt-16">
-          <h2 className="mb-2 text-lg font-bold">{pickName(names(s), language)}</h2>
-          <ul className="flex flex-col gap-2">
+        <section key={s.category_id} id={`s-${s.category_id}`} className="mb-8 scroll-mt-18">
+          <h2 className="mb-3 text-xl font-semibold text-ink-900">{pickName(names(s), language)}</h2>
+          <ul className="divide-y divide-ink-200 overflow-hidden rounded-2xl bg-white ring-1 ring-ink-200">
             {s.items.map((i) => {
               const photo = i.photo_path && photos.get(i.photo_path)
               return (
                 <li key={i.product_id}>
                   <button type="button" onClick={() => setChoosingId(i.product_id)}
-                    className="flex w-full items-stretch justify-between gap-3 rounded-xl bg-white p-3 text-start ring-1 ring-slate-200">
-                    <span className={`min-w-0 ${i.sold_out ? 'text-slate-500' : ''}`}>
-                      <span className="block font-semibold">{pickName(names(i), language)}</span>
-                      {about(i) && <span className="line-clamp-2 text-sm text-slate-600">{about(i)}</span>}
-                      <span className="mt-1 block text-sm font-medium">
+                    className="flex w-full items-center justify-between gap-4 p-4 text-start hover:bg-ink-50 focus-visible:-outline-offset-3">
+                    <span className={`min-w-0 ${i.sold_out ? 'text-ink-500' : ''}`}>
+                      <span className="block text-lg leading-snug font-medium text-ink-900">{pickName(names(i), language)}</span>
+                      {about(i) && <span className="line-clamp-2 text-sm text-ink-600">{about(i)}</span>}
+                      <span className="mt-1.5 block font-semibold">
                         {i.sold_out ? <span className="font-semibold text-red-700">{t('soldOut')}</span> : formatMoney(i.price, one.currency)}
-                        {usual(i) && <span className="font-normal text-slate-500"> · {usual(i)}</span>}
+                        {usual(i) && <span className="text-sm font-normal text-ink-500"> · {usual(i)}</span>}
                       </span>
                     </span>
-                    {photo && <img src={photo} alt="" loading="lazy" className={`h-22 w-22 shrink-0 rounded-lg object-cover ${i.sold_out ? 'opacity-50' : ''}`} />}
+                    {photo ? <img src={photo} alt="" loading="lazy" className={`h-24 w-24 shrink-0 rounded-xl object-cover ${i.sold_out ? 'opacity-50' : ''}`} />
+                      : !i.sold_out && canAdd && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700"><Icon name="plus" /></span>}
                   </button>
                 </li>
               )
@@ -267,17 +269,17 @@ function MenuView({ menu, photos, prep, canAdd, onAdd }: {
           </ul>
         </section>
       ))}
-      <p className="text-center text-xs text-slate-500">{t('guestTaxNote')}</p>
+      <p className="text-center text-xs text-ink-500">{t('guestTaxNote')}</p>
       {choosing && (
         <DishForm key={choosing.product_id} item={choosing} currency={one.currency} max={40} canAdd={canAdd && !choosing.sold_out} onClose={close}
           onAdd={(o, n, q) => { onAdd(one.menu_id, choosing, o, n, q); close() }}>
           {choosing.photo_path && photos.get(choosing.photo_path) && <img src={photos.get(choosing.photo_path)} alt="" className="mb-3 max-h-44 w-full rounded-xl object-cover" />}
           {choosing.sold_out && <p className="mb-2 font-semibold text-red-700">{t('soldOut')}</p>}
-          {about(choosing) && <p className="mb-3 text-slate-600">{about(choosing)}</p>}
+          {about(choosing) && <p className="mb-3 text-ink-600">{about(choosing)}</p>}
           <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className="font-semibold">{formatMoney(choosing.price, one.currency)}</span>
-            {usual(choosing) && <span className="text-slate-600">{usual(choosing)}</span>}
-            {choosing.calories !== null && <span className="text-slate-600">{t('guestCalories').replace('{n}', String(choosing.calories))}</span>}
+            {usual(choosing) && <span className="text-ink-600">{usual(choosing)}</span>}
+            {choosing.calories !== null && <span className="text-ink-600">{t('guestCalories').replace('{n}', String(choosing.calories))}</span>}
             {choosing.dietary_tags.map((tag) => <span key={tag} className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{t(`tag_${tag}`)}</span>)}
           </p>
         </DishForm>
@@ -290,28 +292,28 @@ function OrdersView({ supabase, phoneKey, orders, justSent, refresh }: {
   supabase: SupabaseClient; phoneKey: string; orders: GuestOrder[]; justSent: boolean; refresh: () => Promise<void>
 }) {
   const { t } = useLanguage()
-  if (!orders.length) return <p className="rounded-xl bg-white p-6 text-center text-slate-600 ring-1 ring-slate-200">{t('guestNoOrders')}</p>
+  if (!orders.length) return <p className="rounded-xl bg-white p-6 text-center text-ink-600 ring-1 ring-ink-200">{t('guestNoOrders')}</p>
   return (
     <>
       {justSent && <Message kind="success">{t('guestSent')}</Message>}
       <ul className="flex flex-col gap-4">
         {orders.map((o) => (
-          <li key={o.order_no} className={`rounded-xl bg-white ring-1 ${o.mine ? 'ring-emerald-400' : 'ring-slate-200'}`}>
-            <p className="flex flex-wrap gap-x-2 border-b border-slate-100 p-3 font-semibold">
+          <li key={o.order_no} className={`rounded-xl bg-white ${o.mine ? 'ring-2 ring-brand-500' : 'ring-1 ring-ink-200'}`}>
+            <p className="flex flex-wrap gap-x-2 border-b border-ink-100 p-3 font-semibold">
               <span>{t('orderN').replace('{n}', String(o.order_no))}</span>
               {o.guest_name && <bdi>{o.guest_name}</bdi>}
-              {o.mine && <span className="text-emerald-700">{t('guestYourOrder')}</span>}
+              {o.mine && <span className="text-brand-700">{t('guestYourOrder')}</span>}
             </p>
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-ink-100">
               {o.items.map((i) => <GuestItemRow key={i.item_id} supabase={supabase} phoneKey={phoneKey} item={i} currency={o.currency} refresh={refresh} />)}
             </ul>
-            <p className="border-t border-slate-100 p-3 text-end text-sm">
+            <p className="border-t border-ink-100 p-3 text-end text-sm">
               {o.items.some((i) => i.status === 'cancelled') ? t('totalBeforeCancelled') : t('totalAsSent')} <strong>{formatMoney(o.total, o.currency)}</strong>
             </p>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-center text-sm text-slate-500">{t('guestCancelHelp')}</p>
+      <p className="mt-4 text-center text-sm text-ink-500">{t('guestCancelHelp')}</p>
     </>
   )
 }

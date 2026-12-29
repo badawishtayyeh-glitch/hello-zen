@@ -42,7 +42,7 @@ function CompanyForm({ initial, onSave, onCancel }: {
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-ink-50 p-4">
       {error && <Message kind="error">{t(error)}</Message>}
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={set('nameEn')} />
@@ -80,12 +80,12 @@ function CompanyRow({ supabase, company, brandNames, canManage, onChanged }: {
   ].filter(Boolean).join(' · ')
 
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{pickName({ en: company.name_en, ar: company.name_ar }, language)}</h3>
-          <p className="text-sm text-slate-500" dir="auto">{details}</p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-500" dir="auto">{details}</p>
+          <p className="text-sm text-ink-500">
             {t('brands')}: {brandNames.length ? brandNames.join('، ') : t('noBrandsLinked')}
           </p>
         </div>
@@ -123,7 +123,7 @@ export function OrgCompanies({ supabase, customerId, org, perms, readOnly, onCha
 
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('companiesHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('companiesHelp')}</p>
       {canManage && (
         adding
           ? <CompanyForm initial={empty} onCancel={() => setAdding(false)}

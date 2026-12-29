@@ -54,7 +54,7 @@ export function MenuBranch({ supabase, customerId, org, perms, readOnly, currenc
         ['requests', `${t('priceRequests')}${openCount ? ` (${openCount})` : ''}`],
       ]} />
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
-      {!data && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {!data && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {data && branch && part === 'items' && (
         <Items supabase={supabase} at={{ customerId, brandId, branchId }} data={data} currency={currency}
           canSwitch={!readOnly && perms.has('branch_menu.manage')} canRequest={!readOnly && perms.has('price.request')} onChanged={reload} />
@@ -78,7 +78,7 @@ function Items({ supabase, at, data, currency, canSwitch, canRequest, onChanged 
   const usedGroups = catalogue.groups.filter((g) => catalogue.links.some((l) => l.option_group_id === g.id))
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('branchItemsHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('branchItemsHelp')}</p>
       {catalogue.products.length === 0 && <Message kind="info">{t('noProductsInCatalogue')}</Message>}
       {catalogue.categories.map((c) => {
         const list = catalogue.products.filter((p) => p.category_id === c.id)
@@ -139,19 +139,19 @@ function ItemRow({ supabase, at, data, item, name, brandPrice, currency, canSwit
   }
 
   return (
-    <li className={`rounded-lg p-3 ring-1 ${soldOut || isHidden ? 'bg-slate-50 ring-slate-200' : 'bg-white ring-slate-200'}`}>
+    <li className={`rounded-lg p-3 ring-1 ${soldOut || isHidden ? 'bg-ink-50 ring-ink-200' : 'bg-white ring-ink-200'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium">
             {pickName(name, language)}
             {soldOut && <span className="ms-2 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-800">{t('soldOut')}</span>}
-            {isHidden && <span className="ms-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700">{t('hidden')}</span>}
+            {isHidden && <span className="ms-2 rounded-full bg-ink-200 px-2 py-0.5 text-xs text-ink-700">{t('hidden')}</span>}
           </p>
           <p className="text-sm" dir="ltr">
             <span className="font-semibold">{formatMoney(price, currency)}</span>
-            {now && <span className="text-slate-500"> · {t('brandPriceIs').replace('{price}', formatMoney(brandPrice, currency))}</span>}
+            {now && <span className="text-ink-500"> · {t('brandPriceIs').replace('{price}', formatMoney(brandPrice, currency))}</span>}
           </p>
-          {now && <p className="text-xs text-emerald-700">{t('branchOwnPrice')}</p>}
+          {now && <p className="text-xs text-brand-700">{t('branchOwnPrice')}</p>}
           {next && <p className="text-xs text-sky-700">{t('upcomingPrice').replace('{price}', formatMoney(next.price, currency)).replace('{date}', date(next.starts_on))}</p>}
           {open && <p className="text-xs text-amber-700">{t('requestWaiting')}</p>}
         </div>
@@ -200,7 +200,7 @@ function RequestForm({ supabase, at, item, currentPrice, brandPrice, hasOwnPrice
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       {hasOwnPrice && <div className="mb-3"><Check label={t('backToBrandPrice')} checked={backToBrand} onChange={setBackToBrand} /></div>}
       <div className="grid gap-x-4 sm:grid-cols-2">
@@ -208,12 +208,12 @@ function RequestForm({ supabase, at, item, currentPrice, brandPrice, hasOwnPrice
         <Field label={t('startsOn')} type="date" dir="ltr" min={localToday()} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
       </div>
       {target !== null && target !== currentPrice && (
-        <p className="mb-3 text-sm text-slate-600" dir="ltr">
+        <p className="mb-3 text-sm text-ink-600" dir="ltr">
           {formatMoney(currentPrice, currency)} → {formatMoney(target, currency)} ({changePercent(currentPrice, target) > 0 ? '+' : ''}{changePercent(currentPrice, target)}%)
         </p>
       )}
       <TextArea label={t('reasonForApprover')} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-      <p className="mb-3 text-xs text-slate-500">{t('requestHelp')}</p>
+      <p className="mb-3 text-xs text-ink-500">{t('requestHelp')}</p>
       <div className="flex gap-3">
         <Button type="submit" busy={busy} busyLabel={t('sending')}>{t('sendRequest')}</Button>
         <Button type="button" variant="secondary" onClick={onCancel}>{t('cancel')}</Button>

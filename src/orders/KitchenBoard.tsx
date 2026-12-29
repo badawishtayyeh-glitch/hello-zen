@@ -30,13 +30,13 @@ export function KitchenBoard({ items, now, showStations, canMove, onMove, sound 
   const open = tickets.filter((x) => !isDone(x))
   const done = tickets.filter(isDone)
   const cards = (list: Ticket[]) => (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] items-start gap-3">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] items-start gap-4">
       {list.map((x) => <TicketCard key={x.id} ticket={x} now={now} showStations={showStations} canMove={canMove} onMove={onMove} onPrint={() => setPrinting(x)} />)}
     </ul>
   )
   return (
     <div>
-      {open.length === 0 && <p className="rounded-xl bg-slate-50 p-8 text-center text-lg text-slate-600">{t('nothingToPrepare')}</p>}
+      {open.length === 0 && <p className="rounded-xl bg-ink-50 p-8 text-center text-lg text-ink-600">{t('nothingToPrepare')}</p>}
       {cards(open)}
       {done.length > 0 && <><h3 className="mb-2 mt-6 text-lg font-semibold">{t('readyToServe')}</h3>{cards(done)}</>}
       {printing && <PrintTicket ticket={printing} onClose={() => setPrinting(null)} />}
@@ -54,22 +54,22 @@ function TicketCard({ ticket, now, showStations, canMove, onMove, onPrint }: {
   const first = ticket.items[0]
   const waited = minutesSince(first.sent_at, now)
   const waiting = ticket.items.some((i) => i.status === 'sent' || i.status === 'preparing')
-  const age = !waiting ? 'bg-emerald-50' : waited >= 20 ? 'bg-red-100' : waited >= 10 ? 'bg-amber-100' : 'bg-slate-100'
+  const age = !waiting ? 'bg-emerald-50' : waited >= 20 ? 'bg-red-700 text-white' : waited >= 10 ? 'bg-amber-200 text-amber-950' : 'bg-ink-100'
   const move = (i: KitchenItem, to: ItemStatus) => run(() => onMove([i.item_id], i.status, to))
   return (
-    <li className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-300">
+    <li className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-ink-300">
       <div className={`flex items-start justify-between gap-2 p-3 ${age}`}>
         <div>
           <p className="text-xl font-bold">{first.table_name ? t('tableN').replace('{name}', `\u2068${first.table_name}\u2069`) : t('pagerOrder')}</p>
-          <p className="text-sm text-slate-700">{t('orderN').replace('{n}', String(first.order_no))}{first.guest_name && <> · <bdi>{first.guest_name}</bdi></>}</p>
+          <p className="text-sm">{t('orderN').replace('{n}', String(first.order_no))}{first.guest_name && <> · <bdi>{first.guest_name}</bdi></>}</p>
         </div>
         <div className="text-end">
-          <p className="text-lg font-semibold">{t('minutesShort').replace('{n}', String(waited))}</p>
-          <button type="button" className="text-sm font-medium text-slate-700 underline" onClick={onPrint}>{t('print')}</button>
+          <p className="text-xl font-semibold">{t('minutesShort').replace('{n}', String(waited))}</p>
+          <button type="button" className="min-h-8 text-sm font-medium underline" onClick={onPrint}>{t('print')}</button>
         </div>
       </div>
       <ErrorLine error={error} />
-      <ul className="divide-y divide-slate-200">
+      <ul className="divide-y divide-ink-200">
         {ticket.items.map((i) => {
           const cancelled = i.status === 'cancelled'
           return (
@@ -77,15 +77,15 @@ function TicketCard({ ticket, now, showStations, canMove, onMove, onPrint }: {
               <p className={`text-lg font-semibold leading-snug ${cancelled ? 'line-through' : ''}`}>
                 {i.quantity} × {pickName(names(i), language)}
               </p>
-              {i.options.length > 0 && <p className="text-slate-700">{i.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
+              {i.options.length > 0 && <p className="text-ink-700">{i.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
               {i.note && <p className="mt-1 rounded bg-yellow-100 px-2 py-1 font-medium text-yellow-950"><bdi>{i.note}</bdi></p>}
-              {showStations && <p className="mt-1 text-sm text-slate-500">{pickName({ en: i.station_name_en, ar: i.station_name_ar }, language)}</p>}
+              {showStations && <p className="mt-1 text-sm text-ink-500">{pickName({ en: i.station_name_en, ar: i.station_name_ar }, language)}</p>}
               <div className="mt-2 flex items-center gap-2">
                 {canMove && i.status === 'sent' && <BigButton busy={busy} className="bg-sky-700" onClick={() => move(i, 'preparing')}>{t('startPreparing')}</BigButton>}
                 {canMove && i.status === 'preparing' && <BigButton busy={busy} className="bg-emerald-700" onClick={() => move(i, 'ready')}>{t('markReady')}</BigButton>}
                 {(!canMove || i.status === 'ready' || cancelled) && <StatusBadge status={i.status} />}
                 {canMove && (i.status === 'preparing' || i.status === 'ready') && (
-                  <button type="button" disabled={busy} className="min-h-12 px-3 text-sm font-medium text-slate-600 underline"
+                  <button type="button" disabled={busy} className="min-h-12 px-3 text-sm font-medium text-ink-600 underline"
                     onClick={() => move(i, i.status === 'ready' ? 'preparing' : 'sent')}>{t('undo')}</button>
                 )}
               </div>

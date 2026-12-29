@@ -38,10 +38,10 @@ export function SetupTables({ supabase, at, brand, canEdit, onChanged }: {
   }, [supabase, branchId, canEdit, version])
 
   if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data) return <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return <p className="text-ink-500">{t('loading')}</p>
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('tablesHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('tablesHelp')}</p>
       {canEdit && (
         <div className="mb-3 flex flex-wrap gap-2">
           <button type="button" className={greenButton} onClick={() => setAdding(true)}>+ {t('addArea')}</button>
@@ -70,7 +70,7 @@ function AreaCard({ supabase, at, area, areas, tables, canEdit, onChanged, onPri
   const [mode, setMode] = useState<'view' | 'rename' | 'addTables'>('view')
   const { error, busy, run } = useAction()
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">{pickName(names(area), language)}</h3>
         {canEdit && mode === 'view' && (
@@ -89,7 +89,7 @@ function AreaCard({ supabase, at, area, areas, tables, canEdit, onChanged, onPri
         onSave={async (v) => { await saveArea(supabase, at, area.id, v, 0); setMode('view'); onChanged() }} />}
       {mode === 'addTables' && <AddTables supabase={supabase} at={at} areaId={area.id} onCancel={() => setMode('view')} onDone={() => { setMode('view'); onChanged() }} />}
       {tables.length === 0
-        ? <p className="mt-2 text-sm text-slate-500">{t('noTablesInArea')}</p>
+        ? <p className="mt-2 text-sm text-ink-500">{t('noTablesInArea')}</p>
         : (
           <ul className="mt-3 flex flex-col gap-2">
             {tables.map((x) => <TableRow key={x.id} supabase={supabase} table={x} areas={areas} canEdit={canEdit} onChanged={onChanged} onPrint={() => onPrint([x])} />)}
@@ -115,8 +115,8 @@ function AddTables({ supabase, at, areaId, onDone, onCancel }: { supabase: Supab
     run(async () => { await addTables(supabase, at, v); onDone() })
   }
   return (
-    <form onSubmit={submit} className="my-3 rounded-xl bg-slate-50 p-4">
-      <p className="mb-3 text-sm text-slate-600">{t('addTablesHelp')}</p>
+    <form onSubmit={submit} className="my-3 rounded-xl bg-ink-50 p-4">
+      <p className="mb-3 text-sm text-ink-600">{t('addTablesHelp')}</p>
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('tablePrefix')} dir="ltr" maxLength={15} value={prefix} onChange={(e) => setPrefix(e.target.value)} />
@@ -152,11 +152,11 @@ function TableRow({ supabase, table, areas, canEdit, onChanged, onPrint }: {
     run(async () => { await updateTable(supabase, table.id, { name: name.trim(), seats: n, area_id: areaId }); setEditing(false); onChanged() })
   }
   return (
-    <li className={`rounded-lg p-3 ring-1 ring-slate-200 ${table.is_in_use ? 'bg-white' : 'bg-slate-50'}`}>
+    <li className={`rounded-lg p-3 ring-1 ring-ink-200 ${table.is_in_use ? 'bg-white' : 'bg-ink-50'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>
           <span className="font-medium">{withName('tableN')}</span>{' '}
-          <span className="ms-2 text-sm text-slate-500">{t('seatsN').replace('{n}', String(table.seats))}</span>{' '}
+          <span className="ms-2 text-sm text-ink-500">{t('seatsN').replace('{n}', String(table.seats))}</span>{' '}
           {!table.is_in_use && <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{t('outOfUse')}</span>}
         </p>
         {canEdit && !editing && (
@@ -171,7 +171,7 @@ function TableRow({ supabase, table, areas, canEdit, onChanged, onPrint }: {
       {!editing && <ErrorLine error={error} />}
       {replaced && !editing && <div className="mt-2"><Message kind="success">{t('qrReplaced')}</Message></div>}
       {editing && (
-        <form onSubmit={submit} className="mt-3 rounded-xl bg-slate-50 p-4">
+        <form onSubmit={submit} className="mt-3 rounded-xl bg-ink-50 p-4">
           <ErrorLine error={error} />
           <div className="grid gap-x-4 sm:grid-cols-3">
             <Field label={t('tableName')} dir="ltr" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} />

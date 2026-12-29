@@ -19,15 +19,15 @@ export function SetupScreens({ supabase, branchId, stations, canEdit }: { supaba
   const { data, at, refresh } = useLive(load)
   const [adding, setAdding] = useState(false)
   const [code, setCode] = useState<PairCode | null>(null)
-  if (!data) return <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return <p className="text-ink-500">{t('loading')}</p>
   return (
     <section className="mt-8">
       <h3 className="mb-1 text-lg font-semibold">{t('kitchenScreens')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('kitchenScreensHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('kitchenScreensHelp')}</p>
       {canEdit && !adding && <button type="button" className={`${greenButton} mb-3`} onClick={() => setAdding(true)}>+ {t('addScreen')}</button>}
       {adding && <ScreenForm stations={stations} onCancel={() => setAdding(false)}
         onSave={async (name, station) => { setCode(await addScreen(supabase, branchId, name, station)); setAdding(false); await refresh() }} />}
-      {data.length === 0 && !adding && <p className="text-sm text-slate-500">{t('noScreensYet')}</p>}
+      {data.length === 0 && !adding && <p className="text-sm text-ink-500">{t('noScreensYet')}</p>}
       <ul className="flex flex-col gap-2">
         {data.map((s) => (
           <ScreenRow key={s.id} supabase={supabase} screen={s} stations={stations} now={at} canEdit={canEdit}
@@ -53,16 +53,16 @@ function ScreenRow({ supabase, screen, stations, now, canEdit, code, onCode, ref
   // A connected screen reports at least once a minute.
   const silent = connected && now - Date.parse(screen.last_seen_at ?? '1970-01-01') > 3 * 60_000
   const state = screen.disconnected_at ? 'disconnected' : expired ? 'codeExpired' : waiting ? 'waitingForTablet' : silent ? 'notSeen' : 'connected'
-  const style = state === 'connected' ? 'bg-emerald-100 text-emerald-900' : state === 'disconnected' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-900'
+  const style = state === 'connected' ? 'bg-emerald-100 text-emerald-900' : state === 'disconnected' ? 'bg-ink-200 text-ink-700' : 'bg-amber-100 text-amber-900'
   const getCode = () => {
     if (!connected || window.confirm(t('confirmNewScreenCode'))) run(async () => { onCode(await newScreenCode(supabase, screen.id)); await refresh() })
   }
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium"><bdi>{screen.name}</bdi>{' '}<span className={`ms-2 rounded-full px-2 py-0.5 text-xs ${style}`}>{t(`screen_${state}`)}</span></p>
-          <p className="text-sm text-slate-500">{station ? pickName(names(station), language) : t('allStations')}</p>
+          <p className="text-sm text-ink-500">{station ? pickName(names(station), language) : t('allStations')}</p>
         </div>
         {canEdit && !editing && (
           <div className="flex flex-wrap gap-2">
@@ -79,7 +79,7 @@ function ScreenRow({ supabase, screen, stations, now, canEdit, code, onCode, ref
           <p className="text-sm">{t('pairStep1')} <bdi dir="ltr" className="font-semibold">{window.location.origin}/kitchen</bdi></p>
           <p className="mt-1 text-sm">{t('pairStep2')}</p>
           <p dir="ltr" className="my-2 text-center text-3xl font-bold tracking-[0.2em]" data-testid="pair-code">{code.slice(0, 4)} {code.slice(4)}</p>
-          <p className="text-sm text-slate-600">{t('pairCodeLife')}</p>
+          <p className="text-sm text-ink-600">{t('pairCodeLife')}</p>
         </div>
       )}
       {editing && <ScreenForm initial={screen} stations={stations} onCancel={() => setEditing(false)}
@@ -97,7 +97,7 @@ function ScreenForm({ initial, stations, onSave, onCancel }: {
   const { error, setError, busy, run } = useAction()
   const submit = (e: FormEvent) => { e.preventDefault(); if (!name.trim()) return setError('screenNameRequired'); run(() => onSave(name, stationId)) }
   return (
-    <form onSubmit={submit} className="my-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="my-3 rounded-xl bg-ink-50 p-4">
       {!initial && <Message kind="info">{t('screenNameTip')}</Message>}
       <Field label={t('screenName')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
       <Select label={t('screenShows')} value={stationId} onChange={(e) => setStationId(e.target.value)}>

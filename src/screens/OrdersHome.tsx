@@ -4,11 +4,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
-import { Button, Message } from '../components/ui.tsx'
+import { Button, Message, inputClass } from '../components/ui.tsx'
+import { Icon } from '../components/icons.tsx'
 import { pickName } from '../auth/workplaces.ts'
 import type { Org } from '../org/api.ts'
 import { greenButton, greyButton, redButton } from '../org/view.ts'
-import { BranchPicker, ErrorLine, inputClass, Pills } from '../menu/ui.tsx'
+import { BranchPicker, ErrorLine, Pills } from '../menu/ui.tsx'
 import { formatMoney } from '../menu/api.ts'
 import { useAction } from '../menu/useAction.ts'
 import { loadCounters, loadTables, type Area, type Counter, type Table } from '../setup/api.ts'
@@ -86,7 +87,7 @@ function BranchOrders({ supabase, branchId, can, seesBills, seesDrawers, place, 
   ], [data]), sound)
 
   if (error && !data) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data || !places) return <><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></>
+  if (!data || !places) return <><ConnectionBar offline={offline} /><p className="text-ink-500">{t('loading')}</p></>
   const { sessions, pager } = data
   const hasCounter = places.counters.length > 0 || pager.length > 0
   const shown = part ?? (hasCounter && places.tables.length === 0 ? 'counter' : 'tables')
@@ -151,21 +152,22 @@ function TableGrid({ area, tables, sessionAt, onOpen }: { area: Area; tables: Ta
   const { t, language } = useLanguage()
   if (!tables.length) return null
   return (
-    <section className="mb-5">
-      <h2 className="mb-2 text-lg font-semibold">{pickName(names(area), language)}</h2>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
+    <section className="mb-8">
+      <h2 className="mb-3 text-lg font-semibold">{pickName(names(area), language)}</h2>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
         {tables.map((x) => {
           const items = itemsOf(sessionAt(x.id))
           const ready = items.filter((i) => i.status === 'ready').length
           const busy = Boolean(sessionAt(x.id))
           const isNew = isNewGuests(sessionAt(x.id)), asks = Boolean(sessionAt(x.id)?.requests.length)
           const label = [isNew && t('newGuests'), asks && t('wantsToPay'), ready > 0 && t('readyN').replace('{n}', String(ready))].filter(Boolean).join(' · ')
-          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : asks ? 'bg-violet-700 text-white ring-violet-800' : ready ? 'bg-emerald-600 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
-            : x.is_in_use ? 'bg-white text-slate-800 ring-slate-300 hover:bg-slate-50' : 'bg-slate-100 text-slate-500 ring-slate-200'
+          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : asks ? 'bg-violet-700 text-white ring-violet-800' : ready ? 'bg-emerald-700 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
+            : x.is_in_use ? 'bg-white text-ink-800 ring-ink-300 hover:bg-ink-50' : 'bg-ink-100 text-ink-600 ring-transparent'
+          const icon = isNew ? 'guests' : asks ? 'pay' : ready ? 'dish' : null
           return (
             <li key={x.id}>
-              <button type="button" disabled={!x.is_in_use && !busy} onClick={() => onOpen(x.id)} className={`flex min-h-20 w-full flex-col items-start justify-between rounded-xl p-3 text-start ring-1 ${style}`}>
-                <bdi className="text-xl font-bold">{x.name}</bdi>
+              <button type="button" disabled={!x.is_in_use && !busy} onClick={() => onOpen(x.id)} className={`flex min-h-24 w-full flex-col items-start justify-between rounded-xl p-3.5 text-start ring-1 ring-inset ${style}`}>
+                <span className="flex w-full items-center justify-between"><bdi className="text-2xl font-semibold">{x.name}</bdi>{icon && <Icon name={icon} className="h-6 w-6" />}</span>
                 <span className="text-sm font-medium">
                   {label || (busy ? t('hasGuests') : x.is_in_use ? t('free') : t('outOfUse'))}
                 </span>
@@ -236,7 +238,7 @@ function TableView({ supabase, table, session, canTake, canBill, canCancelStarte
           onOpen={async (r) => onOpenBill(r.bill_id ?? (await makeTableBill(supabase, session.id, null)).id)} />
       )}
       {moving && session && (
-        <label className="mb-4 block rounded-xl bg-slate-50 p-4 text-sm font-medium text-slate-700">{t('moveTo')}
+        <label className="mb-4 block rounded-xl bg-ink-50 p-4 text-sm font-medium text-ink-700">{t('moveTo')}
           <select className={`${inputClass} mt-1`} value="" disabled={busy}
             onChange={(e) => { const to = e.target.value; act(async () => { await moveSession(supabase, session.id, to); setMoving(false); onMoved(to) }) }}>
             <option value="">{freeTables.length ? t('chooseOne') : t('noFreeTables')}</option>
@@ -245,9 +247,9 @@ function TableView({ supabase, table, session, canTake, canBill, canCancelStarte
         </label>
       )}
       {canTake && <div className="mb-4"><Button type="button" onClick={() => onTake(null)}>{session ? t('newOrder') : t('takeOrder')}</Button></div>}
-      {!session && <p className="rounded-xl bg-slate-50 p-6 text-center text-slate-600">{t('tableIsFree')}</p>}
+      {!session && <p className="rounded-xl bg-ink-50 p-6 text-center text-ink-600">{t('tableIsFree')}</p>}
       {canTake && ready.length > 1 && (
-        <button type="button" disabled={busy} className="mb-4 min-h-12 w-full rounded-lg bg-emerald-700 font-bold text-white disabled:opacity-60"
+        <button type="button" disabled={busy} className="mb-4 min-h-12 w-full rounded-lg bg-brand-700 font-bold text-white disabled:opacity-60"
           onClick={() => act(() => moveItems(supabase, ready, 'ready', 'served'))}>{t('serveAll').replace('{n}', String(ready.length))}</button>
       )}
       {session && onOpenBill && <TableBills key={session.id} supabase={supabase} session={session} canManage={canBill} onOpen={onOpenBill} />}
@@ -269,8 +271,8 @@ function OrderCard({ supabase, order, canTake, canCancelStarted, busy, onAdd, on
   const total = order.batches.reduce((sum, b) => sum + Number(b.total), 0)
   const someCancelled = order.items.some((i) => i.status === 'cancelled')
   return (
-    <li className="rounded-xl ring-1 ring-slate-200">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-slate-50 p-3">
+    <li className="rounded-xl ring-1 ring-ink-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-ink-50 p-3">
         <p className="font-semibold">{t('orderN').replace('{n}', String(order.order_no))}{order.guest_name && <> · <bdi>{order.guest_name}</bdi></>}</p>
         {canTake && (
           <div className="flex flex-wrap gap-2">
@@ -279,10 +281,10 @@ function OrderCard({ supabase, order, canTake, canCancelStarted, busy, onAdd, on
           </div>
         )}
       </div>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-ink-100">
         {order.items.map((i) => <ItemRow key={i.id} supabase={supabase} item={i} currency={order.currency} canTake={canTake} canCancelStarted={canCancelStarted} refresh={refresh} />)}
       </ul>
-      <p className="border-t border-slate-200 p-3 text-end text-sm">
+      <p className="border-t border-ink-200 p-3 text-end text-sm">
         {someCancelled ? t('totalBeforeCancelled') : t('totalAsSent')} <strong>{formatMoney(total, order.currency)}</strong>
       </p>
     </li>

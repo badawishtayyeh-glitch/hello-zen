@@ -20,7 +20,7 @@ function CodeForm({ busy, wrong, onSubmit, label }:
       {wrong && <Message kind="error">{t('mfaWrongCode')}</Message>}
       <Field label={label ?? t('mfaCode')} inputMode="numeric" autoComplete="one-time-code" required dir="ltr"
         pattern="[0-9 ]{6,7}" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />
-      <Button type="submit" busy={busy} busyLabel={t('verifying')}>{t('verify')}</Button>
+      <Button block type="submit" busy={busy} busyLabel={t('verifying')}>{t('verify')}</Button>
     </form>
   )
 }
@@ -80,19 +80,19 @@ export function MfaSetup({ supabase, required, onDone, onSkip }:
     <Card title={t('mfaSetupTitle')}>
       <Message kind="info">{t(required ? 'mfaSetupRequired' : 'mfaSetupOptional')}</Message>
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
-      {!enrollment && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {!enrollment && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {enrollment && (
         <>
           <p className="mb-2 text-sm">{t('mfaStep1')}</p>
           <p className="mb-2 text-sm">{t('mfaStep2')}</p>
           <img src={qrImageSrc(enrollment.qr)} alt="QR" className="mx-auto mb-2 h-44 w-44" />
-          <p className="mb-1 text-xs text-slate-500">{t('mfaCantScan')}</p>
-          <p dir="ltr" className="mb-4 break-all rounded bg-slate-50 p-2 text-center font-mono text-sm">{enrollment.secret}</p>
+          <p className="mb-1 text-xs text-ink-500">{t('mfaCantScan')}</p>
+          <p dir="ltr" className="mb-4 break-all rounded bg-ink-50 p-2 text-center font-mono text-sm">{enrollment.secret}</p>
           <CodeForm busy={busy} wrong={wrong} onSubmit={verify} label={t('mfaStep3')} />
         </>
       )}
       {!required && onSkip && (
-        <div className="mt-3"><Button variant="secondary" type="button" onClick={onSkip}>{t('notNow')}</Button></div>
+        <div className="mt-3"><Button block variant="secondary" type="button" onClick={onSkip}>{t('notNow')}</Button></div>
       )}
     </Card>
   )
@@ -120,7 +120,7 @@ export function MfaVerify({ supabase, onDone }: { supabase: SupabaseClient; onDo
 
   return (
     <Card title={t('mfaVerifyTitle')}>
-      <p className="mb-4 text-sm text-slate-600">{t('mfaVerifyHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('mfaVerifyHelp')}</p>
       <CodeForm busy={busy} wrong={wrong} onSubmit={verify} />
     </Card>
   )

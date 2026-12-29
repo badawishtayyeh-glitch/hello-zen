@@ -24,7 +24,7 @@ export function BranchBills({ supabase, branchId, canManage, canRefund, onOpen }
   const { data, offline, error } = useLive(load)
   const action = useAction()
   if (error && !data) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data) return <><ConnectionBar offline={offline} /><p className="text-slate-500">{t('loading')}</p></>
+  if (!data) return <><ConnectionBar offline={offline} /><p className="text-ink-500">{t('loading')}</p></>
   const unpaid = data.bills.filter(isUnpaid), closed = data.bills.filter((b) => !isUnpaid(b))
   return (
     <div>
@@ -50,8 +50,8 @@ export function BranchBills({ supabase, branchId, canManage, canRefund, onOpen }
       <BillList bills={unpaid} empty={t('noUnpaidBills')} onOpen={onOpen} />
       <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t('closedBills')} ({closed.length})</h2>
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-700">{t('workingDay')}
-          <input type="date" className="rounded-lg border border-slate-300 bg-white px-3 py-2" max={data.today} value={day ?? data.today}
+        <label className="flex items-center gap-2 text-sm font-medium text-ink-700">{t('workingDay')}
+          <input type="date" className="rounded-lg border border-ink-300 bg-white px-3 py-2" max={data.today} value={day ?? data.today}
             onChange={(e) => setDay(e.target.value && e.target.value !== data.today ? e.target.value : null)} />
         </label>
       </div>
@@ -62,15 +62,15 @@ export function BranchBills({ supabase, branchId, canManage, canRefund, onOpen }
 
 function BillList({ bills, empty, onOpen }: { bills: BillRow[]; empty: string; onOpen: (id: string) => void }) {
   const { t, language } = useLanguage()
-  if (!bills.length) return <p className="rounded-xl bg-slate-50 p-4 text-center text-slate-600">{empty}</p>
+  if (!bills.length) return <p className="rounded-xl bg-ink-50 p-4 text-center text-ink-600">{empty}</p>
   return (
     <ul className="grid gap-2 md:grid-cols-2">
       {bills.map((b) => (
         <li key={b.id}>
-          <button type="button" onClick={() => onOpen(b.id)} className="flex w-full items-start justify-between gap-3 rounded-xl bg-white p-3 text-start ring-1 ring-slate-300 hover:bg-slate-50">
+          <button type="button" onClick={() => onOpen(b.id)} className="flex w-full items-start justify-between gap-3 rounded-xl bg-white p-3 text-start ring-1 ring-ink-300 hover:bg-ink-50">
             <span>
               <span className="block font-semibold">{b.bill_no === null ? t('openBill') : t('billN').replace('{n}', String(b.bill_no))} · {b.table_name === null ? t('counter') : t('tableN').replace('{name}', `\u2068${b.table_name}\u2069`)}</span>
-              <span className="block text-sm text-slate-600">{t('ordersWord')} {b.order_nos?.join(', ')} · {formatTime(b.closed_at ?? b.created_at, language)}</span>
+              <span className="block text-sm text-ink-600">{t('ordersWord')} {b.order_nos?.join(', ')} · {formatTime(b.closed_at ?? b.created_at, language)}</span>
               {Number(b.refunded) > 0 && <span className="block text-sm font-medium text-red-800">{t('refund')}: {formatMoney(b.refunded, b.currency)}</span>}
             </span>
             <span className="shrink-0 text-end">

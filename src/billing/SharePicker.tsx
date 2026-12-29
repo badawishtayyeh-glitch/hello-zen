@@ -17,13 +17,13 @@ export function SharePicker({ bill, value: s, shareLabel, disabled, onTouch, own
       <Choices label={t('howMuch')} value={s.way} disabled={disabled} onChange={touch(s.setWay)}
         options={[['all', t('payAll')], ['equal', t('payEqual')], ['items', t('payItems')], ['amount', t('payAmount')], ['percent', t('payPercent')]]} />
       {s.way === 'equal' && (
-        <label className="mb-4 flex items-center gap-3 text-sm font-medium text-slate-700">{t('peopleLeft')}
-          <input type="number" min={1} max={50} value={s.people} disabled={disabled} className="w-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base"
+        <label className="mb-4 flex items-center gap-3 text-sm font-medium text-ink-700">{t('peopleLeft')}
+          <input type="number" min={1} max={50} value={s.people} disabled={disabled} className="w-24 rounded-lg border border-ink-300 bg-white px-3 py-2 text-base"
             onChange={(e) => s.setPeople(Math.min(50, Math.max(1, Math.round(Number(e.target.value)) || 1)))} />
         </label>
       )}
       {s.way === 'items' && ownPieces && (
-        <button type="button" disabled={disabled} className="mb-3 min-h-11 rounded-lg border border-emerald-600 bg-white px-4 font-medium text-emerald-800"
+        <button type="button" disabled={disabled} className="mb-3 min-h-11 rounded-lg border border-brand-700 bg-white px-4 font-medium text-brand-800"
           onClick={() => touch(s.setPieces)(ownPieces)}>{t('chooseMine')}</button>
       )}
       {s.way === 'items' && <PiecePicker lines={bill.lines} taken={takenItems(bill)} value={s.pieces} onChange={touch(s.setPieces)} disabled={disabled} />}

@@ -31,8 +31,8 @@ export function GuestBillView({ supabase, phoneKey }: { supabase: SupabaseClient
     return { ...bills, online }
   }, [supabase, phoneKey])
   const { data, offline, error, refresh } = useLive(load, false)
-  if (!data) return offline ? <ConnectionBar offline /> : error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-slate-500">{t('loading')}</p>
-  if (!data.bills.length) return <p className="rounded-xl bg-white p-6 text-center text-slate-600 ring-1 ring-slate-200">{t('guestNoOrders')}</p>
+  if (!data) return offline ? <ConnectionBar offline /> : error ? <Message kind="error">{t('somethingWentWrong')}</Message> : <p className="text-ink-500">{t('loading')}</p>
+  if (!data.bills.length) return <p className="rounded-xl bg-white p-6 text-center text-ink-600 ring-1 ring-ink-200">{t('guestNoOrders')}</p>
   return (
     <>
       <ConnectionBar offline={offline} />
@@ -74,19 +74,19 @@ function Content({ bill }: { bill: GuestBill }) {
   const { t, language } = useLanguage()
   const money = (v: number) => formatMoney(v, bill.currency)
   return (
-    <section className="rounded-xl bg-white ring-1 ring-slate-200">
-      <h2 className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3 text-lg font-semibold">
+    <section className="rounded-xl bg-white ring-1 ring-ink-200">
+      <h2 className="flex flex-wrap items-center gap-2 border-b border-ink-100 p-3 text-lg font-semibold">
         {bill.bill_no === null ? t('guestTableBill') : t('billN').replace('{n}', String(bill.bill_no))}{bill.bill_no !== null && <BillBadge status={bill.status} />}
       </h2>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-ink-100">
         {bill.lines.map((l) => {
           const paid = bill.paid_items[l.order_item_id] ?? 0
           return (
             <li key={l.order_item_id} className="flex justify-between gap-3 px-3 py-2">
               <div>
                 <p className="font-medium">{l.quantity} × {pickName(names(l), language)}</p>
-                {l.options.length > 0 && <p className="text-sm text-slate-600">{l.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-                {l.mine ? <p className="text-sm text-emerald-700">{t('guestYourOrder')}</p> : l.guest_name && <p className="text-sm text-slate-500"><bdi>{l.guest_name}</bdi></p>}
+                {l.options.length > 0 && <p className="text-sm text-ink-600">{l.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
+                {l.mine ? <p className="text-sm text-brand-700">{t('guestYourOrder')}</p> : l.guest_name && <p className="text-sm text-ink-500"><bdi>{l.guest_name}</bdi></p>}
                 {isUnpaid(bill) && paid > 0 && <p className="text-sm font-medium text-emerald-800">{t('paidPieces').replace('{n}', String(paid))}</p>}
               </div>
               <p className="text-sm">{money(l.gross)}</p>
@@ -94,7 +94,7 @@ function Content({ bill }: { bill: GuestBill }) {
           )
         })}
       </ul>
-      <dl className="border-t border-slate-200 p-3">
+      <dl className="border-t border-ink-200 p-3">
         {Number(bill.discount) > 0 && <Row label={t('allDiscounts')} value={money(-bill.discount)} />}
         <Row label={t('subtotalWord')} value={money(bill.subtotal)} />
         <Row label={t('serviceCharge')} value={money(bill.service_charge)} />
@@ -122,7 +122,7 @@ function AskToPay({ supabase, phoneKey, bill, online, practice, step, refresh }:
   const toPay = share.share !== null && tip.amount !== null && method && method !== 'online' ? total(method, share.share, tip.amount, step) : exact
   const money = (v: number) => formatMoney(v, bill.currency)
   return (
-    <form className="mt-4 rounded-xl bg-white p-4 ring-1 ring-slate-200" aria-label={t('guestAskToPay')} onSubmit={(e) => {
+    <form className="mt-4 rounded-xl bg-white p-4 ring-1 ring-ink-200" aria-label={t('guestAskToPay')} onSubmit={(e) => {
       e.preventDefault()
       if (!method || share.share === null || tip.amount === null) return
       if (method === 'online') {
@@ -133,19 +133,19 @@ function AskToPay({ supabase, phoneKey, bill, online, practice, step, refresh }:
       run(async () => { try { await guestAskToPay(supabase, phoneKey, v) } finally { await refresh() } })
     }}>
       <h2 className="mb-1 text-lg font-semibold">{t('guestAskToPay')}</h2>
-      <p className="mb-4 text-sm text-slate-600">{t(online ? 'guestPayHelp' : 'guestAskHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t(online ? 'guestPayHelp' : 'guestAskHelp')}</p>
       <SharePicker bill={bill} value={share} shareLabel={t('guestYourShare')} disabled={busy} ownPieces={Object.keys(own).length ? own : undefined} />
       <TipPicker value={tip} currency={bill.currency} disabled={busy} />
       <Choices<AskMethod | 'online' | ''> label={t('guestHowPay')} value={method} disabled={busy} onChange={setMethod}
         options={[...(online ? [['online', t('guestOnline')] as ['online', string]] : []), ['cash', t('method_cash')], ['card', t('guestCard')], ['cliq', t('method_cliq')]]} />
-      <dl className="mb-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
+      <dl className="mb-4 rounded-xl bg-ink-50 p-3 ring-1 ring-ink-200">
         {share.share !== null && Number(tip.amount) > 0 && <><Row label={t('guestYourShare')} value={money(share.share)} /><Row label={t('tip')} value={money(tip.amount!)} /></>}
         {exact !== null && toPay !== null && toPay !== exact && <Row label={t('cashRounding')} value={money(minus(toPay, exact))} />}
         <Row strong label={t('guestYouPay')} value={toPay === null ? '—' : money(toPay)} />
       </dl>
-      {method === 'online' && <p className="mb-3 text-sm text-slate-600">{t(practice ? 'onlinePracticeNote' : 'guestOnlineHelp')}</p>}
-      {pay.unsure ? <Button type="button" busy={pay.busy} busyLabel={t('onlineOpening')} onClick={pay.again}>{t('tryAgain')}</Button>
-        : <Button type="submit" busy={busy} busyLabel={t(method === 'online' ? 'onlineOpening' : 'saving')} disabled={!method || !toPay || !share.share}>{t(method === 'online' ? 'guestPayOnline' : 'guestAskNow')}</Button>}
+      {method === 'online' && <p className="mb-3 text-sm text-ink-600">{t(practice ? 'onlinePracticeNote' : 'guestOnlineHelp')}</p>}
+      {pay.unsure ? <Button block type="button" busy={pay.busy} busyLabel={t('onlineOpening')} onClick={pay.again}>{t('tryAgain')}</Button>
+        : <Button block type="submit" busy={busy} busyLabel={t(method === 'online' ? 'onlineOpening' : 'saving')} disabled={!method || !toPay || !share.share}>{t(method === 'online' ? 'guestPayOnline' : 'guestAskNow')}</Button>}
       <ErrorLine error={pay.unsure ? 'notConnected' : pay.error ?? error} />
     </form>
   )

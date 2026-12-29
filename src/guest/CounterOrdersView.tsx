@@ -39,7 +39,7 @@ export function PagerAlert({ orders, eachItem }: { orders: GuestOrder[]; eachIte
     <>
       {title && <p role="alert" className="mb-3 rounded-xl bg-emerald-700 p-4 text-center text-xl font-bold text-white">{title}</p>}
       {waiting && (
-        <div className="mb-3 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
+        <div className="mb-3 rounded-lg bg-white p-3 text-sm ring-1 ring-ink-200">
           <p className="mb-2">{t('guestKeepOpen')}</p>
           <SoundPicker sound={sound} silenced={silenced} onChange={choose} />
         </div>
@@ -79,7 +79,7 @@ export function CounterOrdersView({ supabase, phoneKey, orders, refresh }: {
   return (
     <>
       <OnlineStatus supabase={supabase} phoneKey={phoneKey} last={online?.last ?? null} refresh={refreshBoth} />
-      {!orders.length && <p className="mb-4 rounded-xl bg-white p-6 text-center text-slate-600 ring-1 ring-slate-200">{t('guestNoOrdersCounter')}</p>}
+      {!orders.length && <p className="mb-4 rounded-xl bg-white p-6 text-center text-ink-600 ring-1 ring-ink-200">{t('guestNoOrdersCounter')}</p>}
       <ul className="flex flex-col gap-4">
         {newest.map((o) => {
           const state = pagerState(o.items)
@@ -87,25 +87,25 @@ export function CounterOrdersView({ supabase, phoneKey, orders, refresh }: {
           const amount = formatMoney(o.total, o.currency)
           const text = state === 'unpaid' ? t('guestPayNow').replace('{amount}', amount) : some ? t('guestSomeReady')
             : t(({ preparing: 'guestPreparing', ready: 'guestReady', collected: 'guestCollected', cancelled: 'guestAllCancelled' } as const)[state])
-          const style = state === 'unpaid' ? 'bg-amber-100 text-amber-950' : state === 'ready' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-800'
+          const style = state === 'unpaid' ? 'bg-amber-100 text-amber-950' : state === 'ready' ? 'bg-emerald-700 text-white' : 'bg-ink-100 text-ink-800'
           return (
-            <li key={o.order_no} className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
+            <li key={o.order_no} className="overflow-hidden rounded-xl bg-white ring-1 ring-ink-200">
               <div className={`p-4 text-center ${style}`}>
                 <p className="text-sm font-medium">{t('guestOrderNumber')}</p>
                 <p className="text-5xl font-bold">{o.order_no}</p>
                 <p className="mt-2 font-semibold">{text}</p>
                 {o.guest_name && <p className="text-sm"><bdi>{o.guest_name}</bdi></p>}
               </div>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-ink-100">
                 {o.items.map((i) => <GuestItemRow key={i.item_id} supabase={supabase} phoneKey={phoneKey} item={i} currency={o.currency} atCounter refresh={refresh} />)}
               </ul>
-              {state !== 'cancelled' && <p className="border-t border-slate-100 p-3 text-end text-sm">{t('guestAmount')} <strong>{amount}</strong></p>}
+              {state !== 'cancelled' && <p className="border-t border-ink-100 p-3 text-end text-sm">{t('guestAmount')} <strong>{amount}</strong></p>}
               {state === 'unpaid' && online?.offered && !isOpenTry(online.last) && <PayOrder supabase={supabase} phoneKey={phoneKey} order={o} practice={online.practice} refresh={refreshBoth} />}
             </li>
           )
         })}
       </ul>
-      {orders.length > 0 && <p className="mt-4 text-center text-sm text-slate-500">{t('guestCancelHelpCounter')}</p>}
+      {orders.length > 0 && <p className="mt-4 text-center text-sm text-ink-500">{t('guestCancelHelpCounter')}</p>}
       <FollowForm supabase={supabase} phoneKey={phoneKey} refresh={refresh} />
     </>
   )
@@ -119,7 +119,7 @@ function PayOrder({ supabase, phoneKey, order, practice, refresh }: { supabase: 
   return (
     <div className="p-3">
       {practice && <p className="mb-2 text-sm font-medium text-violet-800">{t('onlinePracticeNote')}</p>}
-      <Button type="button" busy={pay.busy} busyLabel={t('onlineOpening')}
+      <Button block type="button" busy={pay.busy} busyLabel={t('onlineOpening')}
         onClick={() => (pay.unsure ? pay.again() : pay.submit({ orderNo: order.order_no, amount: total, tip: 0, expectedTotal: total }))}>{t(pay.unsure ? 'tryAgain' : 'guestPayOnline')}</Button>
       <ErrorLine error={pay.unsure ? 'notConnected' : pay.error} />
     </div>
@@ -142,16 +142,16 @@ function FollowForm({ supabase, phoneKey, refresh }: { supabase: SupabaseClient;
     })
   }
   return (
-    <form onSubmit={submit} className="mt-6 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+    <form onSubmit={submit} className="mt-6 rounded-xl bg-white p-4 ring-1 ring-ink-200">
       <h2 className="font-semibold">{t('guestFollowTitle')}</h2>
-      <p className="mb-3 text-sm text-slate-600">{t('guestFollowHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('guestFollowHelp')}</p>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('guestOrderNumber')} dir="ltr" type="number" inputMode="numeric" min={1} max={99999} required value={no} onChange={(e) => setNo(e.target.value)} />
         <Field label={t('pickupCode')} dir="ltr" autoComplete="off" autoCapitalize="characters" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
       </div>
       {wrong && <Message kind="error">{t('guestFollowWrong')}</Message>}
       <ErrorLine error={error} />
-      <Button type="submit" variant="secondary" busy={busy}>{t('guestFollow')}</Button>
+      <Button block type="submit" variant="secondary" busy={busy}>{t('guestFollow')}</Button>
     </form>
   )
 }

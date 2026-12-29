@@ -32,7 +32,7 @@ export function PayRequests({ session, canManage, onOpen, onDone }: {
               <div>
                 <p className="font-medium">{guest && <><bdi>{guest}</bdi> · </>}{t(`method_${r.method}`)} · {formatMoney(r.amount, currency)}
                   {Number(r.tip) > 0 && <> + {t('tip')} {formatMoney(r.tip, currency)}</>}</p>
-                {r.items && <p className="text-sm text-slate-700">{dishes(r)}</p>}
+                {r.items && <p className="text-sm text-ink-700">{dishes(r)}</p>}
               </div>
               {canManage && (
                 <div className="flex flex-wrap gap-2">

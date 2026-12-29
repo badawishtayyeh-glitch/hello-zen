@@ -61,7 +61,7 @@ export function MenuApprovals({ supabase, customerId, org, perms, readOnly, curr
         ['requests', `${t('toDecide')}${openCount ? ` (${openCount})` : ''}`], ['rules', t('approvalRule')], ['standIns', t('standIns')],
       ]} />
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
-      {!data && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {!data && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {data && part === 'requests' && (
         <div>
           {standIns.length > 0 && <Message kind="info">{t('youAreStandIn')}</Message>}
@@ -112,30 +112,30 @@ function Rules({ supabase, customerId, data, perms, readOnly, myUserId, workplac
 
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('approvalRuleHelp')}</p>
-      <form onSubmit={submit} className="mb-6 rounded-xl p-4 ring-1 ring-slate-200">
+      <p className="mb-4 text-sm text-ink-600">{t('approvalRuleHelp')}</p>
+      <form onSubmit={submit} className="mb-6 rounded-xl p-4 ring-1 ring-ink-200">
         <ErrorLine error={error} />
         {saved && <Message kind="success">{t('saved')}</Message>}
         <Check label={t('thresholdSwitch')} checked={enabled} disabled={!canChange} onChange={setEnabled} />
         <div className="mt-3 max-w-[12rem]">
           <Field label={t('thresholdPercent')} dir="ltr" inputMode="decimal" disabled={!canChange || !enabled} value={percent} onChange={(e) => setPercent(e.target.value)} />
         </div>
-        <p className="mb-3 text-sm text-slate-600">
+        <p className="mb-3 text-sm text-ink-600">
           {enabled ? t('thresholdOnExplain').replace('{p}', percent) : t('thresholdOffExplain')}
         </p>
         {canChange
           ? <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('save')}</Button>
-          : <p className="text-xs text-slate-500">{t('onlyOwnerChangesRule')}</p>}
+          : <p className="text-xs text-ink-500">{t('onlyOwnerChangesRule')}</p>}
       </form>
 
       <h3 className="mb-2 font-semibold">{t('ruleManagers')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('ruleManagersHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('ruleManagersHelp')}</p>
       {data.managers.length === 0
-        ? <p className="mb-3 text-sm text-slate-500">{t('noRuleManagers')}</p>
+        ? <p className="mb-3 text-sm text-ink-500">{t('noRuleManagers')}</p>
         : (
           <ul className="mb-3 flex flex-col gap-2">
             {data.managers.map((m) => (
-              <li key={m.id} className="flex items-center justify-between rounded-lg bg-white p-3 ring-1 ring-slate-200">
+              <li key={m.id} className="flex items-center justify-between rounded-lg bg-white p-3 ring-1 ring-ink-200">
                 <span>{personName(data.people, data.staff, m.user_id, language, t('someone'))}</span>
                 {isOwnerLevel && !readOnly && (
                   <button type="button" className={redButton} onClick={() => run(async () => { await endRuleManager(supabase, m.id); onChanged() })}>{t('removeRight')}</button>
@@ -146,7 +146,7 @@ function Rules({ supabase, customerId, data, perms, readOnly, myUserId, workplac
         )}
       {isOwnerLevel && !readOnly && (
         admins.length === 0
-          ? <p className="text-xs text-slate-500">{t('noAdminsToName')}</p>
+          ? <p className="text-xs text-ink-500">{t('noAdminsToName')}</p>
           : (
             <div className="flex flex-wrap items-end gap-2">
               <div className="flex-1">
@@ -185,7 +185,7 @@ function StandIns({ supabase, customerId, org, data, canApprove, groupLevelAppro
 
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('standInsHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('standInsHelp')}</p>
       {canApprove && (adding
         ? <StandInForm supabase={supabase} customerId={customerId} org={org} data={data} myUserId={myUserId} workplace={workplace}
             onCancel={() => setAdding(false)} onDone={() => { setAdding(false); onChanged() }} />
@@ -196,12 +196,12 @@ function StandIns({ supabase, customerId, org, data, canApprove, groupLevelAppro
         : (
           <ul className="flex flex-col gap-2">
             {data.delegations.map((d) => (
-              <li key={d.id} className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+              <li key={d.id} className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-medium">{t('standsInFor').replace('{to}', name(d.to_user_id)).replace('{from}', name(d.from_user_id))}</p>
-                    <p className="text-sm text-slate-500">{brandName(d.brand_id)} · {t('untilDate').replace('{date}', date(d.ends_at))}{!delegationActive(d) && ` · ${t('notStartedYet')}`}</p>
-                    {d.reason && <p className="text-sm text-slate-700">{d.reason}</p>}
+                    <p className="text-sm text-ink-500">{brandName(d.brand_id)} · {t('untilDate').replace('{date}', date(d.ends_at))}{!delegationActive(d) && ` · ${t('notStartedYet')}`}</p>
+                    {d.reason && <p className="text-sm text-ink-700">{d.reason}</p>}
                   </div>
                   {(d.from_user_id === myUserId || groupLevelApprover) && (
                     <button type="button" className={greyButton}
@@ -245,7 +245,7 @@ function StandInForm({ supabase, customerId, org, data, myUserId, workplace, onD
   }
 
   return (
-    <form onSubmit={submit} className="mb-4 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mb-4 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       {!workplace.brandId && (
         <Select label={t('forWhichBrand')} value={brandId} onChange={(e) => { setBrandId(e.target.value); setToUser('') }}>
@@ -259,7 +259,7 @@ function StandInForm({ supabase, customerId, org, data, myUserId, workplace, onD
       </Select>
       <Field label={t('howManyDays')} type="number" min={1} max={30} dir="ltr" value={days} onChange={(e) => setDays(e.target.value)} />
       <TextArea label={t('reasonOptional')} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-      <p className="mb-3 text-xs text-slate-500">{t('standInFormHelp')}</p>
+      <p className="mb-3 text-xs text-ink-500">{t('standInFormHelp')}</p>
       <div className="flex gap-3">
         <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('save')}</Button>
         <Button type="button" variant="secondary" onClick={onCancel}>{t('cancel')}</Button>

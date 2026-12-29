@@ -28,12 +28,12 @@ export function TableBills({ supabase, session, canManage, onOpen }: { supabase:
   const bills = data.bills.filter((b) => b.lines.length > 0)
   if (!bills.length && !free.size) return null
   return (
-    <section className="mb-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200" aria-label={t('tabBills')}>
+    <section className="mb-5 rounded-xl bg-ink-50 p-4 ring-1 ring-ink-200" aria-label={t('tabBills')}>
       <h3 className="mb-2 text-lg font-semibold">{t('tabBills')}</h3>
       <ul className="flex flex-col gap-2">
         {bills.map((b) => (
           <li key={b.id}>
-            <button type="button" onClick={() => onOpen(b.id)} className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-start ring-1 ring-slate-300 hover:bg-slate-50">
+            <button type="button" onClick={() => onOpen(b.id)} className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-start ring-1 ring-ink-300 hover:bg-ink-50">
               <span className="font-semibold">{b.bill_no === null ? t('openBill') : t('billN').replace('{n}', String(b.bill_no))} · {t('ordersWord')} {[...new Set(b.lines.map((l) => l.order_no))].join(', ')} <BillBadge status={b.status} /></span>
               <span className="font-semibold">{formatMoney(isUnpaid(b) ? b.left : b.total, b.currency)}</span>
             </button>
@@ -43,14 +43,14 @@ export function TableBills({ supabase, session, canManage, onOpen }: { supabase:
       {canManage && chosen === null && (
         <div className="mt-3 flex flex-wrap gap-2">
           {data.unbilled_order_ids.length > 0 && !whole && (
-            <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-emerald-700 px-4 font-semibold text-white disabled:opacity-60" onClick={() => make(null)}>{t('makeBill')}</button>
+            <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-brand-700 px-4 font-semibold text-white disabled:opacity-60" onClick={() => make(null)}>{t('makeBill')}</button>
           )}
           {free.size > 1 && <button type="button" className={`${greyButton} min-h-11 bg-white`} onClick={() => setChosen(new Set())}>{t('separateBill')}</button>}
         </div>
       )}
       {canManage && chosen !== null && (
         <div className="mt-3">
-          <p className="mb-2 text-sm text-slate-700">{t('separateBillHelp')}</p>
+          <p className="mb-2 text-sm text-ink-700">{t('separateBillHelp')}</p>
           <div className="mb-3 flex flex-col gap-3">
             {session.orders.filter((o) => free.has(o.id)).map((o) => (
               <Check key={o.id} checked={chosen.has(o.id)} label={<>{t('orderN').replace('{n}', String(o.order_no))}{o.guest_name && <> · <bdi>{o.guest_name}</bdi></>}</>}

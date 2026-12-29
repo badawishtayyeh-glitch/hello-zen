@@ -44,7 +44,7 @@ export function OnlineStatus({ supabase, phoneKey, last, refresh }: { supabase: 
       {last.mode !== 'live' && <p className="text-sm font-medium text-violet-800">{t('onlinePracticeNote')}</p>}
       {last.state === 'waiting' && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {last.url && <a href={last.url} className="flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 font-semibold text-white">{t('onlineContinue')}</a>}
+          {last.url && <a href={last.url} className="flex min-h-11 items-center rounded-lg bg-brand-700 px-4 font-semibold text-white">{t('onlineContinue')}</a>}
           <button type="button" disabled={busy} className={`${greyButton} min-h-11 bg-white`}
             onClick={() => run(async () => { try { await stopOnline(supabase, phoneKey) } finally { await refresh() } })}>{t('onlineStop')}</button>
         </div>

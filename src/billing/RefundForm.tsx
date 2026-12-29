@@ -65,14 +65,14 @@ export function RefundForm({ supabase, branchId, bill, refresh, onClose }: {
   const paidOtherwise = bill.payments.some((p) => p.status === 'succeeded' && p.method !== 'online')
   const noDrawer = method === 'cash' && !drawers.length
   return (
-    <form className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200" aria-label={t('refund')} onSubmit={(e) => {
+    <form className="rounded-xl bg-ink-50 p-4 ring-1 ring-ink-200" aria-label={t('refund')} onSubmit={(e) => {
       e.preventDefault()
       if (amount !== null && tipAmount !== null && total) refund.submit({ items, amount, tip: tipAmount, method, reason: reason.trim(), reference: reference.trim(), drawerId })
     }}>
       <h3 className="mb-2 text-lg font-semibold">{t('refund')}</h3>
-      <p className="mb-3 text-sm text-slate-700">{t('refundHelp')}</p>
+      <p className="mb-3 text-sm text-ink-700">{t('refundHelp')}</p>
       <PiecePicker lines={bill.lines} taken={bill.refunded_items} value={pieces} onChange={setPieces} disabled={locked} />
-      <button type="button" disabled={locked} className="mb-4 text-sm font-medium text-emerald-700 underline"
+      <button type="button" disabled={locked} className="mb-4 text-sm font-medium text-brand-700 underline"
         onClick={() => setPieces(Object.fromEntries(bill.lines.map((l) => [l.order_item_id, l.quantity])))}>{t('chooseAll')}</button>
       <ErrorLine error={answer?.error ?? null} />
       {tipsLeft > 0 && <AmountField required={false} label={t('refundTip').replace('{amount}', formatMoney(tipsLeft, bill.currency))} value={tip} onChange={setTip} disabled={locked} />}
@@ -80,7 +80,7 @@ export function RefundForm({ supabase, branchId, bill, refresh, onClose }: {
       <Choices label={t('howGivenBack')} value={method} onChange={setMethod} disabled={locked} options={[
         ...(paidOnline ? [['online', t('refundOnline')] as [Method, string]] : []), ...(paidOtherwise ? ([['cash', t('method_cash')], ['card', t('method_card')], ['cliq', t('method_cliq')]] as [Method, string][]) : []),
       ]} />
-      {method === 'online' && <p className="mb-4 text-sm text-slate-700">{t('refundOnlineHelp')}</p>}
+      {method === 'online' && <p className="mb-4 text-sm text-ink-700">{t('refundOnlineHelp')}</p>}
       {noDrawer && <ErrorLine error="errNoOpenDrawer" />}
       {method === 'cash' && drawers.length > 0 && (
         <Select label={t('fromDrawer')} value={drawerId} disabled={locked} onChange={(e) => setDrawerId(e.target.value)}>

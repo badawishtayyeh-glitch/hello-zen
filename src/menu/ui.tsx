@@ -3,15 +3,13 @@ import { type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes 
 import { useLanguage } from '../i18n/useLanguage.ts'
 import type { TranslationKey } from '../i18n/translations.ts'
 import { pickName } from '../auth/workplaces.ts'
-import { Message } from '../components/ui.tsx'
+import { inputClass, Message } from '../components/ui.tsx'
 import type { Branch, Brand } from '../org/api.ts'
-
-export const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100'
 
 export function Select({ label, children, ...rest }: { label: string; children: ReactNode } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <label className="mb-4 block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
+    <label className="mb-4 block max-w-xl">
+      <span className="mb-1.5 block text-sm text-ink-600">{label}</span>
       <select {...rest} className={inputClass}>{children}</select>
     </label>
   )
@@ -19,8 +17,8 @@ export function Select({ label, children, ...rest }: { label: string; children: 
 
 export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <label className="mb-4 block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
+    <label className="mb-4 block max-w-xl">
+      <span className="mb-1.5 block text-sm text-ink-600">{label}</span>
       <textarea rows={2} {...rest} className={inputClass} />
     </label>
   )
@@ -29,20 +27,20 @@ export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAtt
 export function Check({ label, checked, onChange, disabled }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={checked} disabled={disabled}
+      <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={checked} disabled={disabled}
         onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
   )
 }
 
-// Pills to switch between parts of one tab.
+// A row of choices to switch between parts of one tab.
 export function Pills<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-2">
+    <div className="mb-4 flex w-fit flex-wrap gap-1 rounded-xl bg-ink-100 p-1">
       {options.map(([id, label]) => (
         <button key={id} type="button" onClick={() => onChange(id)} aria-pressed={value === id}
-          className={`rounded-lg px-3 py-1 text-sm font-medium ring-1 ${value === id ? 'bg-emerald-50 text-emerald-800 ring-emerald-300' : 'text-slate-600 ring-slate-200 hover:bg-slate-50'}`}>
+          className={`min-h-9 shrink-0 rounded-lg px-3.5 text-sm pointer-coarse:min-h-11 ${value === id ? 'bg-white font-semibold text-brand-800 shadow-sm' : 'text-ink-600 hover:text-ink-900'}`}>
           {label}
         </button>
       ))}

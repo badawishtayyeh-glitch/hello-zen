@@ -36,7 +36,7 @@ export function SetupHours({ supabase, branchId, timeZone, others, canEdit, onCh
   }, [supabase, branchId, timeZone, version])
 
   if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!data) return <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return <p className="text-ink-500">{t('loading')}</p>
   return (
     <div>
       <WeekEditor supabase={supabase} branchId={branchId} saved={data.week} others={others} today={todayIn(timeZone)} canEdit={canEdit} onSaved={reload} />
@@ -48,7 +48,7 @@ export function SetupHours({ supabase, branchId, timeZone, others, canEdit, onCh
 
 function Periods({ list, canEdit, onChange, label }: { list: Period[]; canEdit: boolean; onChange: (list: Period[]) => void; label: string }) {
   const { t } = useLanguage()
-  const input = 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-base outline-none focus:border-emerald-600 disabled:border-transparent disabled:bg-transparent'
+  const input = 'rounded-lg border border-ink-300 bg-white px-2 py-1.5 text-base outline-none focus:border-brand-700 disabled:border-transparent disabled:bg-transparent'
   const set = (i: number, change: Partial<Period>) => onChange(list.map((p, n) => (n === i ? { ...p, ...change } : p)))
   return (
     <ul className="flex flex-col gap-2">
@@ -58,7 +58,7 @@ function Periods({ list, canEdit, onChange, label }: { list: Period[]; canEdit: 
           <input type="time" dir="ltr" aria-label={`${label} ${t('opensAt')}`} disabled={!canEdit} className={input} value={p.opens_at} onChange={(e) => set(i, { opens_at: e.target.value })} />
           <span aria-hidden="true">–</span>
           <input type="time" dir="ltr" aria-label={`${label} ${t('closesAt')}`} disabled={!canEdit} className={input} value={p.closes_at} onChange={(e) => set(i, { closes_at: e.target.value })} />
-          {p.opens_at && p.closes_at && p.closes_at <= p.opens_at && <span className="text-xs text-slate-500">({t('nextDay')})</span>}
+          {p.opens_at && p.closes_at && p.closes_at <= p.opens_at && <span className="text-xs text-ink-500">({t('nextDay')})</span>}
           {canEdit && <button type="button" aria-label={t('removePeriod')} title={t('removePeriod')} className="px-2 text-lg text-red-700" onClick={() => onChange(list.filter((_, n) => n !== i))}>×</button>}
         </li>
       ))}
@@ -92,20 +92,20 @@ function WeekEditor({ supabase, branchId, saved, others, today, canEdit, onSaved
 
   return (
     <section className="mb-6">
-      <p className="mb-3 text-sm text-slate-600">{t('hoursHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('hoursHelp')}</p>
       {canEdit && others.length > 0 && (
         <Select label={t('copyHoursFrom')} value="" disabled={busy} onChange={(e) => { if (e.target.value) copyFrom(e.target.value) }}>
           <option value="">{t('chooseOne')}</option>
           {others.map((b) => <option key={b.id} value={b.id}>{pickName({ en: b.name_en, ar: b.name_ar }, language)}</option>)}
         </Select>
       )}
-      <ul className="mb-3 divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+      <ul className="mb-3 divide-y divide-ink-100 rounded-xl ring-1 ring-ink-200">
         {WEEK_ORDER.map((d) => (
           <li key={d} className="grid items-start gap-2 p-3 sm:grid-cols-[7rem_1fr]">
             <span className="pt-1.5 font-medium">{t(DAY_KEYS[d])}</span>
             {week[d].length
               ? <Periods list={week[d]} canEdit={canEdit} label={t(DAY_KEYS[d])} onChange={(list) => change({ ...week, [d]: list })} />
-              : <span className="pt-1.5 text-sm text-slate-500">{t('closedDay')}</span>}
+              : <span className="pt-1.5 text-sm text-ink-500">{t('closedDay')}</span>}
             {canEdit && (
               <div className="flex flex-wrap gap-2 sm:col-start-2">
                 {week[d].length > 0 && (
@@ -142,21 +142,21 @@ function SpecialDays({ supabase, branchId, timeZone, list, canEdit, onChanged }:
   return (
     <section className="mb-6">
       <h3 className="mb-1 text-lg font-semibold">{t('specialDays')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('specialDaysHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('specialDaysHelp')}</p>
       {canEdit && editing !== 'new' && <button type="button" className={`${greenButton} mb-3`} onClick={() => setEditing('new')}>+ {t('addSpecialDay')}</button>}
       {editing === 'new' && <SpecialDayForm supabase={supabase} branchId={branchId} today={todayIn(timeZone)} onCancel={() => setEditing(null)} onDone={() => { setEditing(null); onChanged() }} />}
-      {list.length === 0 && editing !== 'new' && <p className="text-sm text-slate-500">{t('noSpecialDays')}</p>}
+      {list.length === 0 && editing !== 'new' && <p className="text-sm text-ink-500">{t('noSpecialDays')}</p>}
       <ErrorLine error={error} />
       <ul className="flex flex-col gap-2">
         {list.map((s) => (
-          <li key={s.id} className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+          <li key={s.id} className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-medium">{pickName(names(s), language)}</p>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-600">
                   {formatDate(s.starts_on, language)}{s.ends_on !== s.starts_on && ` – ${formatDate(s.ends_on, language)}`}
                 </p>
-                <p className="text-sm text-slate-600">{s.is_closed ? t('closedDay') : <bdi dir="ltr">{s.periods.map((p) => `${p.opens_at}–${p.closes_at}`).join(', ')}</bdi>}</p>
+                <p className="text-sm text-ink-600">{s.is_closed ? t('closedDay') : <bdi dir="ltr">{s.periods.map((p) => `${p.opens_at}–${p.closes_at}`).join(', ')}</bdi>}</p>
               </div>
               {canEdit && editing !== s.id && (
                 <div className="flex gap-2">
@@ -194,7 +194,7 @@ function SpecialDayForm({ supabase, branchId, today, day, onDone, onCancel }: {
     run(async () => { await saveSpecialDay(supabase, branchId, day?.id ?? null, v); onDone() })
   }
   return (
-    <form onSubmit={submit} className="my-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="my-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" maxLength={100} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
@@ -232,7 +232,7 @@ function LastOrder({ supabase, branchId, saved, canEdit, onSaved }: { supabase: 
   return (
     <section>
       <h3 className="mb-1 text-lg font-semibold">{t('lastOrder')}</h3>
-      <p className="mb-3 text-sm text-slate-600">{t('lastOrderHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('lastOrderHelp')}</p>
       <form onSubmit={submit} className="max-w-xs">
         <Field label={t('minutesBeforeClosing')} type="number" dir="ltr" min={0} max={240} disabled={!canEdit} value={minutes}
           onChange={(e) => { setMinutes(e.target.value); setDone(false) }} />

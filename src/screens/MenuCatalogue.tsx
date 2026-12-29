@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
 import type { TranslationKey } from '../i18n/translations.ts'
 import { Button, Field, Message } from '../components/ui.tsx'
+import { Icon } from '../components/icons.tsx'
 import { pickName } from '../auth/workplaces.ts'
 import { greenButton, greyButton, redButton } from '../org/view.ts'
 import type { Org } from '../org/api.ts'
@@ -50,7 +51,7 @@ export function MenuCatalogue({ supabase, customerId, org, perms, readOnly, curr
       <BrandPicker brands={org.brands} value={brandId} onChange={(id) => { setData(null); setBrandId(id) }} />
       <Pills value={part} onChange={setPart} options={[['products', t('categoriesAndProducts')], ['options', t('optionGroups')]]} />
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
-      {!data && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {!data && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {data && part === 'products' && (
         <Products supabase={supabase} at={at} data={data} photos={photos} canEdit={canEdit} currency={currency} onChanged={reload} />
       )}
@@ -71,7 +72,7 @@ function Products({ supabase, at, data, photos, canEdit, currency, onChanged }: 
   const [adding, setAdding] = useState(false)
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('catalogueHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('catalogueHelp')}</p>
       {canEdit && (adding
         ? <CategoryForm initial={emptyCategory(data.categories.length)} onCancel={() => setAdding(false)}
             onSave={async (v) => { await createCategory(supabase, at, v); setAdding(false); onChanged() }} />
@@ -102,7 +103,7 @@ function CategoryForm({ initial, onSave, onCancel }: { initial: CategoryInput; o
     run(() => onSave(v))
   }
   return (
-    <form onSubmit={submit} className="mb-4 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mb-4 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={(e) => setV({ ...v, nameEn: e.target.value })} />
@@ -138,7 +139,7 @@ function CategoryCard({ supabase, at, category, data, photos, canEdit, currency,
   }
 
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">{pickName(names(category), language)}</h3>
         {canEdit && mode === 'view' && (
@@ -162,7 +163,7 @@ function CategoryCard({ supabase, at, category, data, photos, canEdit, currency,
           onCancel={() => setMode('view')} onSaved={() => { setMode('view'); onChanged() }} />
       )}
       {products.length === 0
-        ? <p className="mt-2 text-sm text-slate-500">{t('noProducts')}</p>
+        ? <p className="mt-2 text-sm text-ink-500">{t('noProducts')}</p>
         : (
           <ul className="mt-3 flex flex-col gap-2">
             {products.map((p) => (
@@ -177,8 +178,8 @@ function CategoryCard({ supabase, at, category, data, photos, canEdit, currency,
 
 function Thumb({ url, alt }: { url?: string; alt: string }) {
   return url
-    ? <img src={url} alt={alt} className="h-14 w-14 flex-none rounded-lg object-cover ring-1 ring-slate-200" />
-    : <div aria-hidden className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-slate-100 text-xl text-slate-400">🍽</div>
+    ? <img src={url} alt={alt} className="h-14 w-14 flex-none rounded-lg object-cover ring-1 ring-ink-200" />
+    : <div aria-hidden className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-ink-100 text-ink-400"><Icon name="dish" className="h-6 w-6" /></div>
 }
 
 function ProductRow({ supabase, at, product, data, photo, canEdit, currency, onChanged }: {
@@ -197,34 +198,35 @@ function ProductRow({ supabase, at, product, data, photo, canEdit, currency, onC
   }
 
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="gap-x-6 rounded-lg bg-white p-3 ring-1 ring-ink-200 sm:grid sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex items-start gap-3">
         <Thumb url={photo} alt={name} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="font-medium">{name}</p>
-            <p className="font-semibold text-emerald-700" dir="ltr">{formatMoney(product.price, currency)}</p>
+            <p className="font-semibold" dir="ltr">{formatMoney(product.price, currency)}</p>
           </div>
           {(product.description_en || product.description_ar) && (
-            <p className="text-sm text-slate-500">{pickName({ en: product.description_en, ar: product.description_ar }, language)}</p>
+            <p className="text-sm text-ink-500">{pickName({ en: product.description_en, ar: product.description_ar }, language)}</p>
           )}
           <div className="mt-1 flex flex-wrap gap-1">
             {product.dietary_tags.map((tag) => <span key={tag} className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{t(`tag_${tag}`)}</span>)}
-            {groups.map((g) => <span key={g.id} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{pickName(names(g), language)}</span>)}
+            {groups.map((g) => <span key={g.id} className="rounded-full bg-ink-100 px-2 py-0.5 text-xs text-ink-700">{pickName(names(g), language)}</span>)}
           </div>
         </div>
       </div>
       {canEdit && !editing && (
-        <div className="mt-2 flex justify-end gap-2">
+        <div className="mt-2 flex items-center justify-end gap-2 sm:mt-0">
           <button type="button" className={greyButton} onClick={() => setEditing(true)}>{t('edit')}</button>
           <button type="button" className={redButton} onClick={archive}>{t('archive')}</button>
         </div>
       )}
-      <ErrorLine error={error} />
+      <div className="col-span-2"><ErrorLine error={error} />
       {editing && (
         <ProductForm supabase={supabase} at={at} data={data} product={product} categoryId={product.category_id} currency={currency}
           photoUrl={photo} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); onChanged() }} />
       )}
+      </div>
     </li>
   )
 }
@@ -269,7 +271,7 @@ function ProductForm({ supabase, at, data, product, categoryId, currency, photoU
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={set('nameEn')} />
@@ -284,10 +286,10 @@ function ProductForm({ supabase, at, data, product, categoryId, currency, photoU
         <Field label={t('prepMinutes')} dir="ltr" inputMode="numeric" value={v.prepMinutes} onChange={set('prepMinutes')} />
         <Field label={t('sku')} dir="ltr" value={v.sku} onChange={set('sku')} />
       </div>
-      <p className="mb-1 text-xs text-slate-500">{t('priceHelp')}</p>
+      <p className="mb-1 text-xs text-ink-500">{t('priceHelp')}</p>
 
       <fieldset className="mb-4 mt-3">
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t('dietaryTags')}</legend>
+        <legend className="mb-2 text-sm font-medium text-ink-700">{t('dietaryTags')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {DIETARY_TAGS.map((tag) => (
             <Check key={tag} label={t(`tag_${tag}`)} checked={v.dietaryTags.includes(tag)}
@@ -297,9 +299,9 @@ function ProductForm({ supabase, at, data, product, categoryId, currency, photoU
       </fieldset>
 
       <fieldset className="mb-4">
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t('optionGroups')}</legend>
+        <legend className="mb-2 text-sm font-medium text-ink-700">{t('optionGroups')}</legend>
         {data.groups.length === 0
-          ? <p className="text-sm text-slate-500">{t('noOptionGroupsYet')}</p>
+          ? <p className="text-sm text-ink-500">{t('noOptionGroupsYet')}</p>
           : (
             <div className="grid grid-cols-2 gap-2">
               {data.groups.map((g) => (
@@ -311,7 +313,7 @@ function ProductForm({ supabase, at, data, product, categoryId, currency, photoU
       </fieldset>
 
       <fieldset className="mb-4">
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t('photo')}</legend>
+        <legend className="mb-2 text-sm font-medium text-ink-700">{t('photo')}</legend>
         <div className="flex items-center gap-3">
           <Thumb url={preview} alt={t('photo')} />
           <label className={`${greyButton} cursor-pointer`}>
@@ -325,7 +327,7 @@ function ProductForm({ supabase, at, data, product, categoryId, currency, photoU
             </button>
           )}
         </div>
-        <p className="mt-1 text-xs text-slate-500">{t('photoHelp')}</p>
+        <p className="mt-1 text-xs text-ink-500">{t('photoHelp')}</p>
       </fieldset>
 
       <FormButtons busy={busy} onCancel={onCancel} />
@@ -343,7 +345,7 @@ function Groups({ supabase, at, data, canEdit, currency, onChanged }: {
   const [adding, setAdding] = useState(false)
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('optionGroupsHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('optionGroupsHelp')}</p>
       {canEdit && (adding
         ? <GroupForm initial={{ nameEn: '', nameAr: '', minChoices: 0, maxChoices: 1 }} onCancel={() => setAdding(false)}
             onSave={async (v) => { await createGroup(supabase, at, v); setAdding(false); onChanged() }} />
@@ -373,7 +375,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupInput; onSave:
     run(() => onSave(v))
   }
   return (
-    <form onSubmit={submit} className="mb-4 mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mb-4 mt-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={(e) => setV({ ...v, nameEn: e.target.value })} />
@@ -383,7 +385,7 @@ function GroupForm({ initial, onSave, onCancel }: { initial: GroupInput; onSave:
         <Field label={t('maxChoices')} type="number" min={1} max={50} dir="ltr" value={v.maxChoices}
           onChange={(e) => setV({ ...v, maxChoices: Number(e.target.value) })} />
       </div>
-      <p className="mb-3 text-xs text-slate-500">{t('choicesHelp')}</p>
+      <p className="mb-3 text-xs text-ink-500">{t('choicesHelp')}</p>
       <FormButtons busy={busy} onCancel={onCancel} />
     </form>
   )
@@ -406,11 +408,11 @@ function GroupCard({ supabase, at, group, options, canEdit, currency, onChanged 
     run(async () => { await archiveRow(supabase, 'option_groups', group.id); onChanged() })
   }
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{pickName(names(group), language)}</h3>
-          <p className="text-sm text-slate-500">{choicesText(group, t)}</p>
+          <p className="text-sm text-ink-500">{choicesText(group, t)}</p>
         </div>
         {canEdit && mode === 'view' && (
           <div className="flex flex-wrap gap-2">
@@ -431,7 +433,7 @@ function GroupCard({ supabase, at, group, options, canEdit, currency, onChanged 
           onSave={async (v) => { await createOption(supabase, at, group.id, v, options.length); setMode('view'); onChanged() }} />
       )}
       {options.length === 0
-        ? <p className="mt-2 text-sm text-slate-500">{t('noOptions')}</p>
+        ? <p className="mt-2 text-sm text-ink-500">{t('noOptions')}</p>
         : (
           <ul className="mt-3 flex flex-col gap-2">
             {options.map((o) => <OptionRow key={o.id} supabase={supabase} option={o} canEdit={canEdit} currency={currency} onChanged={onChanged} />)}
@@ -452,7 +454,7 @@ function OptionForm({ initial, currency, onSave, onCancel }: { initial: OptionIn
     run(() => onSave(v))
   }
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={(e) => setV({ ...v, nameEn: e.target.value })} />
@@ -476,14 +478,14 @@ function OptionRow({ supabase, option, canEdit, currency, onChanged }: {
     try { await archiveRow(supabase, 'options', option.id); onChanged() } catch (err) { console.error(err); setError(menuErrorKey(err)) }
   }
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           {pickName(names(option), language)}
-          {option.is_default && <span className="ms-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">{t('default')}</span>}
+          {option.is_default && <span className="ms-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-800">{t('default')}</span>}
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-600" dir="ltr">{option.price > 0 ? '+' + formatMoney(option.price, currency) : t('noExtraCharge')}</span>
+          <span className="text-sm text-ink-600" dir="ltr">{option.price > 0 ? '+' + formatMoney(option.price, currency) : t('noExtraCharge')}</span>
           {canEdit && !editing && (
             <>
               <button type="button" className={greyButton} onClick={() => setEditing(true)}>{t('edit')}</button>

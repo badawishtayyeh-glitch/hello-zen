@@ -209,6 +209,9 @@ const en = {
   audit_invitation_updated: 'Invite changed',
   auditOther: 'Change recorded',
   emptyValue: '(empty)',
+  // The side menu and the bars of the staff screens.
+  navMain: 'Main menu', navWork: 'Daily work', navResults: 'Results', navMenu: 'Menu and prices', navPlace: 'Restaurant',
+  navMore: 'More', changeWorkplace: 'Change workplace', skipToContent: 'Skip to the content',
   ...menuEn,
   ...setupEn,
   ...orderEn,
@@ -408,6 +411,8 @@ const ar: typeof en = {
   audit_invitation_updated: 'تم تعديل الدعوة',
   auditOther: 'تم تسجيل تغيير',
   emptyValue: '(فارغ)',
+  navMain: 'القائمة الرئيسية', navWork: 'العمل اليومي', navResults: 'النتائج', navMenu: 'القوائم والأسعار', navPlace: 'المطعم',
+  navMore: 'المزيد', changeWorkplace: 'تغيير مكان العمل', skipToContent: 'انتقل إلى المحتوى',
   ...menuAr,
   ...setupAr,
   ...orderAr,

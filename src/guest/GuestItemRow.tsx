@@ -23,12 +23,12 @@ export function GuestItemRow({ supabase, phoneKey, item, currency, atCounter = f
     <li className="p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`font-medium ${cancelled ? 'text-slate-500 line-through' : ''}`}>{item.quantity} × {name}</p>
-          {item.options.length > 0 && <p className="text-sm text-slate-600">{item.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
+          <p className={`font-medium ${cancelled ? 'text-ink-500 line-through' : ''}`}>{item.quantity} × {name}</p>
+          {item.options.length > 0 && <p className="text-sm text-ink-600">{item.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
           {item.note && <p className="text-sm text-amber-900"><bdi>{item.note}</bdi></p>}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <span className={`text-sm ${cancelled ? 'text-slate-500 line-through' : ''}`}>{formatMoney(item.line_total, currency)}</span>
+          <span className={`text-sm ${cancelled ? 'text-ink-500 line-through' : ''}`}>{formatMoney(item.line_total, currency)}</span>
           <StatusBadge status={item.status} atCounter={atCounter} />
           {item.can_cancel && <button type="button" disabled={busy} className={redButton} aria-label={`${t('guestCancel')}: ${name}`} onClick={cancel}>{t('guestCancel')}</button>}
         </div>

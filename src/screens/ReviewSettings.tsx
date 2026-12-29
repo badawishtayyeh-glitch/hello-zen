@@ -39,13 +39,13 @@ function BrandSettings({ supabase, brandId, org }: { supabase: SupabaseClient; b
       .catch((err) => { console.error(err); if (!cancelled) setError('somethingWentWrong') })
     return () => { cancelled = true }
   }, [supabase, brandId, setError])
-  if (!data) return error ? <ErrorLine error={error} /> : <p className="text-slate-500">{t('loading')}</p>
+  if (!data) return error ? <ErrorLine error={error} /> : <p className="text-ink-500">{t('loading')}</p>
   const act = (fn: () => Promise<void>) => run(async () => { try { await fn() } finally { await refresh() } })
   const person = (p: Someone) => pickName(names(p), language) || p.email || ''
   const lastDay = (iso: string) => new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { dateStyle: 'medium' }).format(new Date(iso))
   return (
     <div className="flex flex-col gap-6">
-      {!data.can_edit && <p className="text-sm text-slate-500">{t('viewOnlySetup')}</p>}
+      {!data.can_edit && <p className="text-sm text-ink-500">{t('viewOnlySetup')}</p>}
       <ErrorLine error={error} />
       <section>
         <Select label={t('reviewCaseStars')} value={String(data.case_up_to_stars)} disabled={!data.can_edit || busy}
@@ -56,23 +56,23 @@ function BrandSettings({ supabase, brandId, org }: { supabase: SupabaseClient; b
       </section>
       <section>
         <h3 className="font-semibold">{t('reviewLinks')}</h3>
-        <p className="mb-3 text-sm text-slate-600">{t('reviewLinksHelp')}</p>
+        <p className="mb-3 text-sm text-ink-600">{t('reviewLinksHelp')}</p>
         <ul className="flex flex-col gap-3">
           {org.branches.filter((b) => b.brand_id === brandId).map((b) => {
             const links = data.links.filter((l) => l.branch_id === b.id)
             const branch = pickName(names(b), language)
             return (
-              <li key={b.id} className="rounded-xl p-3 ring-1 ring-slate-200">
+              <li key={b.id} className="rounded-xl p-3 ring-1 ring-ink-200">
                 <h4 className="font-medium">{branch}</h4>
                 <ul>
                   {links.map((l) => (
                     <li key={l.id} className="flex items-center justify-between gap-2 py-1">
-                      <span className="min-w-0"><bdi className="font-medium">{l.name}</bdi> <a href={l.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="block truncate text-sm text-emerald-700 underline">{l.url}</a></span>
+                      <span className="min-w-0"><bdi className="font-medium">{l.name}</bdi> <a href={l.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="block truncate text-sm text-brand-700 underline">{l.url}</a></span>
                       {data.can_edit && <button type="button" disabled={busy} className={redButton} aria-label={`${t('removeIt')} ${l.name}`} onClick={() => act(() => removeReviewLink(supabase, l.id))}>{t('removeIt')}</button>}
                     </li>
                   ))}
                 </ul>
-                {!links.length && <p className="text-sm text-slate-500">{t('reviewNoLinks')}</p>}
+                {!links.length && <p className="text-sm text-ink-500">{t('reviewNoLinks')}</p>}
                 {data.can_edit && links.length < LINKS_MAX && <AddLink onAdd={async (name, url) => { await addReviewLink(supabase, b.id, name, url); await refresh() }} branch={branch} />}
               </li>
             )
@@ -82,11 +82,11 @@ function BrandSettings({ supabase, brandId, org }: { supabase: SupabaseClient; b
       {(data.can_hand_over || data.handovers.length > 0) && (
         <section>
           <h3 className="font-semibold">{t('handover')}</h3>
-          <p className="mb-3 text-sm text-slate-600">{t('handoverHelp')}</p>
+          <p className="mb-3 text-sm text-ink-600">{t('handoverHelp')}</p>
           <ul>
             {data.handovers.map((h) => (
-              <li key={h.id} className="mb-2 flex items-center justify-between gap-2 rounded-xl p-3 ring-1 ring-slate-200">
-                <span><bdi className="font-medium">{person(h.to)}</bdi><span className="block text-sm text-slate-600">{h.ends_at ? t('handoverUntil').replace('{date}', lastDay(h.ends_at)) : t('handoverOpen')}</span></span>
+              <li key={h.id} className="mb-2 flex items-center justify-between gap-2 rounded-xl p-3 ring-1 ring-ink-200">
+                <span><bdi className="font-medium">{person(h.to)}</bdi><span className="block text-sm text-ink-600">{h.ends_at ? t('handoverUntil').replace('{date}', lastDay(h.ends_at)) : t('handoverOpen')}</span></span>
                 {data.can_hand_over && <button type="button" disabled={busy} className={redButton} onClick={() => act(() => takeBackReviews(supabase, h.id))}>{t('handoverTakeBack')}</button>}
               </li>
             ))}
@@ -124,9 +124,9 @@ function HandOver({ people, name, onGive }: { people: Someone[]; name: (p: Someo
   const [userId, setUserId] = useState('')
   const [day, setDay] = useState('')
   const { error, busy, run } = useAction()
-  if (!people.length) return <p className="text-sm text-slate-500">{t('handoverNobody')}</p>
+  if (!people.length) return <p className="text-sm text-ink-500">{t('handoverNobody')}</p>
   return (
-    <form className="rounded-xl bg-slate-50 p-3" onSubmit={(e) => { e.preventDefault(); run(() => onGive(userId, day)) }}>
+    <form className="rounded-xl bg-ink-50 p-3" onSubmit={(e) => { e.preventDefault(); run(() => onGive(userId, day)) }}>
       <Select label={t('handoverTo')} value={userId} required onChange={(e) => setUserId(e.target.value)}>
         <option value="">{t('chooseOne')}</option>
         {people.map((p) => <option key={p.id} value={p.id}>{name(p)}</option>)}

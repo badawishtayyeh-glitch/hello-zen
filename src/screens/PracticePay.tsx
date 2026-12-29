@@ -29,14 +29,14 @@ export function PracticePay({ supabase, id }: { supabase: SupabaseClient; id: st
     <Page>
       <Card title={t('practiceTitle')}>
         <Message kind="info">{t('practiceHelp')}</Message>
-        {payment === undefined && <p className="text-slate-500">{t('loading')}</p>}
-        {payment === null && <><p className="mb-4">{t('practiceOver')}</p><Button type="button" onClick={back}>{t('back')}</Button></>}
+        {payment === undefined && <p className="text-ink-500">{t('loading')}</p>}
+        {payment === null && <><p className="mb-4">{t('practiceOver')}</p><Button block type="button" onClick={back}>{t('back')}</Button></>}
         {payment && (
           <>
             <p className="mb-6 text-center text-3xl font-bold">{formatMoney(sum(payment.amount, payment.tip), payment.currency)}</p>
             <div className="flex flex-col gap-3">
-              <Button type="button" busy={busy} busyLabel={t('saving')} onClick={() => press(true)}>{t('practicePay')}</Button>
-              <Button type="button" variant="secondary" disabled={busy} onClick={() => press(false)}>{t('practiceRefuse')}</Button>
+              <Button block type="button" busy={busy} busyLabel={t('saving')} onClick={() => press(true)}>{t('practicePay')}</Button>
+              <Button block type="button" variant="secondary" disabled={busy} onClick={() => press(false)}>{t('practiceRefuse')}</Button>
             </div>
           </>
         )}

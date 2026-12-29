@@ -45,7 +45,7 @@ export function TaxDocuments({ supabase, branchId, documents, canRetry, refresh 
   return (
     <section className="mb-4" aria-label={t('taxDocuments')}>
       <h3 className="mb-2 text-lg font-semibold">{t('taxDocuments')}</h3>
-      <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+      <ul className="divide-y divide-ink-100 rounded-xl ring-1 ring-ink-200">
         {documents.map((d) => (
           <li key={d.id} className="flex items-start justify-between gap-3 p-3">
             <div>

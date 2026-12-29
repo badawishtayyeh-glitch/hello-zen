@@ -46,9 +46,9 @@ export function MenuMenus({ supabase, customerId, org, perms, readOnly }: Props)
   return (
     <div>
       <BrandPicker brands={org.brands} value={brandId} onChange={(id) => { setData(null); setBrandId(id) }} />
-      <p className="mb-4 text-sm text-slate-600">{t('menusHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('menusHelp')}</p>
       {failed && <Message kind="error">{t('somethingWentWrong')}</Message>}
-      {!data && !failed && <p className="text-slate-500">{t('loading')}</p>}
+      {!data && !failed && <p className="text-ink-500">{t('loading')}</p>}
       {data && (
         <>
           {canEdit && (adding
@@ -97,11 +97,11 @@ function MenuCard({ supabase, at, menu, data, branches, canEdit, canPublish, onC
   }
 
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{pickName(names(menu), language)}</h3>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-500">
             {daysText(menu.active_days, t, language === 'ar' ? '، ' : ', ')} · {menu.starts_at ? <span dir="ltr">{hhmm(menu.starts_at)}–{hhmm(menu.ends_at)}</span> : t('allDay')}
             {' · '}{t('productsCount').replace('{n}', String(items.length))}
           </p>
@@ -129,7 +129,7 @@ function MenuCard({ supabase, at, menu, data, branches, canEdit, canPublish, onC
             const n = bm ? versionNo(bm.menu_version_id) : undefined
             const behind = n !== undefined && latest && n < latest.version_no
             return (
-              <li key={b.id} className={`rounded-full px-3 py-1 text-xs ring-1 ${!bm ? 'text-slate-500 ring-slate-200' : behind ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'}`}>
+              <li key={b.id} className={`rounded-full px-3 py-1 text-xs ring-1 ${!bm ? 'text-ink-500 ring-ink-200' : behind ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'}`}>
                 {branchName(b)}: {bm ? t('versionShort').replace('{n}', String(n)) : t('notOnBranch')}
               </li>
             )
@@ -146,19 +146,19 @@ function MenuCard({ supabase, at, menu, data, branches, canEdit, canPublish, onC
           onCancel={() => setMode('view')} onDone={() => { setMode('view'); onChanged() }} />
       )}
       {mode === 'history' && (
-        <div className="mt-3 rounded-xl bg-slate-50 p-4">
+        <div className="mt-3 rounded-xl bg-ink-50 p-4">
           <h4 className="mb-2 font-semibold">{t('versions')}</h4>
           <ul className="flex flex-col gap-2 text-sm">
             {versions.map((v) => (
-              <li key={v.id} className="rounded-lg bg-white p-2 ring-1 ring-slate-200">
+              <li key={v.id} className="rounded-lg bg-white p-2 ring-1 ring-ink-200">
                 <p className="font-medium">
                   {t('versionShort').replace('{n}', String(v.version_no))} · {new Date(v.published_at).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                 </p>
-                <p className="text-slate-500">
+                <p className="text-ink-500">
                   {t('productsCount').replace('{n}', String(v.product_count))}
                   {v.excluded_branch_ids.length > 0 && ` · ${t('leftOutCount').replace('{n}', String(v.excluded_branch_ids.length))}`}
                 </p>
-                {v.note && <p className="text-slate-700">{v.note}</p>}
+                {v.note && <p className="text-ink-700">{v.note}</p>}
               </li>
             ))}
           </ul>
@@ -189,7 +189,7 @@ function MenuForm({ catalogue, menu, selected, onSave, onCancel }: {
   }
 
   return (
-    <form onSubmit={submit} className="mb-4 mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mb-4 mt-3 rounded-xl bg-ink-50 p-4">
       <ErrorLine error={error} />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={(e) => setV({ ...v, nameEn: e.target.value })} />
@@ -199,14 +199,14 @@ function MenuForm({ catalogue, menu, selected, onSave, onCancel }: {
       </div>
 
       <fieldset className="mb-4">
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t('menuDays')}</legend>
+        <legend className="mb-2 text-sm font-medium text-ink-700">{t('menuDays')}</legend>
         <div className="flex flex-wrap gap-3">
           {DAYS.map((d) => <Check key={d} label={t(`day${d}`)} checked={v.activeDays.includes(d)} onChange={(on) => setV({ ...v, activeDays: toggle(v.activeDays, d, on) })} />)}
         </div>
       </fieldset>
 
       <fieldset className="mb-4">
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t('menuHours')}</legend>
+        <legend className="mb-2 text-sm font-medium text-ink-700">{t('menuHours')}</legend>
         <Check label={t('allDay')} checked={v.allDay} onChange={(on) => setV({ ...v, allDay: on })} />
         {!v.allDay && (
           <div className="mt-3 grid grid-cols-2 gap-x-4">
@@ -214,12 +214,12 @@ function MenuForm({ catalogue, menu, selected, onSave, onCancel }: {
             <Field label={t('until')} type="time" dir="ltr" value={v.endsAt} onChange={(e) => setV({ ...v, endsAt: e.target.value })} />
           </div>
         )}
-        {!v.allDay && v.endsAt < v.startsAt && <p className="text-xs text-slate-500">{t('overnightHelp')}</p>}
+        {!v.allDay && v.endsAt < v.startsAt && <p className="text-xs text-ink-500">{t('overnightHelp')}</p>}
       </fieldset>
 
       <fieldset className="mb-4">
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t('menuProducts')}</legend>
-        {catalogue.products.length === 0 && <p className="text-sm text-slate-500">{t('noProductsInCatalogue')}</p>}
+        <legend className="mb-2 text-sm font-medium text-ink-700">{t('menuProducts')}</legend>
+        {catalogue.products.length === 0 && <p className="text-sm text-ink-500">{t('noProductsInCatalogue')}</p>}
         {catalogue.categories.map((c) => {
           const list = catalogue.products.filter((p) => p.category_id === c.id)
           if (!list.length) return null
@@ -236,7 +236,7 @@ function MenuForm({ catalogue, menu, selected, onSave, onCancel }: {
           )
         })}
       </fieldset>
-      <p className="mb-3 text-xs text-slate-500">{t('draftHelp')}</p>
+      <p className="mb-3 text-xs text-ink-500">{t('draftHelp')}</p>
       <div className="flex gap-3">
         <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('saveDraft')}</Button>
         <Button type="button" variant="secondary" onClick={onCancel}>{t('cancel')}</Button>
@@ -262,22 +262,22 @@ function PublishForm({ supabase, menu, branches, itemCount, onDone, onCancel }: 
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-brand-50/60 p-4 ring-1 ring-brand-100">
       <h4 className="mb-1 font-semibold">{t('publishTitle').replace('{menu}', pickName(names(menu), language))}</h4>
-      <p className="mb-3 text-sm text-slate-600">{t('publishHelp')}</p>
+      <p className="mb-3 text-sm text-ink-600">{t('publishHelp')}</p>
       <ErrorLine error={error} />
       {branches.length === 0
         ? <Message kind="info">{t('noBranches')}</Message>
         : (
           <fieldset className="mb-4">
-            <legend className="mb-2 text-sm font-medium text-slate-700">{t('sendToBranches')}</legend>
+            <legend className="mb-2 text-sm font-medium text-ink-700">{t('sendToBranches')}</legend>
             <div className="flex flex-col gap-2">
               {branches.map((b) => (
                 <Check key={b.id} label={pickName({ en: b.name_en, ar: b.name_ar }, language)} checked={!excluded.includes(b.id)}
                   onChange={(on) => setExcluded(on ? excluded.filter((x) => x !== b.id) : [...excluded, b.id])} />
               ))}
             </div>
-            {excluded.length > 0 && <p className="mt-2 text-xs text-slate-500">{t('leftOutHelp')}</p>}
+            {excluded.length > 0 && <p className="mt-2 text-xs text-ink-500">{t('leftOutHelp')}</p>}
           </fieldset>
         )}
       <TextArea label={t('publishNote')} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />

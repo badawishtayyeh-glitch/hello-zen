@@ -41,7 +41,7 @@ function PlaceForm({ initial, withDetails, companies, onSave, onCancel }: {
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-ink-50 p-4">
       {error && <Message kind="error">{t(error)}</Message>}
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={t('nameEn')} dir="ltr" value={v.nameEn} onChange={set('nameEn')} />
@@ -50,9 +50,9 @@ function PlaceForm({ initial, withDetails, companies, onSave, onCancel }: {
         {withDetails && <Field label={t('phone')} dir="ltr" type="tel" value={v.phone} onChange={set('phone')} />}
         {companies && companies.length > 0 && (
           <label className="mb-4 block sm:col-span-2">
-            <span className="mb-1 block text-sm font-medium text-slate-700">{t('company')}</span>
+            <span className="mb-1 block text-sm font-medium text-ink-700">{t('company')}</span>
             <select value={v.legalEntityId} onChange={set('legalEntityId')}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base">
+              className="w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-base">
               <option value="">{t('noCompany')}</option>
               {companies.map((c) => <option key={c.id} value={c.id}>{pickName({ en: c.name_en, ar: c.name_ar }, language)}</option>)}
             </select>
@@ -82,11 +82,11 @@ function BranchRow({ supabase, branch, perms, readOnly, onChanged }: {
   }
 
   return (
-    <li className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
+    <li className="rounded-lg bg-white p-3 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium">{pickName({ en: branch.name_en, ar: branch.name_ar }, language)}</p>
-          <p className="text-sm text-slate-500">{[branch.city, branch.phone].filter(Boolean).join(' · ')}</p>
+          <p className="text-sm text-ink-500">{[branch.city, branch.phone].filter(Boolean).join(' · ')}</p>
         </div>
         {!readOnly && !editing && (
           <div className="flex gap-2">
@@ -122,11 +122,11 @@ function BrandCard({ supabase, customerId, currency, brand, branches, companies,
   }
 
   return (
-    <li className="rounded-xl p-4 ring-1 ring-slate-200">
+    <li className="rounded-xl p-4 ring-1 ring-ink-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-lg font-semibold">{pickName({ en: brand.name_en, ar: brand.name_ar }, language)}</h3>
-          {company && <p className="text-sm text-slate-500">{t('company')}: {pickName({ en: company.name_en, ar: company.name_ar }, language)}</p>}
+          {company && <p className="text-sm text-ink-500">{t('company')}: {pickName({ en: company.name_en, ar: company.name_ar }, language)}</p>}
         </div>
         {!readOnly && mode === 'view' && (
           <div className="flex flex-wrap gap-2">
@@ -152,7 +152,7 @@ function BrandCard({ supabase, customerId, currency, brand, branches, companies,
           onSave={async (v) => { await createBranch(supabase, customerId, brand.id, v, currency); setMode('view'); onChanged() }} />
       )}
       {branches.length === 0
-        ? <p className="mt-2 text-sm text-slate-500">{t('noBranches')}</p>
+        ? <p className="mt-2 text-sm text-ink-500">{t('noBranches')}</p>
         : (
           <ul className="mt-3 flex flex-col gap-2">
             {branches.map((b) => <BranchRow key={b.id} supabase={supabase} branch={b} perms={perms} readOnly={readOnly} onChanged={onChanged} />)}

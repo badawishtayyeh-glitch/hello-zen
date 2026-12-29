@@ -26,16 +26,16 @@ export function ReceiptReview({ supabase, code }: { supabase: SupabaseClient; co
     return (
       <Page><Card title={t('guestHello')}>
         <Message kind="error">{t(problem)}</Message>
-        <Button type="button" onClick={() => { setProblem(null); setTries((n) => n + 1) }}>{t('tryAgain')}</Button>
+        <Button block type="button" onClick={() => { setProblem(null); setTries((n) => n + 1) }}>{t('tryAgain')}</Button>
       </Card></Page>
     )
   }
-  if (!page) return <Page><p className="text-slate-500">{t('loading')}</p></Page>
+  if (!page) return <Page><p className="text-ink-500">{t('loading')}</p></Page>
   const branch = pickName({ en: page.branch_name_en, ar: page.branch_name_ar }, language)
   return (
     <Page>
       <Card title={pickName({ en: page.brand_name_en, ar: page.brand_name_ar }, language)}>
-        <p className="-mt-3 mb-4 text-slate-600">{branch}</p>
+        <p className="-mt-3 mb-4 text-ink-600">{branch}</p>
         {page.state === 'late' ? <Message kind="info">{t('reviewLate')}</Message>
           : <ReviewForm supabase={supabase} reviewer={{ key: null, code }} page={page} onChange={setPage} />}
       </Card>

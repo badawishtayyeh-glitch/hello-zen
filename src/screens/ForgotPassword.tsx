@@ -25,10 +25,10 @@ export function ForgotPassword({ supabase, onBack }: { supabase: SupabaseClient;
         <Message kind="success">{t('linkSent')}</Message>
       ) : (
         <form onSubmit={submit}>
-          <p className="mb-4 text-sm text-slate-600">{t('forgotHelp')}</p>
+          <p className="mb-4 text-sm text-ink-600">{t('forgotHelp')}</p>
           <Field label={t('email')} type="email" autoComplete="email" required dir="ltr"
             value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button type="submit" busy={busy} busyLabel={t('sending')}>{t('sendLink')}</Button>
+          <Button block type="submit" busy={busy} busyLabel={t('sending')}>{t('sendLink')}</Button>
         </form>
       )}
       <div className="mt-4 text-center">

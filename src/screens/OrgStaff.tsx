@@ -2,6 +2,7 @@
 // inviting someone, ending a role. The role list in the invite form only
 // offers roles this person may give (the "no escalation" rule); the
 // database checks it again.
+import { redButton } from '../org/view.ts'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useLanguage } from '../i18n/useLanguage.ts'
@@ -21,7 +22,6 @@ const outcomeMessage: Record<InviteOutcome, { kind: 'success' | 'error'; key: Tr
   other: { kind: 'error', key: 'somethingWentWrong' },
 }
 
-const smallButton = 'rounded-full border px-3 py-1 text-xs font-medium'
 
 function usePlaceLabel(org: Org) {
   const { t, language } = useLanguage()
@@ -63,12 +63,12 @@ function InviteForm({ supabase, customerId, org, roles, onDone }: {
     onDone(r)
   }
 
-  const select = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base'
+  const select = 'w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-base'
   return (
-    <form onSubmit={submit} className="mb-4 rounded-xl bg-slate-50 p-4">
+    <form onSubmit={submit} className="mb-4 rounded-xl bg-ink-50 p-4">
       <Field label={t('email')} type="email" required dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} />
       <label className="mb-4 block">
-        <span className="mb-1 block text-sm font-medium text-slate-700">{t('role')}</span>
+        <span className="mb-1 block text-sm font-medium text-ink-700">{t('role')}</span>
         <select required className={select} value={roleId} onChange={(e) => { setRoleId(e.target.value); setPlaceId('') }}>
           <option value="">{t('chooseRole')}</option>
           {roles.map((r) => <option key={r.id} value={r.id}>{pickName(r.name, language)}</option>)}
@@ -76,7 +76,7 @@ function InviteForm({ supabase, customerId, org, roles, onDone }: {
       </label>
       {role && role.scope_level !== 'customer' && (
         <label className="mb-4 block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">{t('place')}</span>
+          <span className="mb-1 block text-sm font-medium text-ink-700">{t('place')}</span>
           <select required className={select} value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
             <option value="">{t('choosePlace')}</option>
             {places.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -109,7 +109,7 @@ export function OrgStaff({ supabase, customerId, org, perms, readOnly, myUserId 
   }, [supabase, customerId, version])
 
   if (failed) return <Message kind="error">{t('somethingWentWrong')}</Message>
-  if (!staff) return <p className="text-slate-500">{t('loading')}</p>
+  if (!staff) return <p className="text-ink-500">{t('loading')}</p>
 
   const canGive = assignableRoles(perms, staff.roleList)
   const roleName = (id: string) => pickName(staff.roleList.find((r) => r.id === id)?.name ?? null, language) || id
@@ -134,7 +134,7 @@ export function OrgStaff({ supabase, customerId, org, perms, readOnly, myUserId 
 
   return (
     <div>
-      <p className="mb-4 text-sm text-slate-600">{t('staffHelp')}</p>
+      <p className="mb-4 text-sm text-ink-600">{t('staffHelp')}</p>
       {message && <Message kind={message.kind}>{t(message.key)}</Message>}
       {!readOnly && canGive.length > 0 && (
         inviting
@@ -153,19 +153,19 @@ export function OrgStaff({ supabase, customerId, org, perms, readOnly, myUserId 
       {staff.people.length === 0 ? <Message kind="info">{t('noStaff')}</Message> : (
         <ul className="flex flex-col gap-2">
           {staff.people.map((p) => (
-            <li key={p.id} className="rounded-xl p-3 ring-1 ring-slate-200">
+            <li key={p.id} className="rounded-xl p-3 ring-1 ring-ink-200">
               <p className="font-medium">
                 {pickName(p.name, language) || <span dir="ltr">{p.email}</span>}
-                {p.id === myUserId && <span className="ms-2 text-xs text-slate-500">({t('you')})</span>}
+                {p.id === myUserId && <span className="ms-2 text-xs text-ink-500">({t('you')})</span>}
               </p>
-              {pickName(p.name, language) && <p className="text-sm text-slate-500" dir="ltr">{p.email}</p>}
+              {pickName(p.name, language) && <p className="text-sm text-ink-500" dir="ltr">{p.email}</p>}
               <ul className="mt-2 flex flex-col gap-1">
                 {staff.roles.filter((r) => r.userId === p.id).map((r) => (
                   <li key={r.assignmentId} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span><span className="text-emerald-700">{roleName(r.roleId)}</span> · {placeLabel(r.brandId, r.branchId)}</span>
+                    <span><span className="text-brand-700">{roleName(r.roleId)}</span> · {placeLabel(r.brandId, r.branchId)}</span>
                     {may(r.roleId) && (
                       <button type="button" onClick={() => end(r.assignmentId)}
-                        className={`${smallButton} border-red-200 text-red-700 hover:bg-red-50`}>{t('endRole')}</button>
+                        className={redButton}>{t('endRole')}</button>
                     )}
                   </li>
                 ))}

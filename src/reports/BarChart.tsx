@@ -25,8 +25,8 @@ export function BarChart({ title, bars, onPick }: { title: string; bars: Bar[]; 
         {bars.map((b) => (
           <button key={b.id} type="button" aria-label={`${b.label}: ${b.text}`} disabled={!onPick && b.value === 0} onClick={() => onPick?.(b.id)}
             onPointerEnter={() => setShownId(b.id)} onFocus={() => setShownId(b.id)} onBlur={() => setShownId(null)}
-            className={`flex min-w-0 flex-1 items-end justify-center px-px focus-visible:bg-ink-100 focus-visible:outline-2 focus-visible:outline-brand-700 ${onPick ? 'cursor-pointer' : 'cursor-default'}`}>
-            <span className={`block w-full max-w-7 rounded-t ${b.id === shown?.id ? 'bg-brand-800' : 'bg-brand-500'}`} style={{ height: top > 0 && b.value > 0 ? `max(2px, ${b.value / top * 100}%)` : 0 }} />
+            className={`flex min-w-0 flex-1 items-end justify-center px-px focus-visible:bg-ink-100 focus-visible:outline-2 focus-visible:outline-ink-900 ${onPick ? 'cursor-pointer' : 'cursor-default'}`}>
+            <span className={`block w-full max-w-7 rounded-t ${b.id === shown?.id ? 'bg-brand ring-2 ring-inset ring-ink-900' : 'bg-ink-900'}`} style={{ height: top > 0 && b.value > 0 ? `max(2px, ${b.value / top * 100}%)` : 0 }} />
           </button>
         ))}
       </div>
@@ -34,7 +34,7 @@ export function BarChart({ title, bars, onPick }: { title: string; bars: Bar[]; 
         {bars.map((b, i) => <span key={b.id} className="min-w-0 flex-1 overflow-visible text-center whitespace-nowrap"><span className="inline-block">{i % every === 0 ? b.short : ''}</span></span>)}
       </div>
       <details className="no-print mt-2 text-sm">
-        <summary className="cursor-pointer text-brand-800">{t('repAsTable')}</summary>
+        <summary className="cursor-pointer text-ink-900">{t('repAsTable')}</summary>
         <table className="mt-1 w-full"><tbody>
           {bars.filter((b) => b.value !== 0).map((b) => <tr key={b.id} className="border-b border-ink-100"><th scope="row" className="py-1 text-start font-normal">{b.label}</th><td className="text-end">{b.text}</td></tr>)}
         </tbody></table>

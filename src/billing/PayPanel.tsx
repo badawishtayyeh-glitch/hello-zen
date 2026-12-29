@@ -104,7 +104,7 @@ export function PayPanel({ supabase, branchId, bill, canPay, refresh }: {
                 {method === 'cash' && givenNumber !== null && toTake !== null && !givenBad && <Row strong label={t('change')} value={money(minus(givenNumber, toTake))} />}
               </dl>
               {method !== 'cash' && <Field label={t(method === 'card' ? 'slipNumber' : 'transferNumber')} value={reference} maxLength={60} disabled={locked} onChange={(e) => setReference(e.target.value)} />}
-              {!pay.unsure && <button type="submit" disabled={pay.busy || !toTake || !share || givenBad} className="mt-2 min-h-12 w-full rounded-lg bg-brand-700 text-lg font-bold text-white disabled:opacity-60">
+              {!pay.unsure && <button type="submit" disabled={pay.busy || !toTake || !share || givenBad} className="mt-2 min-h-12 w-full rounded-lg bg-brand text-lg font-bold text-ink-900 disabled:opacity-60">
                 {pay.busy ? t('saving') : t(`received_${method}`).replace('{amount}', money(toTake))}</button>}
             </form>
           )}

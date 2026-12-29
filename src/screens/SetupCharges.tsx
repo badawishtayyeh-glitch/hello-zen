@@ -155,7 +155,7 @@ function RateForm({ supabase, branchId, today, current, presets, currency, onDon
         <Field label={t('startsOn')} type="date" dir="ltr" min={today} value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
       </div>
       {s !== null && x !== null && <div className="mb-4"><Example supabase={supabase} service={s} tax={x} currency={currency} /></div>}
-      <p className="mb-3 text-sm text-amber-800">{t('askAccountant')}</p>
+      <p className="mb-3 text-sm text-orange-800">{t('askAccountant')}</p>
       <div className="flex gap-3">
         <Button type="submit" busy={busy} busyLabel={t('saving')}>{t('save')}</Button>
         <Button type="button" variant="secondary" onClick={onCancel}>{t('cancel')}</Button>

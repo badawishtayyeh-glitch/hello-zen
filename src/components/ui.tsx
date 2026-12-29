@@ -8,12 +8,12 @@ import { Logo } from './icons.tsx'
 // messages and the kitchen tablet. dark: the entrance, before signing in.
 export function Page({ children, onSignOut, dark = false }: { children: ReactNode; onSignOut?: () => void; dark?: boolean }) {
   const { t, language, setLanguage } = useLanguage()
-  const button = `min-h-10 rounded-lg px-3 text-sm font-medium ${dark ? 'text-brand-100 hover:bg-brand-800' : 'text-ink-700 hover:bg-ink-100'}`
+  const button = `min-h-10 rounded-lg px-3 text-sm font-medium ${dark ? 'text-ink-200 hover:bg-ink-800' : 'text-ink-700 hover:bg-ink-100'}`
   return (
-    <div className={`min-h-dvh text-ink-800 ${dark ? 'bg-brand-900' : 'bg-ink-50'}`}>
+    <div className={`min-h-dvh text-ink-800 ${dark ? 'bg-ink-900' : 'bg-ink-50'}`}>
       <header className={`flex items-center justify-between gap-2 px-4 py-3 ${dark ? 'text-white' : 'border-b border-ink-200 bg-white'}`}>
         <span className="flex items-center gap-2.5 text-lg font-semibold">
-          <span className={dark ? '' : 'rounded-lg bg-brand-900 p-1'}><Logo className={dark ? 'h-8 w-8' : 'h-6 w-6'} /></span>{t('appName')}
+          <span className={dark ? '' : 'rounded-lg bg-ink-900 p-1'}><Logo className={dark ? 'h-8 w-8' : 'h-6 w-6'} /></span>{t('appName')}
         </span>
         <div className="flex items-center gap-1">
           {onSignOut && <button type="button" onClick={onSignOut} className={button}>{t('signOut')}</button>}
@@ -34,7 +34,7 @@ export function Card({ title, children, wide = false }: { title: string; childre
   )
 }
 
-export const inputClass = 'min-h-11 w-full rounded-lg border border-ink-400 bg-white px-3 py-2 text-base outline-none focus:border-brand-700 focus:ring-3 focus:ring-brand-200 disabled:bg-ink-100 disabled:text-ink-500'
+export const inputClass = 'min-h-11 w-full rounded-lg border border-ink-400 bg-white px-3 py-2 text-base outline-none focus:border-ink-900 focus:ring-3 focus:ring-brand disabled:bg-ink-100 disabled:text-ink-500'
 
 export function Field({ label, ...input }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -51,7 +51,7 @@ export function Field({ label, ...input }: { label: string } & InputHTMLAttribut
 export function Button({ busy, busyLabel, children, variant = 'primary', block = false, ...rest }:
   { busy?: boolean; busyLabel?: string; variant?: 'primary' | 'secondary'; block?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const style = variant === 'primary'
-    ? 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-ink-200 disabled:text-ink-600'
+    ? 'bg-brand text-ink-900 hover:bg-brand-hover disabled:bg-ink-200 disabled:text-ink-600'
     : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-300 hover:bg-ink-50 disabled:text-ink-500'
   return (
     <button {...rest} disabled={busy || rest.disabled}
@@ -63,7 +63,7 @@ export function Button({ busy, busyLabel, children, variant = 'primary', block =
 
 export function LinkButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="text-sm font-medium text-brand-700 hover:underline">
+    <button type="button" onClick={onClick} className="text-sm font-medium text-ink-900 underline hover:no-underline">
       {children}
     </button>
   )

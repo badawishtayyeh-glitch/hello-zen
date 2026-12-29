@@ -74,8 +74,8 @@ export function SetupHome({ supabase, customerId, org, perms, readOnly, currency
 }
 
 const statusStyle = {
-  off: 'bg-ink-200 text-ink-700', paused: 'bg-amber-100 text-amber-900', closed: 'bg-ink-200 text-ink-700',
-  last_order_passed: 'bg-amber-100 text-amber-900', open: 'bg-emerald-100 text-emerald-900',
+  off: 'bg-ink-200 text-ink-700', paused: 'bg-orange-100 text-orange-900', closed: 'bg-ink-200 text-ink-700',
+  last_order_passed: 'bg-orange-100 text-orange-900', open: 'bg-emerald-100 text-emerald-900',
 }
 
 function OrderingCard({ supabase, branchId, timeZone, canSwitch, version, onChanged }: {
@@ -124,12 +124,12 @@ function OrderingCard({ supabase, branchId, timeZone, canSwitch, version, onChan
       </div>
       <p className="mt-1 text-sm text-ink-600">{t(`orderingHelp_${data.status}`)}</p>
       {data.status === 'paused' && (
-        <p className="mt-1 text-sm text-amber-800">
+        <p className="mt-1 text-sm text-orange-800">
           {data.pausedUntil ? t('pausedUntil').replace('{time}', time(data.pausedUntil)) : t('pausedUntilResumed')}
           {data.pauseReason && <bdi> {data.pauseReason}</bdi>}
         </p>
       )}
-      {missing.length > 0 && <p className="mt-1 text-sm text-amber-800">{t('stillMissing').replace('{list}', missing.join(language === 'ar' ? '، ' : ', '))}</p>}
+      {missing.length > 0 && <p className="mt-1 text-sm text-orange-800">{t('stillMissing').replace('{list}', missing.join(language === 'ar' ? '، ' : ', '))}</p>}
       <ErrorLine error={error} />
       {pausing && (
         <form className="mt-3 rounded-xl bg-ink-50 p-4"

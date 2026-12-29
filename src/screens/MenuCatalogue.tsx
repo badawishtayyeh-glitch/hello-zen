@@ -210,7 +210,7 @@ function ProductRow({ supabase, at, product, data, photo, canEdit, currency, onC
             <p className="text-sm text-ink-500">{pickName({ en: product.description_en, ar: product.description_ar }, language)}</p>
           )}
           <div className="mt-1 flex flex-wrap gap-1">
-            {product.dietary_tags.map((tag) => <span key={tag} className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{t(`tag_${tag}`)}</span>)}
+            {product.dietary_tags.map((tag) => <span key={tag} className="rounded-full bg-orange-50 px-2 py-0.5 text-xs text-orange-800">{t(`tag_${tag}`)}</span>)}
             {groups.map((g) => <span key={g.id} className="rounded-full bg-ink-100 px-2 py-0.5 text-xs text-ink-700">{pickName(names(g), language)}</span>)}
           </div>
         </div>
@@ -482,7 +482,7 @@ function OptionRow({ supabase, option, canEdit, currency, onChanged }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           {pickName(names(option), language)}
-          {option.is_default && <span className="ms-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-800">{t('default')}</span>}
+          {option.is_default && <span className="ms-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs text-ink-900">{t('default')}</span>}
         </p>
         <div className="flex items-center gap-2">
           <span className="text-sm text-ink-600" dir="ltr">{option.price > 0 ? '+' + formatMoney(option.price, currency) : t('noExtraCharge')}</span>

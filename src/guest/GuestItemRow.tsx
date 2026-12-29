@@ -25,7 +25,7 @@ export function GuestItemRow({ supabase, phoneKey, item, currency, atCounter = f
         <div className="min-w-0">
           <p className={`font-medium ${cancelled ? 'text-ink-500 line-through' : ''}`}>{item.quantity} × {name}</p>
           {item.options.length > 0 && <p className="text-sm text-ink-600">{item.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-          {item.note && <p className="text-sm text-amber-900"><bdi>{item.note}</bdi></p>}
+          {item.note && <p className="text-sm text-orange-900"><bdi>{item.note}</bdi></p>}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <span className={`text-sm ${cancelled ? 'text-ink-500 line-through' : ''}`}>{formatMoney(item.line_total, currency)}</span>

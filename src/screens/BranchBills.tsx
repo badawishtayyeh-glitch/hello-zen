@@ -31,9 +31,9 @@ export function BranchBills({ supabase, branchId, canManage, canRefund, onOpen }
       <OpenOnlineWork supabase={supabase} branchId={branchId} canRefund={canRefund} onOpen={onOpen} />
       <OpenTaxDocuments supabase={supabase} branchId={branchId} canRetry={canRefund} onOpen={onOpen} />
       {data.unbilled.length > 0 && (
-        <section className="mb-5 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-300">
-          <h2 className="mb-2 font-semibold text-amber-950">{t('forgottenTables')}</h2>
-          <p className="mb-2 text-sm text-amber-950">{t('forgottenHelp')}</p>
+        <section className="mb-5 rounded-xl bg-orange-50 p-4 ring-1 ring-orange-300">
+          <h2 className="mb-2 font-semibold text-orange-950">{t('forgottenTables')}</h2>
+          <p className="mb-2 text-sm text-orange-950">{t('forgottenHelp')}</p>
           <ul className="flex flex-col gap-2">
             {data.unbilled.map((s) => (
               <li key={s.session_id} className="flex flex-wrap items-center justify-between gap-2">

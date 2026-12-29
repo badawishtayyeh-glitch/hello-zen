@@ -157,7 +157,7 @@ function TableRow({ supabase, table, areas, canEdit, onChanged, onPrint }: {
         <p>
           <span className="font-medium">{withName('tableN')}</span>{' '}
           <span className="ms-2 text-sm text-ink-500">{t('seatsN').replace('{n}', String(table.seats))}</span>{' '}
-          {!table.is_in_use && <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{t('outOfUse')}</span>}
+          {!table.is_in_use && <span className="ms-2 rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-900">{t('outOfUse')}</span>}
         </p>
         {canEdit && !editing && (
           <div className="flex flex-wrap items-center gap-2">

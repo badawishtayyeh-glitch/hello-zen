@@ -54,7 +54,7 @@ function TicketCard({ ticket, now, showStations, canMove, onMove, onPrint }: {
   const first = ticket.items[0]
   const waited = minutesSince(first.sent_at, now)
   const waiting = ticket.items.some((i) => i.status === 'sent' || i.status === 'preparing')
-  const age = !waiting ? 'bg-emerald-50' : waited >= 20 ? 'bg-red-700 text-white' : waited >= 10 ? 'bg-amber-200 text-amber-950' : 'bg-ink-100'
+  const age = !waiting ? 'bg-emerald-50' : waited >= 20 ? 'bg-red-700 text-white' : waited >= 10 ? 'bg-orange-200 text-orange-950' : 'bg-ink-100'
   const move = (i: KitchenItem, to: ItemStatus) => run(() => onMove([i.item_id], i.status, to))
   return (
     <li className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-ink-300">
@@ -78,7 +78,7 @@ function TicketCard({ ticket, now, showStations, canMove, onMove, onPrint }: {
                 {i.quantity} × {pickName(names(i), language)}
               </p>
               {i.options.length > 0 && <p className="text-ink-700">{i.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-              {i.note && <p className="mt-1 rounded bg-yellow-100 px-2 py-1 font-medium text-yellow-950"><bdi>{i.note}</bdi></p>}
+              {i.note && <p className="mt-1 rounded bg-ink-900 px-2 py-1 font-semibold text-white"><bdi>{i.note}</bdi></p>}
               {showStations && <p className="mt-1 text-sm text-ink-500">{pickName({ en: i.station_name_en, ar: i.station_name_ar }, language)}</p>}
               <div className="mt-2 flex items-center gap-2">
                 {canMove && i.status === 'sent' && <BigButton busy={busy} className="bg-sky-700" onClick={() => move(i, 'preparing')}>{t('startPreparing')}</BigButton>}

@@ -141,7 +141,7 @@ function GroupRow({ supabase, group, onChanged }:
       </div>
 
       {group.pendingOwnerInvites.map((i) => (
-        <div key={i.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm">
+        <div key={i.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-orange-50 px-3 py-2 text-sm">
           <span>{t('pendingInvite')}: <span dir="ltr">{i.email}</span> ({t('expires')} {new Date(i.expires_at).toLocaleDateString(language === 'ar' ? 'ar-JO' : 'en-GB')})</span>
           <button type="button" disabled={busy} onClick={() => cancel(i.id)} className="font-medium text-red-700 hover:underline">{t('cancelInvite')}</button>
         </div>

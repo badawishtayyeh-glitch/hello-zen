@@ -43,7 +43,7 @@ export function TableBills({ supabase, session, canManage, onOpen }: { supabase:
       {canManage && chosen === null && (
         <div className="mt-3 flex flex-wrap gap-2">
           {data.unbilled_order_ids.length > 0 && !whole && (
-            <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-brand-700 px-4 font-semibold text-white disabled:opacity-60" onClick={() => make(null)}>{t('makeBill')}</button>
+            <button type="button" disabled={busy} className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-ink-900 disabled:opacity-60" onClick={() => make(null)}>{t('makeBill')}</button>
           )}
           {free.size > 1 && <button type="button" className={`${greyButton} min-h-11 bg-white`} onClick={() => setChosen(new Set())}>{t('separateBill')}</button>}
         </div>

@@ -8,7 +8,7 @@ import { formatMoney } from '../menu/api.ts'
 import { names, type MenuItem } from './api.ts'
 
 export function StepButton({ label, children, disabled, onClick }: { label: string; children: string; disabled: boolean; onClick: () => void }) {
-  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="h-11 w-11 rounded-full text-xl font-semibold text-brand-800 ring-1 ring-inset ring-ink-300 hover:bg-ink-50 disabled:opacity-50">{children}</button>
+  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="h-11 w-11 rounded-full text-xl font-semibold text-ink-900 ring-1 ring-inset ring-ink-300 hover:bg-ink-50 disabled:opacity-50">{children}</button>
 }
 
 // children: more about the dish, above its options (the guest page).
@@ -62,7 +62,7 @@ export function DishForm({ item, currency, max = 99, canAdd = true, children, on
                 return (
                   <label key={o.option_id} className={`flex min-h-11 items-center justify-between gap-3 border-b border-ink-100 ${o.sold_out ? 'text-ink-500' : ''}`}>
                     <span className="flex items-center gap-2">
-                      <input type={g.max_choices === 1 ? 'radio' : 'checkbox'} className="h-5 w-5 accent-brand-600" checked={on}
+                      <input type={g.max_choices === 1 ? 'radio' : 'checkbox'} className="h-5 w-5 accent-ink-900" checked={on}
                         disabled={o.sold_out || (!on && g.max_choices > 1 && count >= g.max_choices)}
                         onChange={() => toggle(g, o.option_id)} onClick={() => { if (on && g.max_choices === 1) toggle(g, o.option_id) }} />
                       {pickName(names(o), language)}

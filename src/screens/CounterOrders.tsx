@@ -103,7 +103,7 @@ function OrderCard({ supabase, order, state, now, canTake, canPay, canCancelStar
       <div className="p-3">
         <ErrorLine error={error} />
         {state === 'unpaid' && canPay && (
-          <button type="button" disabled={busy} className="min-h-12 w-full rounded-lg bg-brand-700 text-lg font-bold text-white disabled:opacity-60"
+          <button type="button" disabled={busy} className="min-h-12 w-full rounded-lg bg-brand text-lg font-bold text-ink-900 disabled:opacity-60"
             onClick={() => act(async () => onOpenBill((await makePagerBill(supabase, order.id)).id))}>
             {t('payButton').replace('{amount}', amount)}
           </button>
@@ -114,7 +114,7 @@ function OrderCard({ supabase, order, state, now, canTake, canPay, canCancelStar
             onClick={() => { if (window.confirm(t('confirmCancelOrder').replace('{n}', no))) act(() => cancelItems(supabase, ids('waiting_payment'), '')) }}>{t('cancelOrder')}</button>
         )}
         {state === 'ready' && canTake && (
-          <button type="button" disabled={busy} className="min-h-12 w-full rounded-lg bg-brand-700 text-lg font-bold text-white disabled:opacity-60"
+          <button type="button" disabled={busy} className="min-h-12 w-full rounded-lg bg-brand text-lg font-bold text-ink-900 disabled:opacity-60"
             onClick={() => act(() => moveItems(supabase, ids('ready'), 'ready', 'served'))}>{t('markCollected')} · {no}</button>
         )}
       </div>

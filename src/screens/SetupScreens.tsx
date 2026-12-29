@@ -53,7 +53,7 @@ function ScreenRow({ supabase, screen, stations, now, canEdit, code, onCode, ref
   // A connected screen reports at least once a minute.
   const silent = connected && now - Date.parse(screen.last_seen_at ?? '1970-01-01') > 3 * 60_000
   const state = screen.disconnected_at ? 'disconnected' : expired ? 'codeExpired' : waiting ? 'waitingForTablet' : silent ? 'notSeen' : 'connected'
-  const style = state === 'connected' ? 'bg-emerald-100 text-emerald-900' : state === 'disconnected' ? 'bg-ink-200 text-ink-700' : 'bg-amber-100 text-amber-900'
+  const style = state === 'connected' ? 'bg-emerald-100 text-emerald-900' : state === 'disconnected' ? 'bg-ink-200 text-ink-700' : 'bg-orange-100 text-orange-900'
   const getCode = () => {
     if (!connected || window.confirm(t('confirmNewScreenCode'))) run(async () => { onCode(await newScreenCode(supabase, screen.id)); await refresh() })
   }

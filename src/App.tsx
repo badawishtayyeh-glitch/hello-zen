@@ -46,7 +46,7 @@ function ComingSoon() {
   return (
     <Page>
       <div className="pt-16 text-center">
-        <h1 className="text-5xl font-semibold text-brand-800">{t('appName')}</h1>
+        <h1 className="text-5xl font-semibold text-ink-900">{t('appName')}</h1>
         <p className="mt-4 text-2xl">{t('comingSoon')}</p>
         <p className="mt-16 text-xs text-ink-500">{isSupabaseConfigured ? t('supabaseConfigured') : t('supabaseMissing')}</p>
       </div>
@@ -130,7 +130,7 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
   }
 
   if (session === undefined) {
-    return <Page dark><p className="text-brand-100">{t('loading')}</p></Page>
+    return <Page dark><p className="text-ink-200">{t('loading')}</p></Page>
   }
 
   if (!session) {
@@ -164,7 +164,7 @@ function SignedInGate({ supabase }: { supabase: SupabaseClient }) {
 
   return (
     <Page dark onSignOut={signOut}>
-      {screen.name === 'loading' && <p className="text-brand-100">{t('loading')}</p>}
+      {screen.name === 'loading' && <p className="text-ink-200">{t('loading')}</p>}
       {screen.name === 'error' && (
         <Card title={t('somethingWentWrong')}>
           <Button block type="button" onClick={recheck}>{t('tryAgain')}</Button>

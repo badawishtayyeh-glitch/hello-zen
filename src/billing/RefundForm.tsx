@@ -72,7 +72,7 @@ export function RefundForm({ supabase, branchId, bill, refresh, onClose }: {
       <h3 className="mb-2 text-lg font-semibold">{t('refund')}</h3>
       <p className="mb-3 text-sm text-ink-700">{t('refundHelp')}</p>
       <PiecePicker lines={bill.lines} taken={bill.refunded_items} value={pieces} onChange={setPieces} disabled={locked} />
-      <button type="button" disabled={locked} className="mb-4 text-sm font-medium text-brand-700 underline"
+      <button type="button" disabled={locked} className="mb-4 text-sm font-medium text-ink-900 underline"
         onClick={() => setPieces(Object.fromEntries(bill.lines.map((l) => [l.order_item_id, l.quantity])))}>{t('chooseAll')}</button>
       <ErrorLine error={answer?.error ?? null} />
       {tipsLeft > 0 && <AmountField required={false} label={t('refundTip').replace('{amount}', formatMoney(tipsLeft, bill.currency))} value={tip} onChange={setTip} disabled={locked} />}

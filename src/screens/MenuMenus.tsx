@@ -108,7 +108,7 @@ function MenuCard({ supabase, at, menu, data, branches, canEdit, canPublish, onC
           <p className="mt-1 text-sm">
             {latest
               ? <span className="text-emerald-700">{t('publishedVersion').replace('{n}', String(latest.version_no)).replace('{date}', new Date(latest.published_at).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}</span>
-              : <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{t('draftNotPublished')}</span>}
+              : <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs text-orange-800">{t('draftNotPublished')}</span>}
           </p>
         </div>
         {mode === 'view' && (
@@ -129,7 +129,7 @@ function MenuCard({ supabase, at, menu, data, branches, canEdit, canPublish, onC
             const n = bm ? versionNo(bm.menu_version_id) : undefined
             const behind = n !== undefined && latest && n < latest.version_no
             return (
-              <li key={b.id} className={`rounded-full px-3 py-1 text-xs ring-1 ${!bm ? 'text-ink-500 ring-ink-200' : behind ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'}`}>
+              <li key={b.id} className={`rounded-full px-3 py-1 text-xs ring-1 ${!bm ? 'text-ink-500 ring-ink-200' : behind ? 'bg-orange-50 text-orange-800 ring-orange-200' : 'bg-emerald-50 text-emerald-800 ring-emerald-200'}`}>
                 {branchName(b)}: {bm ? t('versionShort').replace('{n}', String(n)) : t('notOnBranch')}
               </li>
             )
@@ -262,7 +262,7 @@ function PublishForm({ supabase, menu, branches, itemCount, onDone, onCancel }: 
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 rounded-xl bg-brand-50/60 p-4 ring-1 ring-brand-100">
+    <form onSubmit={submit} className="mt-3 rounded-xl bg-brand-soft p-4 ring-1 ring-brand-line">
       <h4 className="mb-1 font-semibold">{t('publishTitle').replace('{menu}', pickName(names(menu), language))}</h4>
       <p className="mb-3 text-sm text-ink-600">{t('publishHelp')}</p>
       <ErrorLine error={error} />

@@ -167,7 +167,7 @@ function MoneyPart({ m, report, many, onDay, onMonth, onPlace }: {
               {m.places.map((p) => (
                 <li key={p.branch_id} className="border-t border-ink-100 first:border-0">
                   <button type="button" onClick={() => onPlace(p.branch_id)} className="flex min-h-11 w-full items-center justify-between gap-3 py-1.5 text-start hover:bg-ink-50">
-                    <span><span className="font-medium text-brand-800 underline">{pickName(names(p), language)}</span>
+                    <span><span className="font-medium text-ink-900 underline">{pickName(names(p), language)}</span>
                       <span className="block text-sm text-ink-600">{pickName({ en: p.brand_name_en, ar: p.brand_name_ar }, language)}</span></span>
                     <span className="text-end"><span className="font-medium">{money(p.sales)}</span><span className="block text-sm text-ink-600">{t('repBillsN').replace('{n}', String(p.bills))}</span></span>
                   </button>

@@ -161,7 +161,7 @@ function TableGrid({ area, tables, sessionAt, onOpen }: { area: Area; tables: Ta
           const busy = Boolean(sessionAt(x.id))
           const isNew = isNewGuests(sessionAt(x.id)), asks = Boolean(sessionAt(x.id)?.requests.length)
           const label = [isNew && t('newGuests'), asks && t('wantsToPay'), ready > 0 && t('readyN').replace('{n}', String(ready))].filter(Boolean).join(' · ')
-          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : asks ? 'bg-violet-700 text-white ring-violet-800' : ready ? 'bg-emerald-700 text-white ring-emerald-700' : busy ? 'bg-amber-100 text-amber-950 ring-amber-300'
+          const style = isNew ? 'bg-sky-700 text-white ring-sky-800' : asks ? 'bg-violet-700 text-white ring-violet-800' : ready ? 'bg-emerald-700 text-white ring-emerald-700' : busy ? 'bg-orange-100 text-orange-950 ring-orange-300'
             : x.is_in_use ? 'bg-white text-ink-800 ring-ink-300 hover:bg-ink-50' : 'bg-ink-100 text-ink-600 ring-transparent'
           const icon = isNew ? 'guests' : asks ? 'pay' : ready ? 'dish' : null
           return (
@@ -249,7 +249,7 @@ function TableView({ supabase, table, session, canTake, canBill, canCancelStarte
       {canTake && <div className="mb-4"><Button type="button" onClick={() => onTake(null)}>{session ? t('newOrder') : t('takeOrder')}</Button></div>}
       {!session && <p className="rounded-xl bg-ink-50 p-6 text-center text-ink-600">{t('tableIsFree')}</p>}
       {canTake && ready.length > 1 && (
-        <button type="button" disabled={busy} className="mb-4 min-h-12 w-full rounded-lg bg-brand-700 font-bold text-white disabled:opacity-60"
+        <button type="button" disabled={busy} className="mb-4 min-h-12 w-full rounded-lg bg-brand font-bold text-ink-900 disabled:opacity-60"
           onClick={() => act(() => moveItems(supabase, ready, 'ready', 'served'))}>{t('serveAll').replace('{n}', String(ready.length))}</button>
       )}
       {session && onOpenBill && <TableBills key={session.id} supabase={supabase} session={session} canManage={canBill} onOpen={onOpenBill} />}

@@ -45,9 +45,9 @@ export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; classNam
 export function Logo({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <ellipse cx="16" cy="25" rx="13" ry="5" className="fill-brand-300" />
-      <ellipse cx="17" cy="15.5" rx="9" ry="4" className="fill-brand-100" />
-      <ellipse cx="15.5" cy="7.5" rx="5.5" ry="3.2" className="fill-brass" />
+      <ellipse cx="16" cy="25" rx="13" ry="5" className="fill-ink-400" />
+      <ellipse cx="17" cy="15.5" rx="9" ry="4" className="fill-white" />
+      <ellipse cx="15.5" cy="7.5" rx="5.5" ry="3.2" className="fill-brand" />
     </svg>
   )
 }

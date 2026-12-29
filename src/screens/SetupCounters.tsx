@@ -78,7 +78,7 @@ function CounterRow({ supabase, counter, canEdit, onChanged, onPrint }: {
   return (
     <li className={`rounded-lg p-3 ring-1 ring-ink-200 ${counter.is_in_use ? 'bg-white' : 'bg-ink-50'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium"><bdi>{counter.name}</bdi>{!counter.is_in_use && <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{t('outOfUse')}</span>}</p>
+        <p className="font-medium"><bdi>{counter.name}</bdi>{!counter.is_in_use && <span className="ms-2 rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-900">{t('outOfUse')}</span>}</p>
         {canEdit && !editing && (
           <div className="flex flex-wrap items-center gap-2">
             <Check label={t('inUse')} disabled={busy} checked={counter.is_in_use}

@@ -5,38 +5,29 @@
 @import '@fontsource-variable/readex-pro/wght.css';
 
 /* The look of the app. Change a value here and every screen follows.
-     brand  what a person can press, and the side menu
-     ink    text, lines and quiet backgrounds
-     brass  the small accent in the logo and the menu
-   Other colours always mean a state, together with a word: emerald = ready or
-   done, sky = new, amber = waiting, violet = paying, red = problem. */
+     brand  yellow: what a person can press, and what is chosen
+     ink    near-black (900) for the side menu and text, and its greys
+   Yellow is never used for words or thin lines on white: nobody could read
+   them. Other colours always mean a state, together with a word: emerald =
+   ready or done, sky = new, orange = waiting, violet = paying, red = problem. */
 @theme {
   --font-sans: 'Readex Pro Variable', system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
 
-  --color-brand-50: #edf7f5;
-  --color-brand-100: #d3ebe6;
-  --color-brand-200: #a6d6cd;
-  --color-brand-300: #6fb9ad;
-  --color-brand-400: #3c978a;
-  --color-brand-500: #1f7b6f;
-  --color-brand-600: #14635a;
-  --color-brand-700: #0f5049;
-  --color-brand-800: #0d3f3a;
-  --color-brand-900: #0b302d;
-  --color-brand-950: #07211f;
+  --color-brand: #ffd400;
+  --color-brand-hover: #efc600;
+  --color-brand-line: #d9b400;
+  --color-brand-soft: #fff7cc;
 
-  --color-ink-50: #f5f8f7;
-  --color-ink-100: #eaf0ee;
-  --color-ink-200: #d9e2df;
-  --color-ink-300: #bccac5;
-  --color-ink-400: #84958f;
-  --color-ink-500: #5a6b65;
-  --color-ink-600: #465650;
-  --color-ink-700: #33413c;
-  --color-ink-800: #1f2b27;
-  --color-ink-900: #111b18;
-
-  --color-brass: #e6b450;
+  --color-ink-50: #f6f6f7;
+  --color-ink-100: #ececee;
+  --color-ink-200: #dddee1;
+  --color-ink-300: #c2c4c9;
+  --color-ink-400: #8b8e95;
+  --color-ink-500: #5f6269;
+  --color-ink-600: #4a4c52;
+  --color-ink-700: #36383d;
+  --color-ink-800: #26282d;
+  --color-ink-900: #111214;
 }
 
 /* Heights of the bars that a phone shows at the top and bottom of a staff
@@ -51,7 +42,8 @@
   body { font-weight: 350; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
   button:not(:disabled), summary, select, label:has(input:is([type='checkbox'], [type='radio'], [type='file'])) { cursor: pointer; }
   button { transition: background-color 150ms, color 150ms, box-shadow 150ms; }
-  :focus-visible { outline: 3px solid var(--color-brand-400); outline-offset: 2px; }
+  /* Yellow with near-black around it: visible on white, on yellow and on the dark menu. */
+  :focus-visible:not(.outline-none) { outline: 2px solid var(--color-brand); outline-offset: 0; box-shadow: 0 0 0 4px var(--color-ink-900) !important; }
   h1, h2, h3 { text-wrap: balance; }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 }

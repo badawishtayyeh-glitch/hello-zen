@@ -50,7 +50,7 @@ export function Bell({ supabase, state, onOpen }: { supabase: SupabaseClient; st
   return (
     <div ref={box}>
       <button type="button" aria-expanded={isOpen} aria-label={unread ? t('bellN').replace('{n}', String(unread)) : t('bell')} onClick={() => setShown(shown ? null : 'list')}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-brand-800 lg:text-ink-700 lg:hover:bg-ink-100">
+        className="relative flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-ink-800 lg:text-ink-700 lg:hover:bg-ink-100">
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7ZM10 20a2 2 0 0 0 4 0" />
         </svg>
@@ -75,7 +75,7 @@ export function Bell({ supabase, state, onOpen }: { supabase: SupabaseClient; st
                   <li key={n.id} className="border-t border-ink-100">
                     <button type="button" onClick={() => open(n)} className="block w-full rounded-lg px-2 py-3 text-start hover:bg-ink-50">
                       <span className={`block ${n.is_read ? '' : 'font-semibold'}`}>
-                        {!n.is_read && <span className="me-2 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-800">{t('bellNew')}</span>}
+                        {!n.is_read && <span className="me-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-ink-900">{t('bellNew')}</span>}
                         {notificationText(n, t, language)}</span>
                       <span className="block text-sm text-ink-600"><bdi>{placeText(n.place, language)}</bdi> · <bdi>{formatTime(n.created_at, language)}</bdi></span>
                     </button>

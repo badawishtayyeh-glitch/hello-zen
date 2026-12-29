@@ -144,7 +144,7 @@ export function OrgStaff({ supabase, customerId, org, perms, readOnly, myUserId 
       )}
 
       {staff.invites.map((i) => (
-        <div key={i.id} className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm">
+        <div key={i.id} className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-orange-50 px-3 py-2 text-sm">
           <span>{t('pendingInvite')}: <span dir="ltr">{i.email}</span> · {roleName(i.role_id)} · {placeLabel(i.brand_id, i.branch_id)}</span>
           {may(i.role_id) && <button type="button" onClick={() => cancel(i.id)} className="font-medium text-red-700 hover:underline">{t('cancelInvite')}</button>}
         </div>
@@ -162,7 +162,7 @@ export function OrgStaff({ supabase, customerId, org, perms, readOnly, myUserId 
               <ul className="mt-2 flex flex-col gap-1">
                 {staff.roles.filter((r) => r.userId === p.id).map((r) => (
                   <li key={r.assignmentId} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span><span className="text-brand-700">{roleName(r.roleId)}</span> · {placeLabel(r.brandId, r.branchId)}</span>
+                    <span><span className="text-ink-900">{roleName(r.roleId)}</span> · {placeLabel(r.brandId, r.branchId)}</span>
                     {may(r.roleId) && (
                       <button type="button" onClick={() => end(r.assignmentId)}
                         className={redButton}>{t('endRole')}</button>

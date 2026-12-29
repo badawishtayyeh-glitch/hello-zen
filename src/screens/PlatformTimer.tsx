@@ -53,7 +53,7 @@ export function PlatformTimer({ supabase }: { supabase: SupabaseClient }) {
 function State({ ok, title, children }: { ok: boolean; title: string; children?: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>{ok ? '✓' : '!'}</span>
+      <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-900'}`}>{ok ? '✓' : '!'}</span>
       <span><span className="font-medium">{title}</span>{children && <span className="block text-sm text-ink-600">{children}</span>}</span>
     </li>
   )

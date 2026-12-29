@@ -23,7 +23,7 @@ export function SharePicker({ bill, value: s, shareLabel, disabled, onTouch, own
         </label>
       )}
       {s.way === 'items' && ownPieces && (
-        <button type="button" disabled={disabled} className="mb-3 min-h-11 rounded-lg border border-brand-700 bg-white px-4 font-medium text-brand-800"
+        <button type="button" disabled={disabled} className="mb-3 min-h-11 rounded-lg border border-ink-900 bg-white px-4 font-medium text-ink-900"
           onClick={() => touch(s.setPieces)(ownPieces)}>{t('chooseMine')}</button>
       )}
       {s.way === 'items' && <PiecePicker lines={bill.lines} taken={takenItems(bill)} value={s.pieces} onChange={touch(s.setPieces)} disabled={disabled} />}

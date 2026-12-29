@@ -35,7 +35,7 @@ export function VisitReview({ supabase, phoneKey, during }: { supabase: Supabase
   // Guests who go on ordering don't need yesterday's thank-you on top.
   if (!page || page.state === 'soon' || page.state === 'late' || (page.state === 'done' && during && !justSent)) return null
   return (
-    <section className="mb-4 rounded-xl bg-white p-4 text-start ring-1 ring-amber-300">
+    <section className="mb-4 rounded-xl bg-white p-4 text-start ring-1 ring-orange-300">
       <ReviewForm supabase={supabase} reviewer={{ key: phoneKey, code: null }} page={page} onChange={(p) => { setJustSent(true); setPage(p) }} />
     </section>
   )
@@ -54,7 +54,7 @@ export function ReviewForm({ supabase, reviewer, page, onChange }: { supabase: S
         <legend className="text-lg font-semibold">{t('reviewAsk')}</legend>
         <div className="my-2 flex justify-center gap-1">
           {STARS.map((n) => (
-            <label key={n} className="cursor-pointer rounded-lg p-1 has-focus-visible:ring-2 has-focus-visible:ring-brand-600">
+            <label key={n} className="cursor-pointer rounded-lg p-1 has-focus-visible:ring-2 has-focus-visible:ring-ink-900">
               <input type="radio" name="stars" value={n} checked={stars === n} onChange={() => setStars(n)} className="sr-only" aria-label={t(`stars_${n}`)} />
               <Star on={n <= stars} className="h-11 w-11" />
             </label>
@@ -71,7 +71,7 @@ export function ReviewForm({ supabase, reviewer, page, onChange }: { supabase: S
                 const on = topics.includes(x)
                 return (
                   <button key={x} type="button" aria-pressed={on} onClick={() => setTopics(on ? topics.filter((y) => y !== x) : [...topics, x])}
-                    className={`min-h-11 rounded-full px-4 font-medium ring-1 ${on ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink-700 ring-ink-300'}`}>{t(`topic_${x}`)}</button>
+                    className={`min-h-11 rounded-full px-4 font-medium ring-1 ${on ? 'bg-brand text-ink-900 ring-ink-900' : 'bg-white text-ink-700 ring-ink-300'}`}>{t(`topic_${x}`)}</button>
                 )
               })}
             </div>
@@ -99,7 +99,7 @@ function Thanks({ supabase, reviewer, page, onChange }: { supabase: SupabaseClie
           <ul className="mb-2 flex flex-col gap-2">
             {page.links.map((l) => (
               <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer"
-                className="flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold text-brand-800 ring-1 ring-brand-600"><bdi>{l.name}</bdi></a></li>
+                className="flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold text-ink-900 ring-1 ring-ink-900"><bdi>{l.name}</bdi></a></li>
             ))}
           </ul>
         </>
@@ -120,7 +120,7 @@ function Thanks({ supabase, reviewer, page, onChange }: { supabase: SupabaseClie
 
 export function Star({ on, className }: { on: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={`${on ? 'fill-amber-400 stroke-amber-600' : 'fill-white stroke-ink-400'} ${className ?? ''}`} strokeWidth="1.3" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`${on ? 'fill-brand stroke-ink-900' : 'fill-white stroke-ink-400'} ${className ?? ''}`} strokeWidth="1.3" strokeLinejoin="round">
       <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" />
     </svg>
   )

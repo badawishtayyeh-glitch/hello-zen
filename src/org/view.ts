@@ -10,7 +10,7 @@ export function errorKey(err: unknown): TranslationKey {
 
 // Touch screens get taller ones.
 const smallButton = 'inline-flex min-h-9 items-center justify-center rounded-lg px-3 text-sm font-medium ring-1 ring-inset disabled:opacity-60 pointer-coarse:min-h-11'
-export const greenButton = `${smallButton} bg-brand-50 text-brand-800 ring-brand-200 hover:bg-brand-100`
+export const greenButton = `${smallButton} bg-brand-soft text-ink-900 ring-brand-line hover:bg-brand/30`
 export const greyButton = `${smallButton} bg-white text-ink-700 ring-ink-300 hover:bg-ink-50`
 // Quiet until pointed at: it should not be the loudest thing on a list.
 export const redButton = `${smallButton} text-red-700 ring-transparent hover:bg-red-50 hover:ring-red-200`

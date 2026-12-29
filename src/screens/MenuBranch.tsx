@@ -151,9 +151,9 @@ function ItemRow({ supabase, at, data, item, name, brandPrice, currency, canSwit
             <span className="font-semibold">{formatMoney(price, currency)}</span>
             {now && <span className="text-ink-500"> · {t('brandPriceIs').replace('{price}', formatMoney(brandPrice, currency))}</span>}
           </p>
-          {now && <p className="text-xs text-brand-700">{t('branchOwnPrice')}</p>}
+          {now && <p className="text-xs text-ink-900">{t('branchOwnPrice')}</p>}
           {next && <p className="text-xs text-sky-700">{t('upcomingPrice').replace('{price}', formatMoney(next.price, currency)).replace('{date}', date(next.starts_on))}</p>}
-          {open && <p className="text-xs text-amber-700">{t('requestWaiting')}</p>}
+          {open && <p className="text-xs text-orange-700">{t('requestWaiting')}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {canSwitch && <Check label={t('soldOut')} disabled={busy} checked={soldOut} onChange={(on) => flip({ sold_out: on })} />}

@@ -17,7 +17,7 @@ export function TaxQr({ text, className }: { text: string; className?: string })
   return <svg viewBox={`-4 -4 ${size + 8} ${size + 8}`} role="img" aria-label={t('taxQr')} className={className} shapeRendering="crispEdges"><rect x="-4" y="-4" width={size + 8} height={size + 8} fill="#fff" /><path d={path} fill="#000" /></svg>
 }
 
-const styles = { waiting: 'bg-amber-100 text-amber-900', sending: 'bg-amber-100 text-amber-900', accepted: 'bg-emerald-100 text-emerald-900', rejected: 'bg-red-100 text-red-900' }
+const styles = { waiting: 'bg-orange-100 text-orange-900', sending: 'bg-orange-100 text-orange-900', accepted: 'bg-emerald-100 text-emerald-900', rejected: 'bg-red-100 text-red-900' }
 
 function Head({ d }: { d: Pick<TaxDocument, 'number' | 'kind' | 'mode' | 'status' | 'errors'> }) {
   const { t } = useLanguage()
@@ -77,12 +77,12 @@ export function OpenTaxDocuments({ supabase, branchId, canRetry, onOpen }: { sup
   }, [supabase, branchId, data, refresh])
   if (!data?.count) return null
   return (
-    <section className="mb-5 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-300" aria-label={t('taxOpen')}>
-      <h2 className="mb-1 font-semibold text-amber-950">{t('taxOpen')} ({data.count})</h2>
-      <p className="mb-2 text-sm text-amber-950">{t('taxOpenHelp')}</p>
+    <section className="mb-5 rounded-xl bg-orange-50 p-4 ring-1 ring-orange-300" aria-label={t('taxOpen')}>
+      <h2 className="mb-1 font-semibold text-orange-950">{t('taxOpen')} ({data.count})</h2>
+      <p className="mb-2 text-sm text-orange-950">{t('taxOpenHelp')}</p>
       <ul className="flex flex-col gap-2">
         {data.documents.map((d) => (
-          <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 ring-1 ring-amber-200">
+          <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3 ring-1 ring-orange-200">
             <div><Head d={d} /><p className="text-sm">{formatMoney(d.total, 'JOD')}</p></div>
             <div className="flex gap-2">
               <button type="button" className={greyButton} onClick={() => onOpen(d.bill_id)}>{t('showBill')}</button>

@@ -85,7 +85,7 @@ function StationRow({ supabase, at, station, canEdit, onChanged }: { supabase: S
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           {pickName(names(station), language)}{' '}
-          {station.is_main && <span className="ms-2 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-900">{t('mainStation')}</span>}
+          {station.is_main && <span className="ms-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs text-ink-900">{t('mainStation')}</span>}
         </p>
         {canEdit && !editing && (
           <div className="flex flex-wrap gap-2">
@@ -130,7 +130,7 @@ function CategoryRow({ supabase, at, data, category, canEdit, onChanged }: {
         <div>
           <p className="font-medium">{label}</p>
           {products.length > 0 && (
-            <button type="button" aria-expanded={open} className="text-sm font-medium text-brand-700 hover:underline" onClick={() => setOpen(!open)}>
+            <button type="button" aria-expanded={open} className="text-sm font-medium text-ink-900 underline" onClick={() => setOpen(!open)}>
               {t('showDishes')} ({products.length}){exceptions > 0 && ` · ${t('exceptionsN').replace('{n}', String(exceptions))}`}
             </button>
           )}

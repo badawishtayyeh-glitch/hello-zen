@@ -60,7 +60,7 @@ function QrCard({ table, code, brand }: { table: Place; code: string; brand: Bra
       <p lang="en" dir="ltr" className="text-base font-semibold">Scan to see the menu</p>
       <p dir="ltr" className="mt-2 text-3xl font-bold"><bdi>{table.name}</bdi></p>
       {isTestAddress && <p className="mt-1 text-xs font-bold tracking-widest text-red-700">{translations.en.testCard} · {translations.ar.testCard}</p>}
-      {isTestAddress && <a className="no-print mt-2 text-sm font-medium text-brand-700 underline" href={tableAddress(code)} target="_blank" rel="noreferrer">{t('openAsGuest')}</a>}
+      {isTestAddress && <a className="no-print mt-2 text-sm font-medium text-ink-900 underline" href={tableAddress(code)} target="_blank" rel="noreferrer">{t('openAsGuest')}</a>}
     </article>
   )
 }

@@ -63,7 +63,7 @@ export function OrderTaker({ supabase, branchId, title, askName, sendLabel, offl
             {s.items.map((i) => (
               <li key={i.product_id}>
                 <button type="button" disabled={i.sold_out || basket.locked} onClick={() => setChoosing(i)}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-3 text-start ring-1 ring-ink-300 hover:bg-brand-50 disabled:bg-ink-100 disabled:text-ink-500">
+                  className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-white p-3 text-start ring-1 ring-ink-300 hover:bg-brand-soft disabled:bg-ink-100 disabled:text-ink-500">
                   <span className="font-medium">{pickName(names(i), language)}</span>
                   <span className="shrink-0 text-sm">{i.sold_out ? t('soldOut') : formatMoney(i.price, menu.currency)}</span>
                 </button>

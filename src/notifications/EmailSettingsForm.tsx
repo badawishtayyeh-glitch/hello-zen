@@ -44,7 +44,7 @@ export function EmailSettingsForm({ supabase }: { supabase: SupabaseClient }) {
       <Select label={t('emailsLanguage')} value={s.language} disabled={busy} onChange={(e) => save(s.off, e.target.value as Language)}>
         <option value="ar">العربية</option><option value="en">English</option>
       </Select>
-      <p role="status" className="min-h-6 text-sm text-brand-800">{saved && !busy && t('emailsSaved')}</p>
+      <p role="status" className="min-h-6 text-sm text-ink-900">{saved && !busy && t('emailsSaved')}</p>
       <ErrorLine error={error} />
       {s.emails.length > 0 && (
         <>
@@ -53,7 +53,7 @@ export function EmailSettingsForm({ supabase }: { supabase: SupabaseClient }) {
             {s.emails.map((m) => (
               <li key={m.id} className="border-t border-ink-100 py-2">
                 <button type="button" aria-expanded={mailId === m.id} onClick={() => setMailId(mailId === m.id ? null : m.id)} className="w-full text-start">
-                  <bdi className="block font-medium text-brand-800 underline">{m.subject}</bdi>
+                  <bdi className="block font-medium text-ink-900 underline">{m.subject}</bdi>
                   <span className="text-sm text-ink-600">{t(`mail_${m.status}`)} · {formatTime(m.created_at, language)}</span>
                 </button>
                 {mailId === m.id && <MailView subject={m.subject} html={m.html} />}

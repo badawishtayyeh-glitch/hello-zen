@@ -68,13 +68,13 @@ export function Workplaces({ supabase, userId, workplaces, email, acceptedInvite
                 return (
                   <li key={w.assignmentId}>
                     <button type="button" onClick={() => open(w.assignmentId)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl bg-white p-4 text-start ring-1 ring-inset ring-ink-300 hover:bg-brand-50 hover:ring-brand-400">
+                      className="flex w-full items-center justify-between gap-3 rounded-xl bg-white p-4 text-start ring-1 ring-inset ring-ink-300 hover:bg-brand-soft hover:ring-ink-900">
                       <span>
                         <span className="block text-lg font-semibold text-ink-900">{line1}</span>
                         {line2 && <span className="block text-sm text-ink-600">{line2}</span>}
                         <span className="block text-sm text-ink-600">{pickName(w.role, language)}</span>
                       </span>
-                      <span className="shrink-0 font-semibold text-brand-700">{t('open')}</span>
+                      <span className="shrink-0 font-semibold text-ink-900">{t('open')}</span>
                     </button>
                   </li>
                 )
@@ -84,7 +84,7 @@ export function Workplaces({ supabase, userId, workplaces, email, acceptedInvite
         )}
         {offerMfa && (
           <div className="mt-6 flex gap-3 rounded-xl bg-ink-50 p-4">
-            <Icon name="security" className="mt-0.5 h-6 w-6 text-brand-700" />
+            <Icon name="security" className="mt-0.5 h-6 w-6 text-ink-900" />
             <div>
               <p className="mb-3 text-ink-700">{t('mfaSetupOptional')}</p>
               <Button variant="secondary" type="button" onClick={onSetUpMfa}>{t('setUpMfa')}</Button>

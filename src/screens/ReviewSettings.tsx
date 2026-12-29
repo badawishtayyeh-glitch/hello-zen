@@ -67,7 +67,7 @@ function BrandSettings({ supabase, brandId, org }: { supabase: SupabaseClient; b
                 <ul>
                   {links.map((l) => (
                     <li key={l.id} className="flex items-center justify-between gap-2 py-1">
-                      <span className="min-w-0"><bdi className="font-medium">{l.name}</bdi> <a href={l.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="block truncate text-sm text-brand-700 underline">{l.url}</a></span>
+                      <span className="min-w-0"><bdi className="font-medium">{l.name}</bdi> <a href={l.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="block truncate text-sm text-ink-900 underline">{l.url}</a></span>
                       {data.can_edit && <button type="button" disabled={busy} className={redButton} aria-label={`${t('removeIt')} ${l.name}`} onClick={() => act(() => removeReviewLink(supabase, l.id))}>{t('removeIt')}</button>}
                     </li>
                   ))}

@@ -48,7 +48,7 @@ export function SetupHours({ supabase, branchId, timeZone, others, canEdit, onCh
 
 function Periods({ list, canEdit, onChange, label }: { list: Period[]; canEdit: boolean; onChange: (list: Period[]) => void; label: string }) {
   const { t } = useLanguage()
-  const input = 'rounded-lg border border-ink-300 bg-white px-2 py-1.5 text-base outline-none focus:border-brand-700 disabled:border-transparent disabled:bg-transparent'
+  const input = 'rounded-lg border border-ink-300 bg-white px-2 py-1.5 text-base outline-none focus:border-ink-900 disabled:border-transparent disabled:bg-transparent'
   const set = (i: number, change: Partial<Period>) => onChange(list.map((p, n) => (n === i ? { ...p, ...change } : p)))
   return (
     <ul className="flex flex-col gap-2">
@@ -122,7 +122,7 @@ function WeekEditor({ supabase, branchId, saved, others, today, canEdit, onSaved
       {done && !draft && <Message kind="success">{t('saved')}</Message>}
       {draft && (
         <>
-          <p className="mb-2 text-sm text-amber-800">{t('unsavedChanges')}</p>
+          <p className="mb-2 text-sm text-orange-800">{t('unsavedChanges')}</p>
           <div className="flex gap-3">
             <Button type="button" busy={busy} busyLabel={t('saving')} onClick={save}>{t('saveHours')}</Button>
             <Button type="button" variant="secondary" onClick={() => { setDraft(null); setError(null) }}>{t('cancel')}</Button>

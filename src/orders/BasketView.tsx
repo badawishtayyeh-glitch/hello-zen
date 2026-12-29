@@ -25,7 +25,7 @@ export function BasketView({ basket, nameLabel, closed, sendLabel }: { basket: B
               <div className="min-w-0 grow basis-full sm:basis-0">
                 <p className="font-medium">{name}</p>
                 {chosen.length > 0 && <p className="text-sm text-ink-600">{chosen.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-                {l.note && <p className="text-sm font-medium text-amber-900"><bdi>{l.note}</bdi></p>}
+                {l.note && <p className="text-sm font-medium text-orange-900"><bdi>{l.note}</bdi></p>}
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <StepButton label={`${t('oneLess')}: ${name}`} disabled={locked} onClick={() => basket.setQuantity(l, l.quantity - 1)}>−</StepButton>

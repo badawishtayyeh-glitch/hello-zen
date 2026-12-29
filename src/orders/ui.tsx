@@ -16,7 +16,7 @@ export function ConnectionBar({ offline }: { offline: boolean }) {
 }
 
 const statusStyle: Record<ItemStatus, string> = {
-  waiting_payment: 'bg-ink-100 text-ink-700', sent: 'bg-sky-100 text-sky-900', preparing: 'bg-amber-100 text-amber-900',
+  waiting_payment: 'bg-ink-100 text-ink-700', sent: 'bg-sky-100 text-sky-900', preparing: 'bg-orange-100 text-orange-900',
   ready: 'bg-emerald-700 text-white', served: 'bg-ink-100 text-ink-600', cancelled: 'bg-red-100 text-red-800',
 }
 export function StatusBadge({ status, atCounter = false }: { status: ItemStatus; atCounter?: boolean }) {
@@ -33,7 +33,7 @@ export function SoundPicker({ sound, silenced, onChange }: { sound: Sound; silen
           {SOUNDS.map((s) => <option key={s} value={s}>{t(`sound_${s}`)}</option>)}
         </select>
       </label>
-      {silenced && <span className="font-medium text-amber-800">{t('tapForSound')}</span>}
+      {silenced && <span className="font-medium text-orange-800">{t('tapForSound')}</span>}
     </div>
   )
 }
@@ -76,7 +76,7 @@ export function SoldOutList({ load, onSet, canEdit }: {
               </div>
               {d.options.length > 0 && (
                 <details className="mt-1" open={d.options.some((o) => o.sold_out) || undefined}>
-                  <summary className="cursor-pointer text-sm text-brand-700">{t('optionsN').replace('{n}', String(d.options.length))}</summary>
+                  <summary className="cursor-pointer text-sm text-ink-900 underline">{t('optionsN').replace('{n}', String(d.options.length))}</summary>
                   <ul className="mt-2 flex flex-col gap-2 ps-3">
                     {d.options.map((o) => {
                       const oName = pickName(names(o), language)

@@ -13,7 +13,7 @@ import { parseAmount, type BillStatus, type PayLine } from './api.ts'
 export type BillPlace = { brand: Names; branch: Names }
 
 const billStatusStyle: Record<BillStatus, string> = {
-  open: 'bg-amber-100 text-amber-900', paying: 'bg-sky-100 text-sky-900', paid: 'bg-emerald-100 text-emerald-900',
+  open: 'bg-orange-100 text-orange-900', paying: 'bg-sky-100 text-sky-900', paid: 'bg-emerald-100 text-emerald-900',
   uncollected: 'bg-red-100 text-red-900', cancelled: 'bg-ink-200 text-ink-700',
 }
 export function BillBadge({ status }: { status: BillStatus }) {
@@ -31,7 +31,7 @@ export function Choices<T extends string>({ label, value, options, onChange, dis
       <div className="flex flex-wrap gap-2">
         {options.map(([id, text]) => (
           <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
-            className={`flex min-h-11 items-center gap-2 rounded-lg px-4 font-medium ring-inset disabled:opacity-60 ${value === id ? 'bg-brand-100 text-brand-900 ring-2 ring-brand-700' : 'bg-white text-ink-700 ring-1 ring-ink-300 hover:bg-ink-50'}`}>
+            className={`flex min-h-11 items-center gap-2 rounded-lg px-4 font-medium ring-inset disabled:opacity-60 ${value === id ? 'bg-brand-soft text-ink-900 ring-2 ring-ink-900' : 'bg-white text-ink-700 ring-1 ring-ink-300 hover:bg-ink-50'}`}>
             {value === id && <Icon name="check" className="h-4 w-4" />}{text}</button>
         ))}
       </div>
@@ -44,7 +44,7 @@ export function PiecePicker({ lines, taken, value, onChange, disabled }: {
   lines: PayLine[]; taken: Record<string, number>; value: Record<string, number>; onChange: (v: Record<string, number>) => void; disabled?: boolean
 }) {
   const { t, language } = useLanguage()
-  const step = 'h-11 w-11 rounded-full bg-white text-xl font-bold text-brand-800 ring-1 ring-ink-300 disabled:opacity-40'
+  const step = 'h-11 w-11 rounded-full bg-white text-xl font-bold text-ink-900 ring-1 ring-ink-300 disabled:opacity-40'
   return (
     <ul className="mb-4 divide-y divide-ink-200 rounded-xl bg-white ring-1 ring-ink-200">
       {lines.map((l) => {

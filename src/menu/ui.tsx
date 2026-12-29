@@ -27,7 +27,7 @@ export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAtt
 export function Check({ label, checked, onChange, disabled }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={checked} disabled={disabled}
+      <input type="checkbox" className="h-4 w-4 accent-ink-900" checked={checked} disabled={disabled}
         onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
@@ -40,7 +40,7 @@ export function Pills<T extends string>({ value, options, onChange }: { value: T
     <div className="mb-4 flex w-fit flex-wrap gap-1 rounded-xl bg-ink-100 p-1">
       {options.map(([id, label]) => (
         <button key={id} type="button" onClick={() => onChange(id)} aria-pressed={value === id}
-          className={`min-h-9 shrink-0 rounded-lg px-3.5 text-sm pointer-coarse:min-h-11 ${value === id ? 'bg-white font-semibold text-brand-800 shadow-sm' : 'text-ink-600 hover:text-ink-900'}`}>
+          className={`min-h-9 shrink-0 rounded-lg px-3.5 text-sm pointer-coarse:min-h-11 ${value === id ? 'bg-white font-semibold text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'}`}>
           {label}
         </button>
       ))}

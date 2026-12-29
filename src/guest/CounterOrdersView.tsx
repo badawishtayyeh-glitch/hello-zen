@@ -87,7 +87,7 @@ export function CounterOrdersView({ supabase, phoneKey, orders, refresh }: {
           const amount = formatMoney(o.total, o.currency)
           const text = state === 'unpaid' ? t('guestPayNow').replace('{amount}', amount) : some ? t('guestSomeReady')
             : t(({ preparing: 'guestPreparing', ready: 'guestReady', collected: 'guestCollected', cancelled: 'guestAllCancelled' } as const)[state])
-          const style = state === 'unpaid' ? 'bg-amber-100 text-amber-950' : state === 'ready' ? 'bg-emerald-700 text-white' : 'bg-ink-100 text-ink-800'
+          const style = state === 'unpaid' ? 'bg-orange-100 text-orange-950' : state === 'ready' ? 'bg-emerald-700 text-white' : 'bg-ink-100 text-ink-800'
           return (
             <li key={o.order_no} className="overflow-hidden rounded-xl bg-white ring-1 ring-ink-200">
               <div className={`p-4 text-center ${style}`}>

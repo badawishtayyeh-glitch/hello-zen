@@ -51,15 +51,15 @@ export function OpenOnlineWork({ supabase, branchId, canRefund, onOpen }: { supa
   if (!data || !data.refunds.length && !data.problems.length) return null
   const show = (billId: string) => <button type="button" className={greyButton} onClick={() => onOpen(billId)}>{t('showBill')}</button>
   return (
-    <section className="mb-5 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-300" aria-label={t('onlineOpen')}>
-      <h2 className="mb-2 font-semibold text-amber-950">{t('onlineOpen')} ({sum(data.refunds.length, data.problems.length)})</h2>
+    <section className="mb-5 rounded-xl bg-orange-50 p-4 ring-1 ring-orange-300" aria-label={t('onlineOpen')}>
+      <h2 className="mb-2 font-semibold text-orange-950">{t('onlineOpen')} ({sum(data.refunds.length, data.problems.length)})</h2>
       <ul className="flex flex-col gap-2">
         {data.refunds.map((r) => (
-          <li key={r.id} className="rounded-lg bg-white p-3 ring-1 ring-amber-200">
+          <li key={r.id} className="rounded-lg bg-white p-3 ring-1 ring-orange-200">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-medium">{formatMoney(r.amount, r.currency)} · {t('billN').replace('{n}', String(r.bill_no))}{' '}
-                  <span className={`rounded-full px-2 py-0.5 text-sm ${r.status === 'failed' ? 'bg-red-100 text-red-900' : 'bg-amber-100 text-amber-900'}`}>{t(r.status === 'failed' ? 'refund_failed' : 'refund_waiting')}</span></p>
+                  <span className={`rounded-full px-2 py-0.5 text-sm ${r.status === 'failed' ? 'bg-red-100 text-red-900' : 'bg-orange-100 text-orange-900'}`}>{t(r.status === 'failed' ? 'refund_failed' : 'refund_waiting')}</span></p>
                 <p className="text-sm">{t(`onlineReason_${r.reason}`)}</p>
                 {r.status === 'failed' && <p className="text-sm text-red-800">{t('refundFailedHelp')} {r.tran_ref && <bdi>{r.tran_ref}</bdi>}{r.message && <> · <bdi>{r.message}</bdi></>}</p>}
               </div>

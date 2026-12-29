@@ -86,7 +86,7 @@ function Content({ bill }: { bill: GuestBill }) {
               <div>
                 <p className="font-medium">{l.quantity} × {pickName(names(l), language)}</p>
                 {l.options.length > 0 && <p className="text-sm text-ink-600">{l.options.map((o) => pickName(names(o), language)).join(language === 'ar' ? '، ' : ', ')}</p>}
-                {l.mine ? <p className="text-sm text-brand-700">{t('guestYourOrder')}</p> : l.guest_name && <p className="text-sm text-ink-500"><bdi>{l.guest_name}</bdi></p>}
+                {l.mine ? <p className="text-sm text-ink-900">{t('guestYourOrder')}</p> : l.guest_name && <p className="text-sm text-ink-500"><bdi>{l.guest_name}</bdi></p>}
                 {isUnpaid(bill) && paid > 0 && <p className="text-sm font-medium text-emerald-800">{t('paidPieces').replace('{n}', String(paid))}</p>}
               </div>
               <p className="text-sm">{money(l.gross)}</p>

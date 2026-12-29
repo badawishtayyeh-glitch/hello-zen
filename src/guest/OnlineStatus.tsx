@@ -13,7 +13,7 @@ import { checkOnline, isOpenTry, stopOnline, type OnlineTry } from '../billing/o
 const CHECK_EVERY_MS = 10_000
 
 const styles = {
-  waiting: 'bg-amber-50 text-amber-950 ring-amber-300', checking: 'bg-amber-50 text-amber-950 ring-amber-300',
+  waiting: 'bg-orange-50 text-orange-950 ring-orange-300', checking: 'bg-orange-50 text-orange-950 ring-orange-300',
   paid: 'bg-emerald-50 text-emerald-950 ring-emerald-300', failed: 'bg-red-50 text-red-950 ring-red-300', returned: 'bg-sky-50 text-sky-950 ring-sky-300',
 }
 
@@ -44,7 +44,7 @@ export function OnlineStatus({ supabase, phoneKey, last, refresh }: { supabase: 
       {last.mode !== 'live' && <p className="text-sm font-medium text-violet-800">{t('onlinePracticeNote')}</p>}
       {last.state === 'waiting' && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {last.url && <a href={last.url} className="flex min-h-11 items-center rounded-lg bg-brand-700 px-4 font-semibold text-white">{t('onlineContinue')}</a>}
+          {last.url && <a href={last.url} className="flex min-h-11 items-center rounded-lg bg-brand px-4 font-semibold text-ink-900">{t('onlineContinue')}</a>}
           <button type="button" disabled={busy} className={`${greyButton} min-h-11 bg-white`}
             onClick={() => run(async () => { try { await stopOnline(supabase, phoneKey) } finally { await refresh() } })}>{t('onlineStop')}</button>
         </div>

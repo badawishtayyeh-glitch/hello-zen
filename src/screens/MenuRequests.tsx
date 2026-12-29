@@ -35,7 +35,7 @@ export function RequestList({ supabase, requests, itemNames, people, branches, m
 }
 
 const statusStyle: Record<string, string> = {
-  pending: 'bg-amber-50 text-amber-800', awaiting_final: 'bg-sky-50 text-sky-800', approved: 'bg-emerald-50 text-emerald-800',
+  pending: 'bg-orange-50 text-orange-800', awaiting_final: 'bg-sky-50 text-sky-800', approved: 'bg-emerald-50 text-emerald-800',
   rejected: 'bg-red-50 text-red-800', cancelled: 'bg-ink-100 text-ink-600', expired: 'bg-ink-100 text-ink-600',
 }
 
